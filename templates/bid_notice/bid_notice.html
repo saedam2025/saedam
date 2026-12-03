@@ -515,6 +515,10 @@
     .proposal-dlg input:focus, .proposal-dlg textarea:focus { border-color: #16a34a; }
     .sc-chip.proposal { background: #dcfce7; color: #166534; }
     .sc-ev.proposal, .scw-ev.proposal { background: #dcfce7; color: #166534; border-color: #16a34a; }
+    /* 제안 [접수완료]한 공고: 입찰일정표·접수일정표 모두 진한 연두색 + ✓ (가격투찰을 마쳐도 흐리게 하지 않는다) */
+    .sc-ev.done, .scw-ev.done { background: #bef264; color: #1a2e05; border-color: #4d7c0f; opacity: 1; }
+    .sc-chip.done { background: #bef264; color: #1a2e05; }
+    .sc-tip .sc-chip.done { background: #bef264; color: #1a2e05; }
     .sc-tip .sc-chip.proposal { background: #86efac; color: #14532d; }
 
     /* ============ 공고수집·메일 설정(통합관리 > 솔라피설정과 같은 구성) ============ */
@@ -889,6 +893,7 @@
                 <div class="sc-legend">
                     <span class="sc-chip close">마감</span>입찰 마감
                     <span class="sc-chip briefing">설명</span>설명회 예정
+                    <span class="sc-chip done">✓</span>제안 접수완료
                     <span>· 흐리게 보이는 것은 가격투찰을 마친 공고 · 학교명에 마우스를 올리면 자세한 내용이 나옵니다</span>
                 </div>
                 <span class="sc-status" id="scStatus" aria-live="polite"></span>
@@ -925,6 +930,7 @@
                 <h3 id="prTitle"><i class="fa-regular fa-calendar-check" style="color:#16a34a"></i> 접수일정표</h3>
                 <div class="sc-legend">
                     <span class="sc-chip proposal">접수</span>제안접수 예정
+                    <span class="sc-chip done">✓ 접수</span>접수완료
                     <span>· [제안접수] 칸에 날짜를 적은 공고만 나옵니다 · 학교명에 마우스를 올리면 자세한 내용이 나옵니다</span>
                 </div>
                 <span class="sc-status" id="prStatus" aria-live="polite"></span>
@@ -2056,7 +2062,9 @@ function scEventsByDate() {
     SC_EVENTS.forEach((ev, index) => (map[ev.date] = map[ev.date] || []).push({ ev, index }));
     return map;
 }
-function scLabel(ev) { return ev.type === 'close' ? '마감' : '설명'; }
+function scLabel(ev) { return (ev.proposal_done ? '✓' : '') + (ev.type === 'close' ? '마감' : '설명'); }
+// 일정 한 칸의 class: 종류 색 + 가격투찰(흐리게) + 제안 접수완료(연두)
+function scEvClass(ev) { return `${ev.type}${ev.priced ? ' priced' : ''}${ev.proposal_done ? ' done' : ''}`; }
 
 function scRender() {
     const byDate = scEventsByDate();
@@ -2075,7 +2083,7 @@ function scRender() {
             date.getMonth() !== SC_ANCHOR.getMonth() ? 'other' : '', key === today ? 'today' : '',
             key === picked ? 'selected' : (inWeek(key) ? 'inweek' : '')].filter(Boolean).join(' ');
         const shown = list.slice(0, limit).map(({ ev, index: at }) =>
-            `<div class="sc-ev ${ev.type}${ev.priced ? ' priced' : ''}" data-ev="${at}" tabindex="0"><b>${scLabel(ev)}</b>${ev.time ? `<i>${esc(ev.time)}</i>` : ''}<span>${esc(ev.school)}</span></div>`).join('');
+            `<div class="sc-ev ${scEvClass(ev)}" data-ev="${at}" tabindex="0"><b>${scLabel(ev)}</b>${ev.time ? `<i>${esc(ev.time)}</i>` : ''}<span>${esc(ev.school)}</span></div>`).join('');
         cells += `<div class="${classes}" data-day="${key}"><span class="sc-day">${date.getDate()}</span>${shown}${list.length > limit ? `<div class="sc-more">+${list.length - limit}건 더 보기</div>` : ''}</div>`;
     }
     el('scGrid').innerHTML = cells;
@@ -2088,7 +2096,7 @@ function scRender() {
         const closes = list.filter(item => item.ev.type === 'close').length, briefings = list.length - closes;
         const counts = list.length ? [closes ? `마감 ${closes}` : '', briefings ? `설명회 ${briefings}` : ''].filter(Boolean).join(' · ') : '';
         const items = list.map(({ ev, index }) =>
-            `<div class="scw-ev ${ev.type}${ev.priced ? ' priced' : ''}" data-ev="${index}" tabindex="0"><span class="sc-chip ${ev.type}">${ev.type === 'close' ? '입찰마감' : '설명회'}</span><b>${esc(ev.time || '시간 미정')}</b><strong>${esc(ev.school)}</strong></div>`).join('');
+            `<div class="scw-ev ${scEvClass(ev)}" data-ev="${index}" tabindex="0"><span class="sc-chip ${ev.type}">${ev.proposal_done ? '✓ ' : ''}${ev.type === 'close' ? '입찰마감' : '설명회'}</span><b>${esc(ev.time || '시간 미정')}</b><strong>${esc(ev.school)}</strong></div>`).join('');
         const dayClass = date.getDay() === 0 ? 'sun' : date.getDay() === 6 ? 'sat' : '';
         week += `<div class="scw-day ${key === today ? 'today' : ''} ${key === picked ? 'selected' : ''}">
             <div class="scw-date ${dayClass}" data-day="${key}">${date.getMonth() + 1}/${date.getDate()} <small>(${SC_WEEKDAYS[date.getDay()]})${key === today ? ' 오늘' : ''}</small><em>${counts}</em></div>
@@ -2112,6 +2120,7 @@ function scTipHtml(ev) {
     if (ev.memo) rows.push(['메모', ev.memo]);
     return `<div class="tip-head"><span class="sc-chip ${ev.type}">${ev.type === 'close' ? '입찰마감' : '설명회'}</span>${esc(ev.school)}</div>`
         + rows.map(row => `<div class="tip-row"><em>${row[0]}</em><span>${esc(row[1])}</span></div>`).join('')
+        + (ev.proposal_done ? '<div class="tip-row"><em></em><span>제안 접수완료한 공고입니다.</span></div>' : '')
         + (ev.priced ? '<div class="tip-row"><em></em><span>가격투찰을 마친 공고입니다.</span></div>' : '');
 }
 function scTipPlace(x, y) {
@@ -2253,7 +2262,7 @@ function prRender() {
             date.getMonth() !== PR_ANCHOR.getMonth() ? 'other' : '', key === today ? 'today' : '',
             key === picked ? 'selected' : (inWeek(key) ? 'inweek' : '')].filter(Boolean).join(' ');
         const shown = list.slice(0, limit).map(({ ev, index: at }) =>
-            `<div class="sc-ev proposal" data-pev="${at}" tabindex="0"><b>접수</b>${ev.time ? `<i>${esc(ev.time)}</i>` : ''}<span>${esc(ev.school)}</span></div>`).join('');
+            `<div class="sc-ev proposal${ev.proposal_done ? ' done' : ''}" data-pev="${at}" tabindex="0"><b>${ev.proposal_done ? '✓접수' : '접수'}</b>${ev.time ? `<i>${esc(ev.time)}</i>` : ''}<span>${esc(ev.school)}</span></div>`).join('');
         cells += `<div class="${classes}" data-pday="${key}"><span class="sc-day">${date.getDate()}</span>${shown}${list.length > limit ? `<div class="sc-more">+${list.length - limit}건 더 보기</div>` : ''}</div>`;
     }
     el('prGrid').innerHTML = cells;
@@ -2263,7 +2272,7 @@ function prRender() {
     for (let offset = 0; offset < 7; offset++) {
         const date = addDays(weekStart, offset), key = ymd(date), list = byDate[key] || [];
         const items = list.map(({ ev, index }) =>
-            `<div class="scw-ev proposal" data-pev="${index}" tabindex="0"><span class="sc-chip proposal">제안접수</span><b>${esc(ev.time || '시간 미정')}</b><strong>${esc(ev.school)}</strong></div>`).join('');
+            `<div class="scw-ev proposal${ev.proposal_done ? ' done' : ''}" data-pev="${index}" tabindex="0"><span class="sc-chip proposal">${ev.proposal_done ? '✓ 접수완료' : '제안접수'}</span><b>${esc(ev.time || '시간 미정')}</b><strong>${esc(ev.school)}</strong></div>`).join('');
         const dayClass = date.getDay() === 0 ? 'sun' : date.getDay() === 6 ? 'sat' : '';
         week += `<div class="scw-day ${key === today ? 'today' : ''} ${key === picked ? 'selected' : ''}">
             <div class="scw-date ${dayClass}" data-pday="${key}">${date.getMonth() + 1}/${date.getDate()} <small>(${SC_WEEKDAYS[date.getDay()]})${key === today ? ' 오늘' : ''}</small><em>${list.length ? `접수 ${list.length}` : ''}</em></div>
@@ -2282,8 +2291,9 @@ function prTipHtml(ev) {
     const state = [ev.bid_type, ev.work_status].filter(Boolean).join(' · ');
     if (state) rows.push(['구분·상태', state]);
     if (ev.memo) rows.push(['메모', ev.memo]);
-    return `<div class="tip-head"><span class="sc-chip proposal">제안접수</span>${esc(ev.school)}</div>`
-        + rows.map(row => `<div class="tip-row"><em>${row[0]}</em><span>${esc(row[1])}</span></div>`).join('');
+    return `<div class="tip-head"><span class="sc-chip ${ev.proposal_done ? 'done' : 'proposal'}">${ev.proposal_done ? '✓ 접수완료' : '제안접수'}</span>${esc(ev.school)}</div>`
+        + rows.map(row => `<div class="tip-row"><em>${row[0]}</em><span>${esc(row[1])}</span></div>`).join('')
+        + (ev.proposal_done ? '<div class="tip-row"><em></em><span>제안 접수완료한 공고입니다.</span></div>' : '');
 }
 function prTipPlace(x, y) {
     const tip = el('prTip');
