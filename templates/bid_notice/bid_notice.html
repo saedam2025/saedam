@@ -125,16 +125,25 @@
         padding: 10px 6px; font-size: .85rem; vertical-align: middle; text-align: center;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05); color: var(--text-dark, #1e293b); background: #ffffff;
     }
-    .tbl tbody tr:not(.excluded):not(.picked):hover td { background: #f8fafc; }
+    .tbl tbody tr:not(.tinted):not(.picked):hover td { background: #f8fafc; }
     .tbl tbody tr:last-child td { border-bottom: none; }
     .tbl td.right, .tbl th.right { text-align: right; padding-right: 14px; }
     .tbl td.right .sub { white-space: nowrap; }
     .tbl td.chk, .tbl th.chk { width: 1%; padding: 10px 4px 10px 12px; white-space: nowrap; }
     input.pick { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--primary-color, #4a90e2); vertical-align: middle; }
     tr.picked td { background: rgba(37, 99, 235, .06); }
-    /* 입찰구분이 [입찰제외]인 공고는 행 전체를 회색으로 보여 준다. */
-    tr.excluded td { background: #e5e7eb; }
-    tr.excluded.picked td { background: #d6dde9; }
+    /* 행 배경색(rowTone이 하나만 고른다): 입찰구분 [입찰제외] = 회색 > 제안 [접수완료] + 진행 상태 [가격투찰완료] = 진한 연두
+       > 제안 [접수완료] = 연두 > 입찰 마감이 지난 공고 = 회색 */
+    tr.excluded td, tr.past td { background: #e5e7eb; }
+    tr.excluded.picked td, tr.past.picked td { background: #d6dde9; }
+    tr.pp-done td { background: #d9f99d; }
+    tr.pp-done.picked td { background: #cbeb8f; }
+    tr.pp-priced td { background: #a3e635; }
+    tr.pp-priced.picked td { background: #96d82c; }
+    /* 진한 연두 바탕에서도 글자가 잘 읽히게 공고명·작은 글씨·빈 칸 안내를 진하게 */
+    tr.pp-priced .title-link, tr.pp-priced td .num { color: #1e3a8a; }
+    tr.pp-priced td .sub, tr.pp-priced td .minor, tr.pp-priced .bf-btn.empty { color: #1a2e05; }
+    tr.pp-done .bf-btn.empty { color: #4d7c0f; }
     .tbl td.posted { width: 1%; white-space: nowrap; color: var(--text-gray, #475569); font-size: .8rem; }
     /* [공고가져오기]로 새로 기록된 공고: 하루 동안 공고명 앞에 반짝이는 N */
     .new-n {
@@ -465,6 +474,14 @@
     .bf-btn .bf-manager { display: block; max-width: 150px; margin: 1px auto 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* 긴 메모는 … 로 줄이고 전체는 툴팁 */
     .bf-btn.empty { color: #94a3b8; font-size: .75rem; }
     .bf-btn.empty:hover { color: #2563eb; }
+    /* 제안접수 칸의 [접수완료] 체크 */
+    .pp-done-label {
+        display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 3px;
+        font-size: .75rem; font-weight: 600; color: #3f6212; cursor: pointer; user-select: none;
+    }
+    .pp-done-label input { width: 14px; height: 14px; margin: 0; cursor: pointer; accent-color: #4d7c0f; }
+    .pp-done-label.off { color: #94a3b8; font-weight: 500; }
+    .pp-done-badge { display: block; margin-top: 3px; font-size: .75rem; font-weight: 700; color: #3f6212; }
     .briefing-dlg { width: min(560px, 100%); }
     .briefing-dlg .memo-target { margin: -4px 0 12px; font-size: .8rem; color: var(--text-gray, #64748b); line-height: 1.5; word-break: keep-all; }
     .briefing-dlg .bf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1238,11 +1255,20 @@ function briefingCell(item) {
 function proposalCell(item) {
     if (!item.proposal_date && !item.proposal_manager) {
         return CAN_NOTE
-            ? `<button type="button" class="bf-btn pp-btn empty" data-proposal-for="${item.id}" title="제안접수 날짜·담당자 입력">+ 입력</button>`
-            : '<span class="sub">-</span>';
+            ? `<button type="button" class="bf-btn pp-btn empty" data-proposal-for="${item.id}" title="제안접수 날짜·담당자 입력">+ 입력</button>${proposalDoneMark(item)}`
+            : (item.proposal_done ? proposalDoneMark(item) : '<span class="sub">-</span>');
     }
     return `<button type="button" class="bf-btn pp-btn" data-proposal-for="${item.id}" title="${CAN_NOTE ? '누르면 제안접수 정보를 고칩니다' : '누르면 제안접수 정보를 봅니다'}">
-        <span class="num bf-when">${esc([item.proposal_date, item.proposal_time].filter(Boolean).join(' ')) || '날짜 미정'}</span>${item.proposal_manager ? `<span class="sub bf-manager" title="${esc(item.proposal_manager)}">${esc(item.proposal_manager)}</span>` : ''}</button>`;
+        <span class="num bf-when">${esc([item.proposal_date, item.proposal_time].filter(Boolean).join(' ')) || '날짜 미정'}</span>${item.proposal_manager ? `<span class="sub bf-manager" title="${esc(item.proposal_manager)}">${esc(item.proposal_manager)}</span>` : ''}</button>${proposalDoneMark(item)}`;
+}
+// [접수완료] 체크: 레벨 1~5는 체크박스, 그 밖의 직원은 완료된 공고에만 글자로 보여 준다.
+function proposalDoneMark(item) {
+    const title = item.proposal_done
+        ? `제안 접수완료${item.proposal_done_updated ? ` (${item.proposal_done_updated})` : ''}`
+        : '제안서를 접수했으면 체크하세요';
+    if (!CAN_NOTE) return item.proposal_done ? `<span class="pp-done-badge" title="${esc(title)}">✓ 접수완료</span>` : '';
+    return `<label class="pp-done-label${item.proposal_done ? '' : ' off'}" title="${esc(title)}">
+        <input type="checkbox" data-proposal-done-for="${item.id}" ${item.proposal_done ? 'checked' : ''}>접수완료</label>`;
 }
 function memoCell(item) {
     const has = Boolean(item.memo);
@@ -1250,6 +1276,25 @@ function memoCell(item) {
     return `<button type="button" class="memo-btn ${has ? 'has' : ''}" data-memo-for="${item.id}"
         title="${has ? esc(item.memo.length > 200 ? item.memo.slice(0, 200) + '…' : item.memo) : '메모 쓰기'}" aria-label="${has ? '메모 보기' : '메모 쓰기'}">
         <i class="${has ? 'fa-solid' : 'fa-regular'} fa-note-sticky"></i></button>`;
+}
+
+// 행 배경색을 하나만 고른다: 입찰제외 = 회색 > 제안 접수완료 + 가격투찰완료 = 진한 연두 > 제안 접수완료 = 연두
+// > 입찰 마감 지남 = 회색(마감이 지나도 접수완료한 공고는 연두색을 그대로 둔다).
+const ROW_TONES = ['tinted', 'excluded', 'past', 'pp-done', 'pp-priced'];
+function rowTone(item) {
+    if (item.bid_type === '입찰제외') return 'tinted excluded';
+    if (item.proposal_done && item.work_status === '가격투찰완료') return 'tinted pp-priced';
+    if (item.proposal_done) return 'tinted pp-done';
+    if (item.deadline_passed) return 'tinted past';
+    return '';
+}
+// 구분·상태·접수완료를 바꾼 뒤 그 행의 배경색만 다시 칠한다.
+function repaintRow(item) {
+    const row = item && document.querySelector(`#noticeBody tr[data-row="${item.id}"]`);
+    if (!row) return;
+    row.classList.remove(...ROW_TONES);
+    const tone = rowTone(item);
+    if (tone) row.classList.add(...tone.split(' '));
 }
 
 // 목록 한 쪽을 서버에서 불러온다. 조건을 바꾸면 1쪽부터, 쪽 이동·작업 뒤에는 ``keepPage``로 그 쪽을 유지한다.
@@ -1489,7 +1534,7 @@ function renderNotices() {
         return;
     }
     body.innerHTML = NOTICES.map((item, index) => `
-        <tr class="${item.status === 'cancelled' ? 'is-cancelled' : ''}${SELECTED.has(item.id) ? ' picked' : ''}${item.bid_type === '입찰제외' ? ' excluded' : ''}">
+        <tr data-row="${item.id}" class="${item.status === 'cancelled' ? 'is-cancelled' : ''}${SELECTED.has(item.id) ? ' picked' : ''} ${rowTone(item)}">
             <td class="chk"><input type="checkbox" class="pick" data-pick="${item.id}" ${SELECTED.has(item.id) ? 'checked' : ''}></td>
             <td class="no num" data-label="번호">${TOTAL - offset - index}</td>
             <td class="posted num" data-label="게시일" title="${esc(item.notice_dt)}">${esc((item.notice_dt || '').slice(0, 10)) || '-'}</td>
@@ -1782,9 +1827,32 @@ el('noticeBody').addEventListener('change', async event => {
         await postJson(`/bid-notice/api/notices/${select.dataset.statusFor}/status`, { work_status: select.value });
         if (item) item.work_status = select.value;
         select.className = 'status-select ' + (STATUS_CLASS[select.value] || '');
+        repaintRow(item);
     } catch (error) {
         alert(error.message);
         select.value = item ? item.work_status : '';
+    }
+});
+
+// 제안접수 [접수완료] 체크(체크하면 행 전체를 연두색, 가격투찰완료까지면 진한 연두색으로)
+el('noticeBody').addEventListener('change', async event => {
+    const box = event.target.closest('input[data-proposal-done-for]');
+    if (!box) return;
+    const item = pick(box.dataset.proposalDoneFor);
+    box.disabled = true;
+    try {
+        const data = await postJson(`/bid-notice/api/notices/${box.dataset.proposalDoneFor}/proposal-done`, { done: box.checked });
+        if (item) {
+            item.proposal_done = data.proposal_done;
+            item.proposal_done_updated = data.proposal_done_updated;
+            const cell = box.closest('td');
+            if (cell) cell.innerHTML = proposalCell(item);
+            repaintRow(item);
+        }
+    } catch (error) {
+        alert(error.message);
+        box.checked = Boolean(item && item.proposal_done);
+        box.disabled = false;
     }
 });
 
@@ -1797,7 +1865,7 @@ el('noticeBody').addEventListener('change', async event => {
         await postJson(`/bid-notice/api/notices/${select.dataset.typeFor}/bid-type`, { bid_type: select.value });
         if (item) item.bid_type = select.value;
         select.className = 'status-select ' + (TYPE_CLASS[select.value] || '');
-        select.closest('tr').classList.toggle('excluded', select.value === '입찰제외');
+        repaintRow(item);
     } catch (error) {
         alert(error.message);
         select.value = item ? item.bid_type : '';
