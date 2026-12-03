@@ -1523,6 +1523,7 @@ def _schedule_item(row, kind, day, time_text):
         'bid_type': row['bid_type'] or '',
         'work_status': row['work_status'] or '',
         'priced': (row['work_status'] or '') in PRICED_STATUSES,       # 이미 가격투찰을 마친 공고
+        'proposal_done': bool(row['proposal_done']),                   # 제안 [접수완료] → 달력에서 연두색
         'briefing_date': row['briefing_date'] or '',
         'briefing_time': row['briefing_time'] or '',
         'briefing_manager': row['briefing_manager'] or '',
@@ -1605,6 +1606,7 @@ def api_proposal_schedule():
         'proposal_date': row['proposal_date'],
         'proposal_time': row['proposal_time'] or '',
         'proposal_manager': row['proposal_manager'] or '',
+        'proposal_done': bool(row['proposal_done']),                   # 제안 [접수완료] → 달력에서 연두색
         'time': row['proposal_time'] or '',
         'memo': (row['memo'] or '')[:200],
         'url': row['url'] or '',
