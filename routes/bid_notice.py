@@ -61,7 +61,7 @@ SETTINGS_MAX_LEVEL = 1           # [공고수집·메일 설정](인증키·수�
 EDIT_MAX_LEVEL = 2               # 입찰구분·진행 상태·투찰금액을 바꾸는 것은 레벨 1·2만(admin 계정 포함). 그 밖에는 보기만 한다
 EDIT_DENIED_MESSAGE = '입찰구분·진행 상태·투찰금액은 레벨 1·2 직원만 바꿀 수 있습니다.'
 NOTE_MAX_LEVEL = 5               # 설명회·메모는 레벨 1~5(admin 계정 포함)가 입력한다
-NOTE_DENIED_MESSAGE = '설명회·메모는 레벨 1~5 직원만 입력할 수 있습니다.'
+NOTE_DENIED_MESSAGE = '설명회·제안접수·메모는 레벨 1~5 직원만 입력할 수 있습니다.'
 EMAIL_PATTERN = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$')
 
 COLLECT_DAYS = 28    # [최근 4주 공고 가져오기]가 보는 기간(나라장터 1회 조회 한도 g2b.MAX_RANGE_DAYS씩 잘라 조회)
@@ -148,6 +148,9 @@ EXTRA_NOTICE_COLUMNS = {
     'proposal_manager': 'TEXT',       # 제안접수 담당자·메모(직접 입력)
     'proposal_updated_by': 'TEXT',
     'proposal_updated_at': 'TEXT',
+    'proposal_done': 'INTEGER DEFAULT 0',   # 1 = 제안 접수완료(체크하면 행 전체를 연두색으로 보여 준다)
+    'proposal_done_by': 'TEXT',
+    'proposal_done_at': 'TEXT',
 }
 MEMO_MAX_LENGTH = 2000
 BRIEFING_MANAGER_MAX_LENGTH = 100
@@ -1207,6 +1210,11 @@ def _notice_dict(row, now):
         'proposal_manager': row['proposal_manager'] or '',
         'proposal_updated': ' · '.join(filter(None, [row['proposal_updated_by'] or '', _short_dt(row['proposal_updated_at'])]))
                             if row['proposal_date'] or row['proposal_manager'] else '',
+        'proposal_done': bool(row['proposal_done']),
+        'proposal_done_updated': ' · '.join(filter(None, [row['proposal_done_by'] or '', _short_dt(row['proposal_done_at'])]))
+                                 if row['proposal_done'] else '',
+        # 입찰 마감 일시가 지났는가(취소 공고 포함) — 화면이 행 전체를 회색으로 보여 준다
+        'deadline_passed': bool(row['bid_close']) and row['bid_close'] < now_text,
         'archive_id': row['archive_id'],
         'result': {
             'state': row['result_state'] or ('직접입력' if row['winner_name'] else ''),
@@ -1884,6 +1892,27 @@ def api_proposal(notice_id):
     has_any = bool(date_text or manager)
     return jsonify({'status': 'success', 'proposal_date': date_text, 'proposal_time': time_text, 'proposal_manager': manager,
                     'proposal_updated': ' · '.join(filter(None, [by, _short_dt(at)])) if has_any else ''})
+
+
+@bid_notice_bp.route('/api/notices/<int:notice_id>/proposal-done', methods=['POST'])
+def api_proposal_done(notice_id):
+    """[제안접수] 칸의 [접수완료] 체크: 켜고 끈다. 제안접수 날짜·메모와는 따로 저장한다."""
+    if not is_admin_session(max_level=NOTE_MAX_LEVEL):
+        return _json_error(NOTE_DENIED_MESSAGE, 403)
+    payload = request.get_json(silent=True) or {}
+    done = 1 if payload.get('done') in (True, 1, '1', 'true') else 0
+    by, at = session.get('user_name') or '', _stamp()
+    conn = get_db()
+    try:
+        cursor = conn.execute('UPDATE bid_notices SET proposal_done=?, proposal_done_by=?, proposal_done_at=? WHERE id=?',
+                              (done, by if done else None, at if done else None, notice_id))
+        conn.commit()
+        if not cursor.rowcount:
+            return _json_error('공고를 찾을 수 없습니다.', 404)
+    finally:
+        conn.close()
+    return jsonify({'status': 'success', 'proposal_done': bool(done),
+                    'proposal_done_updated': ' · '.join(filter(None, [by, _short_dt(at)])) if done else ''})
 
 
 @bid_notice_bp.route('/api/notices/<int:notice_id>/files')
