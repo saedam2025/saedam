@@ -272,6 +272,57 @@
     }
     .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
+    /* ============ 가격투찰 전 + 마감 하루 전 풍선알림(오른쪽 위, 깜빡임) ============ */
+    .urgent-balloon {
+        position: fixed; top: 92px; right: 52px; z-index: 950; width: 320px; max-width: calc(100vw - 72px); box-sizing: border-box;
+        padding: 13px 14px 12px; border: 2px solid #dc2626; border-radius: 14px; background: #fff1f2; color: #7f1d1d;
+        font-family: 'Pretendard', sans-serif; font-size: .82rem; line-height: 1.45;
+        box-shadow: 0 10px 28px rgba(185, 28, 28, .28); animation: urgent-flash 1s ease-in-out infinite;
+    }
+    .urgent-balloon[hidden], .urgent-mini[hidden] { display: none; }
+    .urgent-balloon::before {       /* 말풍선 꼬리 */
+        content: ''; position: absolute; top: -11px; right: 34px; width: 18px; height: 18px; transform: rotate(45deg);
+        background: inherit; border-left: 2px solid #dc2626; border-top: 2px solid #dc2626; border-radius: 3px 0 0 0;
+    }
+    @keyframes urgent-flash {
+        0%, 100% { background: #fff1f2; border-color: #dc2626; box-shadow: 0 10px 28px rgba(185, 28, 28, .28), 0 0 0 0 rgba(239, 68, 68, .55); }
+        50% { background: #fecaca; border-color: #f87171; box-shadow: 0 10px 28px rgba(185, 28, 28, .28), 0 0 0 9px rgba(239, 68, 68, 0); }
+    }
+    .ub-head { display: flex; align-items: center; gap: 7px; padding-right: 22px; font-size: .9rem; font-weight: 800; color: #b91c1c; }
+    .ub-head i { animation: urgent-bell 1s ease-in-out infinite; transform-origin: 50% 0; }
+    @keyframes urgent-bell { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
+    .ub-sub { margin: 3px 0 8px; font-size: .74rem; color: #991b1b; }
+    .ub-close {
+        position: absolute; top: 7px; right: 8px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px;
+        background: none; color: #991b1b; font-size: 1.1rem; line-height: 1; cursor: pointer;
+    }
+    .ub-close:hover { background: rgba(220, 38, 38, .12); }
+    .ub-list { margin: 0; padding: 0; list-style: none; max-height: 210px; overflow: auto; }
+    .ub-list li { display: flex; align-items: baseline; gap: 6px; padding: 5px 7px; margin-top: 3px; border-radius: 7px; background: rgba(255, 255, 255, .78); }
+    .ub-list li b { flex: none; padding: 0 5px; border-radius: 3px; background: #dc2626; color: #fff; font-size: .68rem; font-weight: 800; }
+    .ub-list li b.today { background: #7f1d1d; }
+    .ub-list li span { flex: 1; min-width: 0; font-weight: 700; color: #1e293b; word-break: keep-all; }
+    .ub-list li small { flex: none; font-size: .72rem; color: #991b1b; font-variant-numeric: tabular-nums; }
+    .ub-rest { margin-top: 5px; font-size: .74rem; color: #991b1b; }
+    .ub-go {
+        display: block; width: 100%; margin-top: 9px; padding: 6px 0; border: 0; border-radius: 7px; background: #dc2626; color: #fff;
+        font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+    }
+    .ub-go:hover { background: #b91c1c; }
+    /* 알림을 접으면 남는 작은 종 버튼(누르면 다시 펼침) */
+    .urgent-mini {
+        position: fixed; top: 92px; right: 52px; z-index: 950; display: flex; align-items: center; gap: 6px;
+        padding: 6px 12px; border: 2px solid #dc2626; border-radius: 999px; background: #fff1f2; color: #b91c1c;
+        font-family: 'Pretendard', sans-serif; font-size: .78rem; font-weight: 800; cursor: pointer;
+        box-shadow: 0 6px 16px rgba(185, 28, 28, .22); animation: urgent-flash 1.6s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .urgent-balloon, .urgent-mini, .ub-head i { animation: none; }
+    }
+    @media (max-width: 640px) {
+        .urgent-balloon, .urgent-mini { top: 70px; right: 12px; }
+    }
+
     /* ============ 현황 요약: 브라우저 오른쪽 벽에 붙은 색인 탭(누르면 펼쳐짐) ============ */
     .bn-dock {
         position: fixed; right: 0; top: 150px; z-index: 900; display: flex; align-items: flex-start;
@@ -422,7 +473,6 @@
     .sc-ev span { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
     .sc-ev.close, .scw-ev.close { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
     .sc-ev.briefing, .scw-ev.briefing { background: #dbeafe; color: #1e40af; border-color: #2563eb; }
-    .sc-ev.priced, .scw-ev.priced { opacity: .55; }
     .sc-ev:hover, .sc-ev:focus, .scw-ev:hover, .scw-ev:focus { box-shadow: 0 0 0 2px currentColor inset; }
     .sc-more { margin-top: 2px; font-size: .7rem; font-weight: 700; color: var(--text-gray, #64748b); }
     .sc-week { border: 1px solid var(--card-border, #e2e8f0); border-radius: 10px; padding: 12px 12px 10px; background: #fcfdff; }
@@ -443,7 +493,11 @@
     .scw-ev { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 6px; margin-top: 4px; padding: 4px 7px; font-size: .78rem; border-left: 3px solid; }
     .scw-ev .sc-chip { padding: 1px 6px; background: rgba(255,255,255,.7); font-size: .68rem; }
     .scw-ev b { font-variant-numeric: tabular-nums; font-weight: 700; }
-    .scw-ev strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    .scw-ev strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    /* 주간표 학교 칸: [접수완료]·[투찰완료] 글자 + 학교명 + (설명회) 메모 — 메모가 길면 아래로 줄바꿈 */
+    .scw-name { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; }
+    .scw-memo { flex: 0 1 auto; min-width: 0; font-size: .74rem; font-weight: 500; line-height: 1.4; white-space: pre-line; word-break: break-all; }
+    .scw-memo::before { content: '· '; font-weight: 700; }
     .sc-tip {
         position: fixed; z-index: 1200; display: none; max-width: 340px; padding: 11px 13px; border-radius: 9px; pointer-events: none;
         background: #1e293b; color: #f1f5f9; font-size: .78rem; line-height: 1.55; box-shadow: 0 8px 24px rgba(0,0,0,.3);
@@ -518,6 +572,13 @@
     /* 제안 [접수완료]한 공고: 입찰일정표·접수일정표 모두 진한 연두색 + ✓ (가격투찰을 마쳐도 흐리게 하지 않는다) */
     .sc-ev.done, .scw-ev.done { background: #bef264; color: #1a2e05; border-color: #4d7c0f; opacity: 1; }
     .sc-chip.done { background: #bef264; color: #1a2e05; }
+    /* 입찰일정표: 가격투찰을 마친 공고 = 보라 바탕(접수완료보다 다음 단계라 둘 다면 보라), 색과 함께 [접수완료]·[투찰완료] 글자로도 구분 */
+    .sc-ev.priced, .scw-ev.priced { background: #ede9fe; color: #4c1d95; border-color: #7c3aed; opacity: 1; }
+    .sc-st { flex: none; display: inline-block; padding: 0 5px; border-radius: 3px; font-style: normal; font-size: .64rem; font-weight: 800; line-height: 1.55; color: #fff; white-space: nowrap; }
+    .sc-st.done { background: #4d7c0f; }
+    .sc-st.priced { background: #7c3aed; }
+    .scw-ev .sc-st { font-size: .66rem; }
+    .sc-legend .sc-st { font-size: .7rem; }
     .sc-tip .sc-chip.done { background: #bef264; color: #1a2e05; }
     .sc-tip .sc-chip.proposal { background: #86efac; color: #14532d; }
 
@@ -802,6 +863,17 @@
 </div>
 
 {# 현황 요약 탭과 보관함 창은 position:fixed라서 반드시 .bn-container 밖에 둔다(카드에 backdrop-filter가 있는 테마에서는 fixed가 브라우저가 아니라 카드를 기준으로 잡혀 위치가 어긋난다) #}
+    <!-- 풍선알림: 가격투찰을 아직 안 했는데 입찰 마감이 내일(하루 전)·오늘인 공고 -->
+    <div class="urgent-balloon" id="urgentBalloon" role="alert" hidden>
+        <button type="button" class="ub-close" id="urgentClose" title="알림 접기" aria-label="알림 접기">×</button>
+        <div class="ub-head"><i class="fa-solid fa-bell"></i><span id="urgentTitle"></span></div>
+        <div class="ub-sub">가격투찰을 아직 하지 않았습니다. 마감 전에 확인해 주세요.</div>
+        <ul class="ub-list" id="urgentList"></ul>
+        <div class="ub-rest" id="urgentRest"></div>
+        <button type="button" class="ub-go" id="urgentGo">마감 임박 공고 목록 보기</button>
+    </div>
+    <button type="button" class="urgent-mini" id="urgentMini" hidden title="눌러서 알림을 다시 펼칩니다"><i class="fa-solid fa-bell"></i><span id="urgentMiniText"></span></button>
+
     <!-- 현황 요약: 브라우저 오른쪽 벽에 붙은 색인 탭(누르면 펼쳐짐) -->
     <div class="bn-dock" id="bnDock">
         <button type="button" class="bn-dock-tab" id="bnDockTab" aria-expanded="false" aria-controls="bnDockPanel">
@@ -893,8 +965,9 @@
                 <div class="sc-legend">
                     <span class="sc-chip close">마감</span>입찰 마감
                     <span class="sc-chip briefing">설명</span>설명회 예정
-                    <span class="sc-chip done">✓</span>제안 접수완료
-                    <span>· 흐리게 보이는 것은 가격투찰을 마친 공고 · 학교명에 마우스를 올리면 자세한 내용이 나옵니다</span>
+                    <span class="sc-st done">접수완료</span>제안 접수완료(연두)
+                    <span class="sc-st priced">투찰완료</span>가격투찰 마침(보라)
+                    <span>· 학교명에 마우스를 올리면 자세한 내용이 나옵니다</span>
                 </div>
                 <span class="sc-status" id="scStatus" aria-live="polite"></span>
                 <button type="button" class="btn" id="scClose">닫기</button>
@@ -1361,6 +1434,7 @@ async function loadNotices(options = {}) {
     el('sumChanged').textContent = `${data.summary.changed_week}건`;
     el('sumTotal').textContent = `${data.summary.total}건`;
     renderStatusSummary(data.summary);
+    loadUrgent();
     const last = data.runs[0];
     el('lastRun').textContent = last ? last.started_at.slice(5) : '아직 없음';
     el('runNote').textContent = last ? `마지막 수집: ${last.trigger}` : '';
@@ -1664,6 +1738,40 @@ async function closeArchive() {
     await loadNotices();
 }
 
+// ---- 풍선알림: 가격투찰 전인데 입찰 마감이 내일(하루 전)·오늘인 공고. 목록을 새로 읽을 때·구분/상태를 바꿀 때·5분마다 확인한다. ----
+// [×]로 접으면 작은 종 버튼만 남고, 대상 공고가 달라지면(새로 생기면) 다시 펼친다.
+const URGENT_KEY = 'bid_urgent_closed';
+let URGENT = { total: 0, today_count: 0, items: [] };
+function urgentSignature() { return URGENT.items.map(item => item.id).join(','); }
+function renderUrgent() {
+    const has = URGENT.total > 0;
+    const closed = has && sessionStorage.getItem(URGENT_KEY) === urgentSignature();
+    el('urgentBalloon').hidden = !has || closed;
+    el('urgentMini').hidden = !has || !closed;
+    if (!has) return;
+    const parts = [URGENT.today_count ? `오늘 마감 ${URGENT.today_count}건` : '', URGENT.tomorrow_count ? `내일 마감 ${URGENT.tomorrow_count}건` : ''].filter(Boolean);
+    el('urgentTitle').textContent = `투찰 전 마감 임박 ${URGENT.total}건`;
+    el('urgentMiniText').textContent = `투찰 전 마감 임박 ${URGENT.total}건`;
+    el('urgentList').innerHTML = URGENT.items.map(item => `<li title="${esc([item.title, item.bid_type, item.work_status].filter(Boolean).join(' · '))}">
+        <b class="${item.when}">${item.when === 'today' ? '오늘' : '내일'}</b><span>${esc(item.school)}</span><small>${esc(item.bid_close.slice(5))}</small></li>`).join('');
+    el('urgentRest').textContent = [parts.join(' · '), URGENT.total > URGENT.items.length ? `외 ${URGENT.total - URGENT.items.length}건` : ''].filter(Boolean).join(' / ');
+}
+async function loadUrgent() {
+    try { URGENT = await api('/bid-notice/api/urgent-unbid'); }
+    catch (error) { return; }          // 알림은 보조 기능이라 실패해도 화면을 막지 않는다
+    renderUrgent();
+}
+el('urgentClose').addEventListener('click', () => { sessionStorage.setItem(URGENT_KEY, urgentSignature()); renderUrgent(); });
+el('urgentMini').addEventListener('click', () => { sessionStorage.removeItem(URGENT_KEY); renderUrgent(); });
+// 목록을 마감 임박(오늘 마감이 있으면 3일내, 아니면 내일 마감) 탭으로 바꿔 보여 준다.
+el('urgentGo').addEventListener('click', async () => {
+    ARCHIVE = null;
+    showView('list');
+    setTab(URGENT.today_count ? 'soon' : 'tomorrow');
+    await applyFilters();
+});
+setInterval(loadUrgent, 5 * 60 * 1000);
+
 async function createArchive() {
     const name = prompt('새 보관함 이름을 입력해 주세요.\n예) 2025년 공고');
     if (name === null) return;
@@ -1834,6 +1942,7 @@ el('noticeBody').addEventListener('change', async event => {
         if (item) item.work_status = select.value;
         select.className = 'status-select ' + (STATUS_CLASS[select.value] || '');
         repaintRow(item);
+        loadUrgent();          // 가격투찰완료로 바꾸면 풍선알림에서 바로 빠진다
     } catch (error) {
         alert(error.message);
         select.value = item ? item.work_status : '';
@@ -1872,6 +1981,7 @@ el('noticeBody').addEventListener('change', async event => {
         if (item) item.bid_type = select.value;
         select.className = 'status-select ' + (TYPE_CLASS[select.value] || '');
         repaintRow(item);
+        loadUrgent();
     } catch (error) {
         alert(error.message);
         select.value = item ? item.bid_type : '';
@@ -2062,9 +2172,14 @@ function scEventsByDate() {
     SC_EVENTS.forEach((ev, index) => (map[ev.date] = map[ev.date] || []).push({ ev, index }));
     return map;
 }
-function scLabel(ev) { return (ev.proposal_done ? '✓' : '') + (ev.type === 'close' ? '마감' : '설명'); }
-// 일정 한 칸의 class: 종류 색 + 가격투찰(흐리게) + 제안 접수완료(연두)
-function scEvClass(ev) { return `${ev.type}${ev.priced ? ' priced' : ''}${ev.proposal_done ? ' done' : ''}`; }
+function scLabel(ev) { return ev.type === 'close' ? '마감' : '설명'; }
+// 일정 한 칸의 class: 종류 색 + 제안 접수완료(연두) + 가격투찰 마침(보라, 둘 다면 보라가 이긴다)
+function scEvClass(ev) { return `${ev.type}${ev.proposal_done ? ' done' : ''}${ev.priced ? ' priced' : ''}`; }
+// 진행 단계 글자: 달력 칸은 좁아서 짧게(접수·투찰), 주간표는 길게(접수완료·투찰완료)
+function scStages(ev, short) {
+    return (ev.proposal_done ? `<em class="sc-st done" title="제안 접수완료">${short ? '접수' : '접수완료'}</em>` : '')
+        + (ev.priced ? `<em class="sc-st priced" title="가격투찰 마침">${short ? '투찰' : '투찰완료'}</em>` : '');
+}
 
 function scRender() {
     const byDate = scEventsByDate();
@@ -2083,7 +2198,7 @@ function scRender() {
             date.getMonth() !== SC_ANCHOR.getMonth() ? 'other' : '', key === today ? 'today' : '',
             key === picked ? 'selected' : (inWeek(key) ? 'inweek' : '')].filter(Boolean).join(' ');
         const shown = list.slice(0, limit).map(({ ev, index: at }) =>
-            `<div class="sc-ev ${scEvClass(ev)}" data-ev="${at}" tabindex="0"><b>${scLabel(ev)}</b>${ev.time ? `<i>${esc(ev.time)}</i>` : ''}<span>${esc(ev.school)}</span></div>`).join('');
+            `<div class="sc-ev ${scEvClass(ev)}" data-ev="${at}" tabindex="0"><b>${scLabel(ev)}</b>${ev.time ? `<i>${esc(ev.time)}</i>` : ''}${scStages(ev, true)}<span>${esc(ev.school)}</span></div>`).join('');
         cells += `<div class="${classes}" data-day="${key}"><span class="sc-day">${date.getDate()}</span>${shown}${list.length > limit ? `<div class="sc-more">+${list.length - limit}건 더 보기</div>` : ''}</div>`;
     }
     el('scGrid').innerHTML = cells;
@@ -2095,8 +2210,12 @@ function scRender() {
         const date = addDays(weekStart, offset), key = ymd(date), list = byDate[key] || [];
         const closes = list.filter(item => item.ev.type === 'close').length, briefings = list.length - closes;
         const counts = list.length ? [closes ? `마감 ${closes}` : '', briefings ? `설명회 ${briefings}` : ''].filter(Boolean).join(' · ') : '';
-        const items = list.map(({ ev, index }) =>
-            `<div class="scw-ev ${scEvClass(ev)}" data-ev="${index}" tabindex="0"><span class="sc-chip ${ev.type}">${ev.proposal_done ? '✓ ' : ''}${ev.type === 'close' ? '입찰마감' : '설명회'}</span><b>${esc(ev.time || '시간 미정')}</b><strong>${esc(ev.school)}</strong></div>`).join('');
+        // 설명회 줄은 학교명 뒤에 설명회 메모(담당자·메모 칸)를 붙인다.
+        const items = list.map(({ ev, index }) => {
+            const memo = ev.type === 'briefing' && ev.briefing_manager ? `<span class="scw-memo">${esc(ev.briefing_manager)}</span>` : '';
+            return `<div class="scw-ev ${scEvClass(ev)}" data-ev="${index}" tabindex="0"><span class="sc-chip ${ev.type}">${ev.type === 'close' ? '입찰마감' : '설명회'}</span><b>${esc(ev.time || '시간 미정')}</b>`
+                + `<span class="scw-name">${scStages(ev, false)}<strong>${esc(ev.school)}</strong>${memo}</span></div>`;
+        }).join('');
         const dayClass = date.getDay() === 0 ? 'sun' : date.getDay() === 6 ? 'sat' : '';
         week += `<div class="scw-day ${key === today ? 'today' : ''} ${key === picked ? 'selected' : ''}">
             <div class="scw-date ${dayClass}" data-day="${key}">${date.getMonth() + 1}/${date.getDate()} <small>(${SC_WEEKDAYS[date.getDay()]})${key === today ? ' 오늘' : ''}</small><em>${counts}</em></div>
