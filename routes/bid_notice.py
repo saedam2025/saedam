@@ -1563,6 +1563,51 @@ def api_schedule():
     return _no_store(jsonify({'status': 'success', 'events': events}))
 
 
+URGENT_LIMIT = 30              # 풍선알림에 이름을 보여 줄 공고 수(건수는 전부 센다)
+
+
+@bid_notice_bp.route('/api/urgent-unbid')
+def api_urgent_unbid():
+    """가격투찰 전인데 입찰 마감이 내일(마감 하루 전)이거나 오늘 남은 시간 안인 공고 — 화면의 깜빡이는 풍선알림용.
+
+    [현황 요약]의 '투찰 전'과 같은 기준이다: 입찰구분이 입찰예정·본부입찰·지점입찰이고 진행 상태가
+    가격투찰완료·개찰완료가 아닌 공고. 취소·보관함 공고와 이미 마감 시각이 지난 공고는 뺀다.
+    """
+    now = _now()
+    now_text = _stamp(now)
+    tomorrow = f'{now.date() + timedelta(days=1):%Y-%m-%d}'
+    after = f'{now.date() + timedelta(days=2):%Y-%m-%d}'
+    marks_type = ', '.join('?' * len(WATCH_BID_TYPES))
+    marks_done = ', '.join('?' * len(PRICED_STATUSES))
+    where = (f"archive_id IS NULL AND COALESCE(kind, '') <> ? AND bid_type IN ({marks_type}) "
+             f"AND COALESCE(work_status, '') NOT IN ({marks_done}) AND bid_close >= ? AND bid_close < ?")
+    params = (g2b.KIND_CANCEL, *WATCH_BID_TYPES, *PRICED_STATUSES, now_text, after)
+    conn = get_db()
+    try:
+        counts = conn.execute(
+            f'SELECT COUNT(*) AS total, SUM(CASE WHEN bid_close >= ? THEN 1 ELSE 0 END) AS tomorrow '
+            f'FROM bid_notices WHERE {where}', (tomorrow, *params)).fetchone()
+        rows = conn.execute(f'SELECT * FROM bid_notices WHERE {where} ORDER BY bid_close, id LIMIT ?',
+                            (*params, URGENT_LIMIT)).fetchall()
+    finally:
+        conn.close()
+    items = [{
+        'id': row['id'],
+        'school': _school_label(row) or row['title'],
+        'title': row['title'],
+        'bid_close': _short_dt(row['bid_close']),
+        'when': 'tomorrow' if row['bid_close'] >= tomorrow else 'today',
+        'bid_type': row['bid_type'] or '',
+        'work_status': row['work_status'] or '',
+    } for row in rows]
+    return _no_store(jsonify({
+        'status': 'success', 'items': items,
+        'total': counts['total'] or 0,
+        'tomorrow_count': counts['tomorrow'] or 0,
+        'today_count': (counts['total'] or 0) - (counts['tomorrow'] or 0),
+    }))
+
+
 def _no_store(response):
     """일정표는 입찰구분·날짜를 바꾸는 즉시 달라져야 하므로 브라우저가 기억해 두지 않게 한다."""
     response.headers['Cache-Control'] = 'no-store'
