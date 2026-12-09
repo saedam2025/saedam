@@ -2404,12 +2404,15 @@ function prGo(date) {
     if (monthKey(date) === PR_MONTH) prRender(); else prLoad();
 }
 
-// [접수마감 D-N]: 제안접수 예정일(day)이 오늘(today)로부터 며칠 남았는지. 오늘 = D-DAY, 지난 날 = D+N(빨강)
-function prDday(day, today) {
+// [접수마감 D-N]: 입찰 마감일(bidClose = 'YYYY-MM-DD HH:MM')이 오늘(today)로부터 며칠 남았는지. 오늘 = D-DAY, 지난 날 = D+N(회색)
+// 입찰 마감 일시가 없는 공고는 표시하지 않는다.
+function prDday(bidClose, today) {
+    const day = String(bidClose || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return '';
     const diff = Math.round((new Date(`${day}T00:00:00`) - new Date(`${today}T00:00:00`)) / 86400000);
     const text = diff === 0 ? 'D-DAY' : diff > 0 ? `D-${diff}` : `D+${-diff}`;
     const tone = diff < 0 ? 'over' : diff <= 1 ? 'urgent' : '';
-    return `<span class="pr-dday ${tone}" title="제안접수 예정일 ${esc(day)} 기준">접수마감 ${text}</span>`;
+    return `<span class="pr-dday ${tone}" title="입찰 마감 ${esc(bidClose)} 기준">접수마감 ${text}</span>`;
 }
 
 function prRender() {
@@ -2438,9 +2441,9 @@ function prRender() {
     let week = '';
     for (let offset = 0; offset < 7; offset++) {
         const date = addDays(weekStart, offset), key = ymd(date), list = byDate[key] || [];
-        // 학교명 오른쪽에 [접수마감 D-N](제안접수 예정일까지 남은 날, 접수완료한 공고는 생략), 아래 줄에 제안접수 담당자·메모
+        // 학교명 오른쪽에 [접수마감 D-N](입찰 마감일까지 남은 날), 아래 줄에 제안접수 담당자·메모
         const items = list.map(({ ev, index }) => {
-            const dday = ev.proposal_done ? '' : prDday(ev.date, today);
+            const dday = prDday(ev.bid_close, today);
             const memo = ev.proposal_manager ? `<span class="scw-memo">${esc(ev.proposal_manager)}</span>` : '';
             return `<div class="scw-ev proposal${ev.proposal_done ? ' done' : ''}" data-pev="${index}" tabindex="0"><span class="sc-chip proposal">${ev.proposal_done ? '✓ 접수완료' : '제안접수'}</span><b>${esc(ev.time || '시간 미정')}</b>`
                 + `<span class="scw-name"><strong>${esc(ev.school)}</strong>${dday}${memo}</span></div>`;
