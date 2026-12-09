@@ -512,13 +512,22 @@
        주간표가 넓어진 만큼 창도 넓혀 달력 크기는 예전과 비슷하게 둔다. 접수일정표(.schedule-dlg만)는 그대로. */
     .schedule-dlg.wide { width: min(2000px, 100%); }
     .sc-body.wide { grid-template-columns: minmax(0, 1fr) 760px; }
+    /* 접수일정표만: 주간접수일정표 폭을 360px → 468px(약 30%)로 넓히고, 늘어난 만큼 창도 넓혀 달력 크기는 그대로 둔다 */
+    .schedule-dlg.pr-wide { width: min(1668px, 100%); }
+    .sc-body.pr-wide { grid-template-columns: minmax(0, 1fr) 468px; }
+    #prWeek .scw-memo { flex-basis: 100%; }
+    #prWeek .scw-memo::before { content: none; }
+    .pr-dday { flex: none; padding: 1px 7px; border-radius: 4px; border: 1px solid #16a34a; background: #fff; color: #166534; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+    .pr-dday.urgent { border-color: #dc2626; background: #fee2e2; color: #b91c1c; }
+    .pr-dday.over { border-color: #94a3b8; background: #f1f5f9; color: #64748b; }
     .scw-head {
         position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px;
-        padding: 6px 4px; background: #fcfdff; border-bottom: 1px solid #e2e8f0;
+        padding: 4px 4px 8px; background: #fcfdff; border-bottom: 1px solid #e2e8f0;
     }
-    .scw-head span { display: flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 700; color: var(--text-gray, #475569); }
-    .scw-head span:last-child { padding-left: 10px; }
-    .scw-head .sc-chip { font-style: normal; }
+    /* 열 제목: 열 폭만큼 긴 막대(입찰마감 = 빨강, 설명회 = 하늘색). 설명회 막대는 아래 칸들(점선 + 안쪽 여백 11px)과 왼쪽 끝을 맞춘다 */
+    .scw-head span { display: flex; align-items: center; justify-content: center; padding: 8px 10px; border-radius: 7px; font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; }
+    .scw-head .head-close { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .scw-head .head-briefing { margin-left: 11px; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .scw-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; align-items: start; }
     .scw-col { min-width: 0; }
     .scw-col.briefing-col { padding-left: 10px; border-left: 1px dashed #cbd5e1; }
@@ -530,7 +539,7 @@
     .scw-cols .scw-memo::before { content: none; }
     @media (max-width: 1600px) { .sc-body.wide { grid-template-columns: minmax(0, 1fr) 620px; } }
     @media (max-width: 1100px) {
-        .sc-body.wide { grid-template-columns: minmax(0, 1fr); }
+        .sc-body.wide, .sc-body.pr-wide { grid-template-columns: minmax(0, 1fr); }
         .schedule-dlg { height: calc(100vh - 20px); overflow: auto; }
         /* 좁은 화면: 달력 위·주간표 아래로 쌓고 창 전체를 스크롤한다. sc-body가 창 높이에 묶이면 달력 칸이
            줄어든 줄 밖으로 넘쳐 주간표와 겹치므로, 내용 높이만큼 늘어나게 둔다. */
@@ -600,7 +609,6 @@
     .sc-ev.priced, .scw-ev.priced { background: #ede9fe; color: #4c1d95; border-color: #7c3aed; opacity: 1; }
     /* 주간입찰일정표의 설명회 열: 접수완료·투찰완료여도 연두·보라로 바꾸지 않고 항상 하늘색(단계는 [접수완료]·[투찰완료] 글자로만) */
     .scw-col.briefing-col .scw-ev, .scw-col.briefing-col .scw-ev.done, .scw-col.briefing-col .scw-ev.priced { background: #e0f2fe; color: #0c4a6e; border-color: #0ea5e9; }
-    .scw-head .sc-chip.briefing { background: #e0f2fe; color: #0369a1; }
     .sc-st { flex: none; display: inline-block; padding: 0 5px; border-radius: 3px; font-style: normal; font-size: .64rem; font-weight: 800; line-height: 1.55; color: #fff; white-space: nowrap; }
     .sc-st.done { background: #4d7c0f; }
     .sc-st.priced { background: #7c3aed; }
@@ -1025,7 +1033,7 @@
 
     <!-- 접수일정표: 제안접수 예정 일정만 보는 큰 달력 + 주간표(입찰일정표와 완전히 따로) -->
     <div class="dlg-back" id="proposalScheduleDlg" role="dialog" aria-modal="true" aria-labelledby="prTitle">
-        <div class="dlg schedule-dlg">
+        <div class="dlg schedule-dlg pr-wide">
             <div class="sc-head">
                 <h3 id="prTitle"><i class="fa-regular fa-calendar-check" style="color:#16a34a"></i> 접수일정표</h3>
                 <div class="sc-legend">
@@ -1036,7 +1044,7 @@
                 <span class="sc-status" id="prStatus" aria-live="polite"></span>
                 <button type="button" class="btn" id="prClose">닫기</button>
             </div>
-            <div class="sc-body">
+            <div class="sc-body pr-wide">
                 <section class="sc-month">
                     <div class="sc-nav">
                         <button type="button" class="btn" id="prPrevMonth" title="이전 달">◀</button>
@@ -2234,7 +2242,7 @@ function scRender() {
     // 주간입찰일정표
     el('scWeekTitle').innerHTML = `주간입찰일정표<small>${weekStart.getMonth() + 1}월 ${weekStart.getDate()}일 ~ ${weekEnd.getMonth() + 1}월 ${weekEnd.getDate()}일</small>`;
     // 왼쪽 열 = 입찰마감, 오른쪽 열 = 설명회(학교명 아래에 설명회 메모). 날짜 줄은 두 열에 걸친다.
-    let week = `<div class="scw-head"><span><em class="sc-chip close">입찰마감</em></span><span><em class="sc-chip briefing">설명회</em>시간 · 학교 · 담당자·메모</span></div>`;
+    let week = `<div class="scw-head"><span class="head-close">입찰마감</span><span class="head-briefing">설명회</span></div>`;
     const weekEv = ({ ev, index }) => {
         const memo = ev.type === 'briefing' && ev.briefing_manager ? `<span class="scw-memo">${esc(ev.briefing_manager)}</span>` : '';
         return `<div class="scw-ev ${scEvClass(ev)}" data-ev="${index}" tabindex="0"><b>${esc(ev.time || '시간 미정')}</b>`
@@ -2396,6 +2404,14 @@ function prGo(date) {
     if (monthKey(date) === PR_MONTH) prRender(); else prLoad();
 }
 
+// [접수마감 D-N]: 제안접수 예정일(day)이 오늘(today)로부터 며칠 남았는지. 오늘 = D-DAY, 지난 날 = D+N(빨강)
+function prDday(day, today) {
+    const diff = Math.round((new Date(`${day}T00:00:00`) - new Date(`${today}T00:00:00`)) / 86400000);
+    const text = diff === 0 ? 'D-DAY' : diff > 0 ? `D-${diff}` : `D+${-diff}`;
+    const tone = diff < 0 ? 'over' : diff <= 1 ? 'urgent' : '';
+    return `<span class="pr-dday ${tone}" title="제안접수 예정일 ${esc(day)} 기준">접수마감 ${text}</span>`;
+}
+
 function prRender() {
     const byDate = {};
     PR_EVENTS.forEach((ev, index) => (byDate[ev.date] = byDate[ev.date] || []).push({ ev, index }));
@@ -2422,8 +2438,13 @@ function prRender() {
     let week = '';
     for (let offset = 0; offset < 7; offset++) {
         const date = addDays(weekStart, offset), key = ymd(date), list = byDate[key] || [];
-        const items = list.map(({ ev, index }) =>
-            `<div class="scw-ev proposal${ev.proposal_done ? ' done' : ''}" data-pev="${index}" tabindex="0"><span class="sc-chip proposal">${ev.proposal_done ? '✓ 접수완료' : '제안접수'}</span><b>${esc(ev.time || '시간 미정')}</b><strong>${esc(ev.school)}</strong></div>`).join('');
+        // 학교명 오른쪽에 [접수마감 D-N](제안접수 예정일까지 남은 날, 접수완료한 공고는 생략), 아래 줄에 제안접수 담당자·메모
+        const items = list.map(({ ev, index }) => {
+            const dday = ev.proposal_done ? '' : prDday(ev.date, today);
+            const memo = ev.proposal_manager ? `<span class="scw-memo">${esc(ev.proposal_manager)}</span>` : '';
+            return `<div class="scw-ev proposal${ev.proposal_done ? ' done' : ''}" data-pev="${index}" tabindex="0"><span class="sc-chip proposal">${ev.proposal_done ? '✓ 접수완료' : '제안접수'}</span><b>${esc(ev.time || '시간 미정')}</b>`
+                + `<span class="scw-name"><strong>${esc(ev.school)}</strong>${dday}${memo}</span></div>`;
+        }).join('');
         const dayClass = date.getDay() === 0 ? 'sun' : date.getDay() === 6 ? 'sat' : '';
         week += `<div class="scw-day ${key === today ? 'today' : ''} ${key === picked ? 'selected' : ''}">
             <div class="scw-date ${dayClass}" data-pday="${key}">${date.getMonth() + 1}/${date.getDate()} <small>(${SC_WEEKDAYS[date.getDay()]})${key === today ? ' 오늘' : ''}</small><em>${list.length ? `접수 ${list.length}` : ''}</em></div>
