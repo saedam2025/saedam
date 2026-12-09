@@ -532,9 +532,11 @@
     @media (max-width: 1100px) {
         .sc-body.wide { grid-template-columns: minmax(0, 1fr); }
         .schedule-dlg { height: calc(100vh - 20px); overflow: auto; }
-        .sc-body { grid-template-columns: minmax(0, 1fr); }
-        .sc-grid { min-height: 520px; }
-        .sc-week { min-height: 360px; }
+        /* 좁은 화면: 달력 위·주간표 아래로 쌓고 창 전체를 스크롤한다. sc-body가 창 높이에 묶이면 달력 칸이
+           줄어든 줄 밖으로 넘쳐 주간표와 겹치므로, 내용 높이만큼 늘어나게 둔다. */
+        .sc-body { flex: none; grid-template-columns: minmax(0, 1fr); }
+        .sc-grid { flex: none; height: 520px; }
+        .sc-week { height: 520px; min-height: 0; }
     }
 
     /* ============ 지역(학교명 포함)·설명회 칸 ============ */
@@ -596,6 +598,9 @@
     .sc-chip.done { background: #bef264; color: #1a2e05; }
     /* 입찰일정표: 가격투찰을 마친 공고 = 보라 바탕(접수완료보다 다음 단계라 둘 다면 보라), 색과 함께 [접수완료]·[투찰완료] 글자로도 구분 */
     .sc-ev.priced, .scw-ev.priced { background: #ede9fe; color: #4c1d95; border-color: #7c3aed; opacity: 1; }
+    /* 주간입찰일정표의 설명회 열: 접수완료·투찰완료여도 연두·보라로 바꾸지 않고 항상 하늘색(단계는 [접수완료]·[투찰완료] 글자로만) */
+    .scw-col.briefing-col .scw-ev, .scw-col.briefing-col .scw-ev.done, .scw-col.briefing-col .scw-ev.priced { background: #e0f2fe; color: #0c4a6e; border-color: #0ea5e9; }
+    .scw-head .sc-chip.briefing { background: #e0f2fe; color: #0369a1; }
     .sc-st { flex: none; display: inline-block; padding: 0 5px; border-radius: 3px; font-style: normal; font-size: .64rem; font-weight: 800; line-height: 1.55; color: #fff; white-space: nowrap; }
     .sc-st.done { background: #4d7c0f; }
     .sc-st.priced { background: #7c3aed; }
