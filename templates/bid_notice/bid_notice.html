@@ -508,7 +508,29 @@
     .sc-tip .tip-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 6px; }
     .sc-tip .tip-row em { font-style: normal; color: #94a3b8; }
     .sc-tip .tip-row span { word-break: break-all; white-space: pre-line; }
+    /* 입찰일정표만: 주간표를 [입찰마감] | [설명회] 두 열로 나눈다(날짜 줄은 두 열에 걸쳐 같은 높이로 맞춤).
+       주간표가 넓어진 만큼 창도 넓혀 달력 크기는 예전과 비슷하게 둔다. 접수일정표(.schedule-dlg만)는 그대로. */
+    .schedule-dlg.wide { width: min(2000px, 100%); }
+    .sc-body.wide { grid-template-columns: minmax(0, 1fr) 760px; }
+    .scw-head {
+        position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px;
+        padding: 6px 4px; background: #fcfdff; border-bottom: 1px solid #e2e8f0;
+    }
+    .scw-head span { display: flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 700; color: var(--text-gray, #475569); }
+    .scw-head span:last-child { padding-left: 10px; }
+    .scw-head .sc-chip { font-style: normal; }
+    .scw-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; align-items: start; }
+    .scw-col { min-width: 0; }
+    .scw-col.briefing-col { padding-left: 10px; border-left: 1px dashed #cbd5e1; }
+    .scw-col .scw-none { padding: 4px 4px 0; }
+    .scw-cols .scw-ev { grid-template-columns: auto minmax(0, 1fr); }
+    .scw-cols .scw-ev .scw-name { align-items: center; }
+    /* 설명회 열: 학교명 아래 줄에 설명회 메모(담당자·메모 칸)를 그대로 줄바꿈해 보여 준다 */
+    .scw-cols .scw-memo { flex-basis: 100%; }
+    .scw-cols .scw-memo::before { content: none; }
+    @media (max-width: 1600px) { .sc-body.wide { grid-template-columns: minmax(0, 1fr) 620px; } }
     @media (max-width: 1100px) {
+        .sc-body.wide { grid-template-columns: minmax(0, 1fr); }
         .schedule-dlg { height: calc(100vh - 20px); overflow: auto; }
         .sc-body { grid-template-columns: minmax(0, 1fr); }
         .sc-grid { min-height: 520px; }
@@ -959,7 +981,7 @@
 
     <!-- 입찰일정표: 큰 달력 + 오른쪽 주간입찰일정표 -->
     <div class="dlg-back" id="scheduleDlg" role="dialog" aria-modal="true" aria-labelledby="scheduleTitle">
-        <div class="dlg schedule-dlg">
+        <div class="dlg schedule-dlg wide">
             <div class="sc-head">
                 <h3 id="scheduleTitle"><i class="fa-regular fa-calendar-days" style="color:var(--primary-color,#4a90e2)"></i> 입찰일정표</h3>
                 <div class="sc-legend">
@@ -972,7 +994,7 @@
                 <span class="sc-status" id="scStatus" aria-live="polite"></span>
                 <button type="button" class="btn" id="scClose">닫기</button>
             </div>
-            <div class="sc-body">
+            <div class="sc-body wide">
                 <section class="sc-month">
                     <div class="sc-nav">
                         <button type="button" class="btn" id="scPrevMonth" title="이전 달">◀</button>
@@ -1096,7 +1118,8 @@
 <script>
 const IS_ADMIN = {{ 'true' if is_admin else 'false' }};
 const CAN_SETTINGS = {{ 'true' if can_settings else 'false' }};      // 공고수집·메일 설정(레벨 1)
-const CAN_EDIT = {{ 'true' if can_edit else 'false' }};              // 입찰구분·진행 상태·투찰금액 바꾸기(레벨 1·2), 그 밖에는 보기만
+const CAN_EDIT = {{ 'true' if can_edit else 'false' }};              // 진행 상태·투찰금액 바꾸기(레벨 1·2), 그 밖에는 보기만
+const CAN_TYPE = {{ 'true' if can_type else 'false' }};              // 입찰구분 바꾸기(레벨 1~5), 그 밖에는 보기만
 const CAN_NOTE = {{ 'true' if can_note else 'false' }};              // 설명회·메모 입력(레벨 1~5), 그 밖에는 보기만
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const won = value => value ? Number(value).toLocaleString('ko-KR') + '원' : '';
@@ -1198,7 +1221,7 @@ function amountCell(item) {
 }
 
 function typeCell(item) {
-    if (!CAN_EDIT) {
+    if (!CAN_TYPE) {
         return item.bid_type
             ? `<span class="status-select readonly ${TYPE_CLASS[item.bid_type] || ''}">${esc(item.bid_type)}</span>`
             : '<span class="sub">-</span>';
@@ -2205,21 +2228,25 @@ function scRender() {
 
     // 주간입찰일정표
     el('scWeekTitle').innerHTML = `주간입찰일정표<small>${weekStart.getMonth() + 1}월 ${weekStart.getDate()}일 ~ ${weekEnd.getMonth() + 1}월 ${weekEnd.getDate()}일</small>`;
-    let week = '';
+    // 왼쪽 열 = 입찰마감, 오른쪽 열 = 설명회(학교명 아래에 설명회 메모). 날짜 줄은 두 열에 걸친다.
+    let week = `<div class="scw-head"><span><em class="sc-chip close">입찰마감</em></span><span><em class="sc-chip briefing">설명회</em>시간 · 학교 · 담당자·메모</span></div>`;
+    const weekEv = ({ ev, index }) => {
+        const memo = ev.type === 'briefing' && ev.briefing_manager ? `<span class="scw-memo">${esc(ev.briefing_manager)}</span>` : '';
+        return `<div class="scw-ev ${scEvClass(ev)}" data-ev="${index}" tabindex="0"><b>${esc(ev.time || '시간 미정')}</b>`
+            + `<span class="scw-name">${scStages(ev, false)}<strong>${esc(ev.school)}</strong>${memo}</span></div>`;
+    };
     for (let offset = 0; offset < 7; offset++) {
         const date = addDays(weekStart, offset), key = ymd(date), list = byDate[key] || [];
-        const closes = list.filter(item => item.ev.type === 'close').length, briefings = list.length - closes;
-        const counts = list.length ? [closes ? `마감 ${closes}` : '', briefings ? `설명회 ${briefings}` : ''].filter(Boolean).join(' · ') : '';
-        // 설명회 줄은 학교명 뒤에 설명회 메모(담당자·메모 칸)를 붙인다.
-        const items = list.map(({ ev, index }) => {
-            const memo = ev.type === 'briefing' && ev.briefing_manager ? `<span class="scw-memo">${esc(ev.briefing_manager)}</span>` : '';
-            return `<div class="scw-ev ${scEvClass(ev)}" data-ev="${index}" tabindex="0"><span class="sc-chip ${ev.type}">${ev.type === 'close' ? '입찰마감' : '설명회'}</span><b>${esc(ev.time || '시간 미정')}</b>`
-                + `<span class="scw-name">${scStages(ev, false)}<strong>${esc(ev.school)}</strong>${memo}</span></div>`;
-        }).join('');
+        const closeList = list.filter(item => item.ev.type === 'close'), briefingList = list.filter(item => item.ev.type !== 'close');
+        const counts = list.length ? [closeList.length ? `마감 ${closeList.length}` : '', briefingList.length ? `설명회 ${briefingList.length}` : ''].filter(Boolean).join(' · ') : '';
+        const body = list.length
+            ? `<div class="scw-cols"><div class="scw-col">${closeList.map(weekEv).join('') || '<div class="scw-none">마감 없음</div>'}</div>`
+                + `<div class="scw-col briefing-col">${briefingList.map(weekEv).join('') || '<div class="scw-none">설명회 없음</div>'}</div></div>`
+            : '<div class="scw-none">일정 없음</div>';
         const dayClass = date.getDay() === 0 ? 'sun' : date.getDay() === 6 ? 'sat' : '';
         week += `<div class="scw-day ${key === today ? 'today' : ''} ${key === picked ? 'selected' : ''}">
             <div class="scw-date ${dayClass}" data-day="${key}">${date.getMonth() + 1}/${date.getDate()} <small>(${SC_WEEKDAYS[date.getDay()]})${key === today ? ' 오늘' : ''}</small><em>${counts}</em></div>
-            ${items || '<div class="scw-none">일정 없음</div>'}</div>`;
+            ${body}</div>`;
     }
     el('scWeek').innerHTML = week;
 }
