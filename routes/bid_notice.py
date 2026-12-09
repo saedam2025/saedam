@@ -58,8 +58,10 @@ DEFAULT_REGION = '경기도'
 DEFAULT_ORG_WORD = '초등학교'
 MAX_RECIPIENTS = 5
 SETTINGS_MAX_LEVEL = 1           # [공고수집·메일 설정](인증키·수집 조건·메일)은 레벨 1만 연다(admin 계정 포함)
-EDIT_MAX_LEVEL = 2               # 입찰구분·진행 상태·투찰금액을 바꾸는 것은 레벨 1·2만(admin 계정 포함). 그 밖에는 보기만 한다
-EDIT_DENIED_MESSAGE = '입찰구분·진행 상태·투찰금액은 레벨 1·2 직원만 바꿀 수 있습니다.'
+EDIT_MAX_LEVEL = 2               # 진행 상태·투찰금액을 바꾸는 것은 레벨 1·2만(admin 계정 포함). 그 밖에는 보기만 한다
+EDIT_DENIED_MESSAGE = '진행 상태·투찰금액은 레벨 1·2 직원만 바꿀 수 있습니다.'
+BID_TYPE_MAX_LEVEL = 5           # 입찰구분은 레벨 1~5(admin 계정 포함)가 고른다
+BID_TYPE_DENIED_MESSAGE = '입찰구분은 레벨 1~5 직원만 바꿀 수 있습니다.'
 NOTE_MAX_LEVEL = 5               # 설명회·메모는 레벨 1~5(admin 계정 포함)가 입력한다
 NOTE_DENIED_MESSAGE = '설명회·제안접수·메모는 레벨 1~5 직원만 입력할 수 있습니다.'
 EMAIL_PATTERN = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$')
@@ -1255,6 +1257,7 @@ def index():
     return render_template('bid_notice/bid_notice.html', is_admin=is_admin_session(),
                            can_settings=is_admin_session(max_level=SETTINGS_MAX_LEVEL),
                            can_edit=is_admin_session(max_level=EDIT_MAX_LEVEL),
+                           can_type=is_admin_session(max_level=BID_TYPE_MAX_LEVEL),
                            can_note=is_admin_session(max_level=NOTE_MAX_LEVEL),
                            briefing_manager_max=BRIEFING_MANAGER_MAX_LENGTH,
                            proposal_manager_max=PROPOSAL_MANAGER_MAX_LENGTH)
@@ -1776,10 +1779,10 @@ def api_work_status(notice_id):
 @bid_notice_bp.route('/api/notices/<int:notice_id>/bid-type', methods=['POST'])
 def api_bid_type(notice_id):
     """[입찰구분] 칸: 입찰예정·본부입찰·지점입찰·입찰제외 중 하나를 고른다(비우면 미선택)."""
-    if not is_admin_session(max_level=EDIT_MAX_LEVEL):
-        return _json_error(EDIT_DENIED_MESSAGE, 403)
+    if not is_admin_session(max_level=BID_TYPE_MAX_LEVEL):
+        return _json_error(BID_TYPE_DENIED_MESSAGE, 403)
     payload = request.get_json(silent=True) or {}
-    bid_type = str(payload.get('bid_type') or '').strip()
+    bid_type =str(payload.get('bid_type') or '').strip()
     if bid_type and bid_type not in BID_TYPES:
         return _json_error('입찰구분을 목록에서 골라 주세요.')
     conn = get_db()
