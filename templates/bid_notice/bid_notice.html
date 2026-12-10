@@ -176,6 +176,22 @@
     }
     .winner:hover { text-decoration: underline; text-underline-offset: 3px; }
     .winner.pending { color: #8a5a00; }
+    /* 공고명 바로 옆 [작년 개찰결과] 작은 아이콘, 결과 칸의 [결과가져오기] 버튼 */
+    .ly-btn {
+        flex: none; margin-left: 5px; padding: 0; width: 22px; height: 22px; border: 1px solid var(--card-border, #e2e8f0); border-radius: 50%;
+        background: #fff; color: var(--text-gray, #64748b); font-size: .68rem; line-height: 1; cursor: pointer;
+    }
+    .ly-btn:hover { color: var(--primary-color, #4a90e2); border-color: var(--primary-color, #4a90e2); }
+    .result-fetch { white-space: nowrap; }
+    .dlg.ly-dlg { width: min(860px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; }
+    .ly-body { flex: 1; min-height: 0; overflow: auto; }
+    .ly-target { margin: -2px 0 12px; font-size: .8rem; color: var(--text-gray, #64748b); line-height: 1.5; word-break: keep-all; }
+    .ly-loading, .ly-empty { padding: 30px 10px; text-align: center; color: var(--text-gray, #64748b); font-size: .88rem; line-height: 1.7; }
+    .ly-card { margin-bottom: 16px; }
+    .ly-card .ly-title { margin: 0 0 6px; font-size: .88rem; font-weight: 700; line-height: 1.45; }
+    .ly-card .ly-title a { color: var(--primary-color, #4a90e2); text-decoration: none; }
+    .ly-card .ly-title a:hover { text-decoration: underline; }
+    .ly-card .bidders { max-width: none; }
     .dday-inline { margin-left: 6px; font-size: .75rem; font-weight: 700; color: var(--primary-color, #4a90e2); white-space: nowrap; }
     .dday-inline.soon { color: #c2410c; }
     .box-title { margin: 0 0 12px; font-size: 1rem; font-weight: 700; color: var(--text-dark, #1e293b); }
@@ -992,6 +1008,16 @@
         </div>
     </div>
 
+    <!-- 작년 개찰결과 창(공고명 옆 시계 아이콘) -->
+    <div class="dlg-back" id="lastYearDlg" role="dialog" aria-modal="true" aria-labelledby="lastYearTitle">
+        <div class="dlg ly-dlg">
+            <h3 id="lastYearTitle"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary-color,#4a90e2)"></i> 작년 개찰결과</h3>
+            <div class="ly-target" id="lastYearTarget"></div>
+            <div class="ly-body" id="lastYearBody"></div>
+            <div class="dlg-actions"><button type="button" class="btn primary" id="lastYearClose">닫기</button></div>
+        </div>
+    </div>
+
     <!-- 입찰일정표: 큰 달력 + 오른쪽 주간입찰일정표 -->
     <div class="dlg-back" id="scheduleDlg" role="dialog" aria-modal="true" aria-labelledby="scheduleTitle">
         <div class="dlg schedule-dlg wide">
@@ -1259,7 +1285,13 @@ function statusCell(item) {
 
 function resultCell(item) {
     const result = item.result;
-    if (!result.state) return '<span class="sub">-</span>';
+    if (!result.state) {
+        // 개찰 시각이 지났는데 결과를 아직 못 가져온 공고: 이 공고 하나만 가져오는 버튼
+        if (item.open_passed && item.status !== 'cancelled') {
+            return `<button type="button" class="btn small result-fetch" data-result-fetch="${item.id}" title="이 공고의 개찰 결과만 나라장터에서 가져옵니다"><i class="fa-solid fa-cloud-arrow-down"></i> 결과가져오기</button>`;
+        }
+        return '<span class="sub">-</span>';
+    }
     if (!result.winner_name) return `<button type="button" class="winner pending" data-result-detail="${item.id}">${esc(result.state)}</button>`;
     const pending = result.state === '개찰완료';           // 최종 낙찰 전: 업체·금액은 개찰 1순위의 투찰 값
     const money = result.winner_amount
@@ -1286,6 +1318,17 @@ function resultDetail(item) {
         + `<div class="bidders-box" data-bidders-for="${item.id}"><div class="bidders-note">참가 업체를 불러오는 중…</div></div>`;
 }
 
+// 참가 업체 순위 표(1순위·낙찰 업체 줄 강조). 상세 결과와 [작년 개찰결과] 창이 함께 쓴다.
+function biddersTable(bidders, winner) {
+    return `<div class="bidders"><table><thead><tr><th>순위</th><th>업체</th><th>투찰금액</th><th>투찰률</th><th>비고</th></tr></thead><tbody>${
+        bidders.map(row => `<tr class="${row.name === winner ? 'top' : ''}">
+            <td>${row.rank || '-'}</td>
+            <td class="name" title="${esc([row.ceo && '대표 ' + row.ceo, row.bizno && '사업자번호 ' + row.bizno].filter(Boolean).join(' · '))}">${esc(row.name)}</td>
+            <td class="right">${row.amount ? won(row.amount) : '-'}</td>
+            <td class="num">${row.rate ? esc(row.rate) + '%' : '-'}</td><td class="name">${esc(row.note)}</td></tr>`).join('')
+    }</tbody></table></div><div class="bidders-note">참가 업체 ${bidders.length}곳 · 개찰 순위 순</div>`;
+}
+
 // 상세를 펼치면 저장된 참가 업체 전체를 불러와 표로 보여 준다(1순위·낙찰 업체 줄 강조).
 async function loadBidders(item) {
     const box = document.querySelector(`[data-bidders-for="${item.id}"]`);
@@ -1297,14 +1340,7 @@ async function loadBidders(item) {
                 : '참가 업체는 [공고가져오기] → [낙찰 결과 가져오기]를 누르면 함께 가져옵니다.'}</div>`;
             return;
         }
-        const winner = item.result.winner_name;
-        box.innerHTML = `<div class="bidders"><table><thead><tr><th>순위</th><th>업체</th><th>투찰금액</th><th>투찰률</th><th>비고</th></tr></thead><tbody>${
-            data.bidders.map(row => `<tr class="${row.name === winner ? 'top' : ''}">
-                <td>${row.rank || '-'}</td>
-                <td class="name" title="${esc([row.ceo && '대표 ' + row.ceo, row.bizno && '사업자번호 ' + row.bizno].filter(Boolean).join(' · '))}">${esc(row.name)}</td>
-                <td class="right">${row.amount ? won(row.amount) : '-'}</td>
-                <td class="num">${row.rate ? esc(row.rate) + '%' : '-'}</td><td class="name">${esc(row.note)}</td></tr>`).join('')
-        }</tbody></table></div><div class="bidders-note">참가 업체 ${data.bidders.length}곳 · 개찰 순위 순</div>`;
+        box.innerHTML = biddersTable(data.bidders, item.result.winner_name);
     } catch (error) {
         box.innerHTML = `<div class="bidders-note">${esc(error.message)}</div>`;
     }
@@ -1657,7 +1693,7 @@ function renderNotices() {
             <td class="title-cell">
                 <div class="title-row">${item.is_new ? '<span class="new-n" title="오늘 새로 가져온 공고">N</span>' : ''}${chips(item)}
                     ${item.url ? `<a class="title-link" href="${esc(item.url)}" target="_blank" rel="noopener" title="${esc(item.title)}">${esc(item.title)}</a>`
-                               : `<span class="title-link" title="${esc(item.title)}">${esc(item.title)}</span>`}</div>
+                               : `<span class="title-link" title="${esc(item.title)}">${esc(item.title)}</span>`}<button type="button" class="ly-btn" data-last-year="${item.id}" title="작년 개찰결과 보기" aria-label="작년 개찰결과 보기"><i class="fa-solid fa-clock-rotate-left"></i></button></div>
                 <div class="history" id="history-${item.id}" style="display:none"></div></td>
             <td data-label="지역" class="region-cell" title="${esc(item.demand_name)}">
                 <span class="num">${esc(item.region || '-')}</span>${item.school_label ? `<span class="sub school-name">${esc(item.school_label)}</span>` : ''}</td>
@@ -2546,6 +2582,59 @@ async function withSpinner(button, text, work) {
     button.innerHTML = original;
 }
 
+// ---- 결과가져오기: 결과가 없는 공고 하나만 나라장터에서 가져와 그 줄의 결과 칸을 바꾼다 ----
+async function fetchOneResult(id) {
+    const item = pick(id);
+    const data = await postJson(`/bid-notice/api/notices/${id}/result-fetch`, {});
+    if (!data.found) { alert(data.message); return; }
+    Object.assign(item, data.notice);
+    const cell = document.querySelector(`tr[data-row="${id}"] td.result-cell`);
+    if (cell) cell.innerHTML = resultCell(item);
+}
+
+// ---- 작년 개찰결과: 같은 수요기관이 작년 이맘때 낸 공고의 결과 + 참가 업체 순위 ----
+let LY_SEQ = 0;
+function lastYearCard(entry) {
+    const result = entry.result;
+    const title = entry.url ? `<a href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.title)}</a>` : esc(entry.title);
+    const rows = [['게시일', esc(entry.notice_dt)], ['입찰 마감', esc(entry.bid_close) || '-'], ['개찰', esc(result.opened_at || entry.open_dt) || '-']];
+    if (entry.amount) rows.push(['금액', won(entry.amount)]);
+    if (entry.has_result) {
+        const state = { '최종낙찰': '최종 낙찰', '개찰완료': '개찰 완료 · 최종 낙찰 전(업체는 개찰 1순위)' }[result.state] || result.state;
+        rows.push(['진행', esc(state)]);
+        if (result.winner_name) rows.push([result.state === '개찰완료' ? '1순위 업체' : '낙찰 업체', `<b>${esc(result.winner_name)}</b>`]);
+        if (result.winner_amount) rows.push([result.state === '개찰완료' ? '투찰금액' : '낙찰금액', `<b>${won(result.winner_amount)}</b>`]);
+        if (result.winner_rate) rows.push([result.state === '개찰완료' ? '투찰률' : '낙찰률', `${esc(result.winner_rate)}%`]);
+        if (result.participants) rows.push(['참가 업체', `${result.participants}곳`]);
+    }
+    const tail = entry.error ? `<div class="bidders-note">${esc(entry.error)}</div>`
+        : !entry.has_result ? '<div class="bidders-note">나라장터에 개찰 결과가 없습니다(유찰·결과 미등록 등).</div>'
+        : entry.bidders.length ? biddersTable(entry.bidders, result.winner_name)
+        : '<div class="bidders-note">나라장터에 참가 업체 정보가 없습니다.</div>';
+    return `<div class="ly-card result-detail"><div class="ly-title">${title}</div>
+        <div class="items">${rows.map(row => `<span><em>${row[0]}</em>${row[1]}</span>`).join('')}</div>${tail}</div>`;
+}
+async function openLastYear(item) {
+    if (!item) return;
+    const seq = ++LY_SEQ;
+    el('lastYearTarget').textContent = [item.school_label, item.title].filter(Boolean).join(' · ');
+    el('lastYearBody').innerHTML = '<div class="ly-loading"><i class="fa-solid fa-rotate fa-spin"></i> 작년 같은 때의 공고와 개찰 결과를 찾는 중입니다…<br>나라장터에서 찾아오므로 30초쯤 걸릴 수 있습니다.</div>';
+    el('lastYearDlg').style.display = 'flex';
+    try {
+        const data = await postJson(`/bid-notice/api/notices/${item.id}/last-year`, {});
+        if (seq !== LY_SEQ) return;
+        el('lastYearBody').innerHTML = data.notices.length
+            ? `<div class="bidders-note" style="margin:0 0 10px">같은 수요기관이 작년 ${esc(data.searched)} 사이에 낸 공고입니다(올해 게시일과 가까운 순).</div>${data.notices.map(lastYearCard).join('')}`
+            : `<div class="ly-empty">작년 ${esc(data.searched)} 사이에 같은 수요기관이 낸 공고를 찾지 못했습니다.</div>`;
+    } catch (error) {
+        if (seq === LY_SEQ) el('lastYearBody').innerHTML = `<div class="ly-empty">${esc(error.message)}</div>`;
+    }
+}
+function closeLastYear() { LY_SEQ++; el('lastYearDlg').style.display = 'none'; }
+el('lastYearClose').addEventListener('click', closeLastYear);
+el('lastYearDlg').addEventListener('click', event => { if (event.target === el('lastYearDlg')) closeLastYear(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && el('lastYearDlg').style.display === 'flex') closeLastYear(); });
+
 el('noticeBody').addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -2553,6 +2642,11 @@ el('noticeBody').addEventListener('click', async event => {
         await withSpinner(button, '받는 중…', () => downloadFiles(button));
         return;
     }
+    if (button.dataset.resultFetch) {
+        await withSpinner(button, '가져오는 중…', () => fetchOneResult(button.dataset.resultFetch));
+        return;
+    }
+    if (button.dataset.lastYear) { openLastYear(pick(button.dataset.lastYear)); return; }
     if (button.dataset.memoFor) { openMemo(pick(button.dataset.memoFor)); return; }
     if (button.dataset.briefingFor) { openBriefing(pick(button.dataset.briefingFor)); return; }
     if (button.dataset.proposalFor) { openProposal(pick(button.dataset.proposalFor)); return; }
