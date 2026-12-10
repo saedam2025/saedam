@@ -1010,6 +1010,147 @@ def pending_result_count():
         conn.close()
 
 
+def fetch_single_result(service_key, notice_id, actor=''):
+    """공고 한 건의 개찰 결과만 나라장터에서 가져와 저장한다. 결과가 아직 없으면 False(저장 안 함).
+
+    G2BError는 그대로 올려 보낸다. 이미 최종 낙찰이어도 다시 묻는다(참가 업체까지 새로 받는다).
+    """
+    conn = get_db()
+    try:
+        row = conn.execute('SELECT bid_no FROM bid_notices WHERE id=?', (notice_id,)).fetchone()
+    finally:
+        conn.close()
+    award = g2b.fetch_award(service_key, row['bid_no'])
+    bidders = g2b.fetch_bidders(service_key, row['bid_no']) if award else None
+    now_text = _stamp()
+    conn = get_db()
+    try:
+        if award:
+            _save_award(conn, notice_id, award, actor, now_text)
+            conn.execute('UPDATE bid_notices SET bidders=? WHERE id=?', (json.dumps(bidders, ensure_ascii=False), notice_id))
+        else:
+            conn.execute('UPDATE bid_notices SET result_checked_at=? WHERE id=?', (now_text, notice_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return bool(award)
+
+
+# ---------------------------------------------------------------------------
+# 작년 개찰결과 — 같은 수요기관이 작년 이맘때 낸 공고의 개찰 결과(참가 업체 순위 포함)
+# ---------------------------------------------------------------------------
+LAST_YEAR_SPAN_DAYS = 21     # 작년 같은 날짜의 앞뒤로 이만큼 찾는다
+LAST_YEAR_MAX = 3            # 한 번에 보여 주는 작년 공고 수(작년 같은 날짜에 가까운 순)
+
+
+def _year_before(moment):
+    try:
+        return moment.replace(year=moment.year - 1)
+    except ValueError:                     # 2월 29일
+        return moment.replace(year=moment.year - 1, day=28)
+
+
+def _result_payload(award):
+    award = award or {}
+    return {'state': award.get('state') or '', 'winner_name': award.get('winner_name') or '',
+            'winner_amount': award.get('winner_amount'), 'winner_rate': award.get('winner_rate') or '',
+            'participants': award.get('participants'), 'opened_at': _short_dt(award.get('opened_at')),
+            'final_date': award.get('final_date') or ''}
+
+
+def find_last_year(service_key, row):
+    """``row``(공고) 한 건에 대한 작년 공고와 그 개찰 결과 목록을 돌려준다.
+
+    먼저 저장해 둔 공고에서 같은 수요기관의 작년 공고를 찾고, 없으면 나라장터에서 작년 같은 때를 찾는다.
+    G2BError는 그대로 올려 보낸다. 반환: {'notices': [...], 'searched': 'YYYY-MM-DD ~ YYYY-MM-DD'}
+    """
+    base = g2b.parse_datetime(row['notice_dt']) or g2b.parse_datetime(row['bid_close'])
+    org = g2b.squash(row['demand_name'])
+    if not base or not org:
+        raise ValueError('이 공고는 게시일이나 수요기관 정보가 없어 작년 공고를 찾을 수 없습니다.')
+    center = _year_before(base)
+    begin, end = center - timedelta(days=LAST_YEAR_SPAN_DAYS), center + timedelta(days=LAST_YEAR_SPAN_DAYS)
+
+    found = {}                     # 공고번호 → 공고 정보(+ 저장된 공고면 stored 값)
+    conn = get_db()
+    try:
+        for stored in conn.execute(
+                """SELECT * FROM bid_notices WHERE id <> ? AND COALESCE(kind, '') <> ? AND notice_dt >= ? AND notice_dt <= ?""",
+                (row['id'], g2b.KIND_CANCEL, _stamp(begin), _stamp(end + timedelta(days=1)))).fetchall():
+            if g2b.squash(stored['demand_name']) == org:
+                found[stored['bid_no']] = {
+                    'bid_no': stored['bid_no'], 'title': stored['title'], 'notice_dt': stored['notice_dt'],
+                    'bid_close': stored['bid_close'], 'open_dt': stored['open_dt'], 'url': stored['url'] or '',
+                    'budget': stored['base_amount'] or stored['budget'], 'stored': stored}
+    finally:
+        conn.close()
+
+    if not found:                  # 저장된 작년 공고가 없을 때만 나라장터를 찾아본다(여러 번 조회하므로 시간이 걸린다)
+        term = row['matched_keyword'] or '방과후'
+        chunk_begin = begin
+        while chunk_begin < end:
+            chunk_end = min(end, chunk_begin + timedelta(days=g2b.MAX_RANGE_DAYS))
+            for page in _search_term_pages({'service_key': service_key}, term, chunk_begin, chunk_end):
+                for item in page:
+                    notice = g2b.parse_notice(item)
+                    posted = g2b.parse_datetime(notice['notice_dt'])
+                    if (not notice['bid_no'] or notice['bid_no'] == row['bid_no'] or notice['kind'] == g2b.KIND_CANCEL
+                            or g2b.squash(notice['demand_name']) != org
+                            or not posted or posted < begin or posted > end + timedelta(days=1)):
+                        continue
+                    old = found.get(notice['bid_no'])
+                    if old is None or notice['bid_ord'] >= old['ord']:        # 정정 공고는 가장 최신 차수만
+                        found[notice['bid_no']] = {
+                            'bid_no': notice['bid_no'], 'ord': notice['bid_ord'], 'title': notice['title'],
+                            'notice_dt': notice['notice_dt'], 'bid_close': notice['bid_close'], 'open_dt': notice['open_dt'],
+                            'url': notice['url'], 'budget': notice['budget'], 'stored': None}
+            chunk_begin = chunk_end
+
+    def distance(info):
+        moment = g2b.parse_datetime(info['notice_dt'])
+        return abs((moment - center).total_seconds()) if moment else float('inf')
+
+    notices = []
+    for info in sorted(found.values(), key=distance)[:LAST_YEAR_MAX]:
+        stored = info['stored']
+        entry = {'bid_no': info['bid_no'], 'title': info['title'], 'notice_dt': _short_dt(info['notice_dt']),
+                 'bid_close': _short_dt(info['bid_close']), 'open_dt': _short_dt(info['open_dt']),
+                 'url': info['url'], 'amount': info['budget'], 'result': _result_payload(None), 'bidders': [],
+                 'has_result': False, 'error': ''}
+        notices.append(entry)
+        cached = None
+        if stored is not None and stored['result_state'] and stored['bidders']:
+            try:
+                cached = json.loads(stored['bidders'])
+            except (TypeError, ValueError):
+                cached = None
+        if isinstance(cached, list):                        # 이미 저장된 결과는 나라장터에 다시 묻지 않는다
+            entry['result'] = _result_payload({
+                'state': stored['result_state'], 'winner_name': stored['winner_name'], 'winner_amount': stored['winner_amount'],
+                'winner_rate': stored['winner_rate'], 'participants': stored['result_participants'],
+                'opened_at': stored['result_opened_at'], 'final_date': stored['result_final_date']})
+            entry['bidders'], entry['has_result'] = cached, True
+            continue
+        try:
+            award = g2b.fetch_award(service_key, info['bid_no'])
+            bidders = g2b.fetch_bidders(service_key, info['bid_no']) if award else []
+        except g2b.G2BError as error:
+            entry['error'] = str(error)
+            continue
+        if not award:
+            continue
+        entry['result'], entry['bidders'], entry['has_result'] = _result_payload(award), bidders, True
+        if stored is not None:                              # 저장된 공고면 결과도 함께 저장해 다음엔 바로 보여 준다
+            conn = get_db()
+            try:
+                _save_award(conn, stored['id'], award, '', _stamp())
+                conn.execute('UPDATE bid_notices SET bidders=? WHERE id=?', (json.dumps(bidders, ensure_ascii=False), stored['id']))
+                conn.commit()
+            finally:
+                conn.close()
+    return {'notices': notices, 'searched': f"{begin:%Y-%m-%d} ~ {end:%Y-%m-%d}"}
+
+
 # ---------------------------------------------------------------------------
 # 메일
 # ---------------------------------------------------------------------------
@@ -1217,6 +1358,8 @@ def _notice_dict(row, now):
                                  if row['proposal_done'] else '',
         # 입찰 마감 일시가 지났는가(취소 공고 포함) — 화면이 행 전체를 회색으로 보여 준다
         'deadline_passed': bool(row['bid_close']) and row['bid_close'] < now_text,
+        # 개찰 예정 시각이 지났는가 — 결과가 없는 공고에 [결과가져오기] 버튼을 보여 줄지 정한다
+        'open_passed': bool(row['open_dt']) and row['open_dt'] <= now_text,
         'archive_id': row['archive_id'],
         'result': {
             'state': row['result_state'] or ('직접입력' if row['winner_name'] else ''),
@@ -1752,6 +1895,75 @@ def api_bidders(notice_id):
         bidders = None
     return jsonify({'status': 'success', 'loaded': isinstance(bidders, list),
                     'bidders': bidders if isinstance(bidders, list) else []})
+
+
+def _lock_and_key():
+    """나라장터를 부르는 단독 조회용: (인증키, 오류 응답). 공고를 가져오는 중이면 409."""
+    settings = get_settings()
+    if not settings['service_key']:
+        return None, _json_error('나라장터 인증키가 설정되지 않았습니다.')
+    if not _collect_lock.acquire(blocking=False):
+        return None, _json_error('지금 공고를 가져오는 중입니다. 끝난 뒤 다시 눌러 주세요.', 409)
+    return settings['service_key'], None
+
+
+@bid_notice_bp.route('/api/notices/<int:notice_id>/result-fetch', methods=['POST'])
+def api_result_fetch(notice_id):
+    """[결과가져오기]: 이 공고 한 건의 개찰 결과만 나라장터에서 가져온다(누구나, 결과를 가져오지 않은 공고용)."""
+    conn = get_db()
+    try:
+        row = conn.execute('SELECT kind, open_dt FROM bid_notices WHERE id=?', (notice_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return _json_error('공고를 찾을 수 없습니다.', 404)
+    if row['kind'] == g2b.KIND_CANCEL:
+        return _json_error('취소된 공고는 결과를 가져올 수 없습니다.')
+    if row['open_dt'] and row['open_dt'] > _stamp():
+        return _json_error('아직 개찰 전인 공고입니다. 개찰 시각이 지난 뒤에 눌러 주세요.')
+    key, error = _lock_and_key()
+    if error:
+        return error
+    try:
+        found = fetch_single_result(key, notice_id, actor=session.get('user_name') or '')
+    except g2b.G2BError as exc:
+        return _json_error(str(exc), 502)
+    finally:
+        _collect_lock.release()
+    conn = get_db()
+    try:
+        fresh = conn.execute('SELECT * FROM bid_notices WHERE id=?', (notice_id,)).fetchone()
+    finally:
+        conn.close()
+    message = ('개찰 결과를 가져왔습니다.' if found
+               else '나라장터에 아직 개찰 결과가 올라오지 않았습니다. 잠시 뒤 다시 눌러 주세요.')
+    return jsonify({'status': 'success', 'found': found, 'message': message, 'notice': _notice_dict(fresh, _now())})
+
+
+@bid_notice_bp.route('/api/notices/<int:notice_id>/last-year', methods=['POST'])
+def api_last_year(notice_id):
+    """[작년 개찰결과 보기]: 같은 수요기관이 작년 이맘때 낸 공고의 개찰 결과와 참가 업체 순위."""
+    conn = get_db()
+    try:
+        row = conn.execute('SELECT * FROM bid_notices WHERE id=?', (notice_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return _json_error('공고를 찾을 수 없습니다.', 404)
+    key, error = _lock_and_key()
+    if error:
+        return error
+    try:
+        result = find_last_year(key, row)
+    except ValueError as exc:
+        return _json_error(str(exc))
+    except g2b.G2BError as exc:
+        return _json_error(str(exc), 502)
+    finally:
+        _collect_lock.release()
+    response = jsonify({'status': 'success', **result})
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @bid_notice_bp.route('/api/notices/<int:notice_id>/status', methods=['POST'])
