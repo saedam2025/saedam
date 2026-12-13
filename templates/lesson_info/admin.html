@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% block title %}수업안내{% endblock %}
+{% block extra_css %}
+{% include 'support_hub/_style.html' %}
+<style>
+.li-field{display:flex;flex-direction:column;gap:5px;color:var(--ih-muted);font-size:.78rem;font-weight:500}
+.li-cats{display:flex;gap:8px;flex-wrap:wrap}
+.li-cats label{flex-direction:row!important;align-items:center;gap:7px!important;padding:8px 14px;border:1px solid var(--ih-border);border-radius:99px;background:var(--ih-card);
+  color:var(--ih-text)!important;font-size:.86rem!important;font-weight:400!important;cursor:pointer}
+.li-cats label:has(input:checked){border-color:var(--ih-primary);background:var(--ih-primary-soft);color:var(--ih-primary)!important;font-weight:500!important}
+.li-cats input{accent-color:var(--ih-primary)}
+.li-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.li-file{position:relative;padding:8px;border:1px solid var(--ih-border);border-radius:12px;background:var(--ih-card);font-size:.78rem}
+.li-file img,.li-file .pdf{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--ih-line);background:#f8fafc}
+.li-file .pdf{display:grid;place-items:center;color:#dc2626;font-size:2rem}
+.li-file .name{display:block;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-file .meta{color:var(--ih-muted)}
+.li-file label{flex-direction:row!important;align-items:center;gap:6px!important;margin-top:6px;color:#dc2626!important;font-size:.76rem!important}
+.li-file:has(input:checked){opacity:.55;border-style:dashed}
+.li-title{display:flex;align-items:center;gap:10px}
+.li-title img{width:52px;height:40px;object-fit:cover;border-radius:7px;border:1px solid var(--ih-line);flex:none}
+.li-title .ico{width:52px;height:40px;display:grid;place-items:center;border-radius:7px;background:var(--ih-surface);color:var(--ih-muted);flex:none}
+.li-title b{display:block}
+.li-acts{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end;white-space:nowrap}
+.li-acts form{display:inline}
+tr.li-hidden td{background:color-mix(in srgb,var(--ih-text) 2.5%,transparent)}
+tr.li-hidden .li-title b{color:var(--ih-muted)}
+.li-drop{padding:16px;border:1.5px dashed var(--ih-border);border-radius:13px;background:var(--ih-surface);text-align:center;color:var(--ih-muted);font-size:.84rem}
+.li-drop.over{border-color:var(--ih-primary);background:var(--ih-primary-soft)}
+.li-drop input{margin-top:8px}
+.li-picked{margin:8px 0 0;padding:0;list-style:none;font-size:.8rem;color:var(--ih-text);text-align:left}
+.li-picked li.bad{color:#dc2626}
+</style>
+{% endblock %}
+{% block content %}
+<div class="ih-page">
+  <header class="ih-hero">
+    <div class="ih-hero-copy">
+      <div class="ih-hero-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+      <div><h1>수업안내</h1><p>학교 시간표 · 안내장 · 소식지를 올리면 <b>그 학교 학부모</b>의 [학부모 홈 › 수업안내]에 바로 보입니다. 글 · 그림 · PDF를 올리고 고치거나 지울 수 있어요.</p></div>
+    </div>
+    <div class="ih-pick">
+      <label for="schoolSelect"><i class="fa-solid fa-school"></i> 학교</label>
+      <select class="ih-input" id="schoolSelect">
+        <option value="">학교를 선택하세요 (전체 현황)</option>
+        {% for item in schools %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }}{% if item.published or item.hidden %} · 글 {{ item.published + item.hidden }}개{% endif %}</option>{% endfor %}
+        {% if legacy %}
+        <optgroup label="학교업무공간에 없는 학교 (예전 글)">
+          {% for item in legacy %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }} · 글 {{ item.published + item.hidden }}개</option>{% endfor %}
+        </optgroup>
+        {% endif %}
+      </select>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="ih-flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="ih-card ih-main"><div class="ih-panel">
+{% if selected %}
+  {% set published = posts|selectattr('published')|list|length %}
+  <div class="ih-sum">
+    <span class="school">{{ selected.name }}</span>
+    <span>공개 중 <b>{{ published }}</b>개</span>
+    {% if posts|length > published %}<span>숨김 <b>{{ posts|length - published }}</b>개</span>{% endif %}
+    <span>안내 링크를 받을 보호자 <b>{{ guardians }}</b>명</span>
+    {% if portal %}
+      <span>학부모 포털 <b>{{ '공개 중' if portal.is_active else '비공개' }}</b></span>
+      <a class="ih-btn sm" href="{{ url_for('parent_hub.admin_design_preview', portal_id=portal.id, design=portal.design or 'classic', tab='lessons') }}" target="_blank" rel="noopener"><i class="fa-solid fa-mobile-screen"></i> 학부모 화면 미리보기</a>
+    {% else %}
+      <a class="ih-badge pend" href="{{ url_for('support_hub.admin_page', tab='portal', school=selected.name) }}" title="학부모가 들어올 학교 링크가 아직 없습니다.">학부모 포털 없음 · 만들러 가기</a>
+    {% endif %}
+    {% if not selected.matched %}<span class="ih-badge" title="[학교업무공간]에 같은 이름의 학교가 없어 새 글은 쓸 수 없습니다.">학교업무공간에 없는 학교</span>{% endif %}
+  </div>
+
+  {# ---------------- 글 쓰기 / 고치기 #}
+  {% set editing = edit is not none %}
+  {% if selected.matched or editing %}
+  <details class="ih-way" id="writeBox" {{ 'open' if editing or request.args.get('write') or not posts }}>
+    <summary><i class="fa-solid {{ 'fa-pen' if editing else 'fa-plus' }}" style="color:var(--ih-primary)"></i>
+      {% if editing %}글 고치기 · {{ edit.title }}{% else %}새 글 쓰기{% endif %}</summary>
+    <div class="body">
+      <form class="ih-form" id="postForm" method="post" action="{{ url_for('lesson_info.admin_save_post') }}" enctype="multipart/form-data">
+        <input type="hidden" name="school_name" value="{{ selected.name }}">
+        {% if editing %}<input type="hidden" name="post_id" value="{{ edit.id }}">{% endif %}
+        <div class="li-field">① 종류
+          <div class="li-cats">
+            {% for key, (label, icon) in categories.items() %}
+            <label><input type="radio" name="category" value="{{ key }}" {{ 'checked' if (edit.category if editing else 'letter') == key }}><i class="fa-solid {{ icon }}"></i> {{ label }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <label>② 제목 <input class="ih-input" name="title" maxlength="100" required value="{{ edit.title if editing else '' }}" placeholder="예) 2학기 방과후 시간표, 11월 방과후 소식지"></label>
+        <label>③ 글 내용 <small style="font-weight:400">(선택 · 주소를 적으면 학부모 화면에서 누를 수 있는 링크가 됩니다)</small>
+          <textarea name="body" rows="7" maxlength="5000" placeholder="학부모에게 전할 안내를 적어 주세요.">{{ edit.body if editing else '' }}</textarea></label>
+        <div class="li-field">④ 그림 · PDF <small style="font-weight:400">(선택 · 그림 {{ limits.image_mb }}MB, PDF {{ limits.pdf_mb }}MB까지 · 한 번에 {{ limits.upload }}개, 글 하나에 {{ limits.files }}개까지)</small></div>
+        {% if editing and edit.files %}
+        <div class="li-files">
+          {% for file in edit.files %}
+          <div class="li-file">
+            {% if file.kind == 'image' %}<a href="{{ url_for('lesson_info.admin_file', file_id=file.id) }}" target="_blank" rel="noopener"><img src="{{ url_for('lesson_info.admin_file', file_id=file.id) }}" alt="" loading="lazy"></a>
+            {% elif file.pages %}<a href="{{ url_for('lesson_info.admin_file', file_id=file.id) }}" target="_blank" rel="noopener"><img src="{{ url_for('lesson_info.admin_file', file_id=file.id, page=1) }}" alt="" loading="lazy"></a>
+            {% else %}<a class="pdf" href="{{ url_for('lesson_info.admin_file', file_id=file.id) }}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i></a>{% endif %}
+            <span class="name" title="{{ file.name }}">{{ file.name }}</span>
+            <span class="meta">{{ '그림' if file.kind == 'image' else ('PDF · ' ~ (file.pages|length) ~ '쪽 미리보기' if file.pages else 'PDF') }}</span>
+            <label><input type="checkbox" name="remove_file" value="{{ file.id }}"> 이 파일 빼기</label>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="li-drop" id="dropZone">
+          <div><i class="fa-solid fa-cloud-arrow-up"></i> 파일을 여기에 끌어다 놓거나 골라 주세요. 그림(JPG·PNG 등) · PDF</div>
+          <input type="file" name="files" id="fileInput" multiple accept="image/*,.pdf,application/pdf">
+          <ul class="li-picked" id="picked"></ul>
+        </div>
+        <div class="ih-checks">
+          <label><input type="checkbox" name="is_published" value="1" {{ 'checked' if (edit.published if editing else true) }}><span>학부모에게 공개<small>끄면 숨김 상태로 저장되어 학부모에게 보이지 않아요.</small></span></label>
+          <label><input type="checkbox" name="pinned" value="1" {{ 'checked' if editing and edit.pinned }}><span>맨 위에 고정<small>시간표처럼 늘 봐야 하는 글을 맨 위에 둡니다.</small></span></label>
+        </div>
+        <div class="ih-row mid">
+          <button class="ih-btn primary" type="submit" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i> {{ '고친 내용 저장' if editing else '올리기' }}</button>
+          {% if editing %}<a class="ih-btn" href="{{ url_for('lesson_info.admin_page', school=selected.name) }}">취소</a>{% endif %}
+          <span class="ih-hint" style="margin:0">PDF는 휴대폰에서 바로 보이도록 앞 {{ limits.pdf_pages }}쪽까지 그림으로 바꿔 보여 주고, 원본 파일도 열 수 있어요.</span>
+        </div>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+
+  {# ---------------- 올린 글 목록 #}
+  <div class="ih-section" style="margin-top:16px">
+    <div class="ih-listhead">
+      <h2>올린 글 <small style="font-weight:400;color:var(--ih-muted)">{{ posts|length }}개</small></h2>
+      {% if posts|length > 5 %}<input class="ih-input" id="postFilter" type="search" placeholder="제목·내용 검색…" autocomplete="off">{% endif %}
+    </div>
+    {% if posts %}
+    <div style="overflow-x:auto">
+    <table class="ih-table" id="postTable">
+      <thead><tr><th style="width:90px">종류</th><th>제목</th><th style="width:110px">상태</th><th style="width:150px">고친 때</th><th style="width:340px;text-align:right">관리</th></tr></thead>
+      <tbody>
+      {% for post in posts %}
+      {% set thumb = post.files|selectattr('kind', 'equalto', 'image')|first %}
+      {% set pdf = post.files|selectattr('kind', 'equalto', 'pdf')|first %}
+      <tr class="{{ 'li-hidden' if not post.published }}" data-search="{{ post.title }} {{ post.body[:300] }} {{ post.category_label }}">
+        <td><span class="ih-badge"><i class="fa-solid {{ post.icon }}" style="margin-right:5px"></i>{{ post.category_label }}</span></td>
+        <td>
+          <div class="li-title">
+            {% if thumb %}<img src="{{ url_for('lesson_info.admin_file', file_id=thumb.id) }}" alt="" loading="lazy">
+            {% elif pdf and pdf.pages %}<img src="{{ url_for('lesson_info.admin_file', file_id=pdf.id, page=1) }}" alt="" loading="lazy">
+            {% else %}<span class="ico"><i class="fa-solid {{ 'fa-file-pdf' if pdf else 'fa-align-left' }}"></i></span>{% endif %}
+            <div style="min-width:0">
+              <b>{% if post.pinned %}<i class="fa-solid fa-thumbtack" style="color:var(--ih-primary);margin-right:4px" title="맨 위 고정"></i>{% endif %}{{ post.title }}</b>
+              <p class="ih-hint">{% if post.images %}그림 {{ post.images }}개{% endif %}{% if post.images and post.pdfs %} · {% endif %}{% if post.pdfs %}PDF {{ post.pdfs }}개{% endif %}{% if (post.images or post.pdfs) and post.body %} · {% endif %}{% if post.body %}{{ post.body[:60] }}{% if post.body|length > 60 %}…{% endif %}{% endif %}</p>
+            </div>
+          </div>
+        </td>
+        <td>{% if post.published %}<span class="ih-badge ok">공개 중</span>{% else %}<span class="ih-badge off">숨김</span>{% endif %}</td>
+        <td><span title="처음 올린 사람: {{ post.created_by }}">{{ post.updated_at }}</span>{% if post.updated_by %}<p class="ih-hint">{{ post.updated_by }}</p>{% endif %}</td>
+        <td>
+          <div class="li-acts">
+            <a class="ih-btn sm" href="{{ url_for('lesson_info.admin_page', school=selected.name, edit=post.id) }}#writeBox"><i class="fa-solid fa-pen"></i> 고치기</a>
+            <form method="post" action="{{ url_for('lesson_info.admin_post_action', post_id=post.id, action='toggle') }}"><button class="ih-btn sm" type="submit">{{ '숨기기' if post.published else '공개하기' }}</button></form>
+            <form method="post" action="{{ url_for('lesson_info.admin_post_action', post_id=post.id, action='pin') }}"><button class="ih-btn sm" type="submit">{{ '고정 풀기' if post.pinned else '고정' }}</button></form>
+            <form method="post" action="{{ url_for('lesson_info.admin_post_action', post_id=post.id, action='delete') }}" data-confirm="‘{{ post.title }}’ 글과 붙인 파일을 모두 지웁니다. 되돌릴 수 없어요. 지울까요?"><button class="ih-btn sm danger" type="submit"><i class="fa-solid fa-trash"></i> 삭제</button></form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="ih-hint" style="margin:0">아직 올린 글이 없어요. 위의 [새 글 쓰기]에서 시간표나 안내장을 올려 보세요.</p>
+    {% endif %}
+  </div>
+
+{% else %}
+  {# ---------------- 학교를 고르지 않았을 때: 학교별 현황 #}
+  <div class="ih-section">
+    <div class="ih-listhead">
+      <h2>학교별 수업안내</h2>
+      <input class="ih-input" id="schoolFilter" type="search" placeholder="학교 이름 검색…" autocomplete="off">
+    </div>
+    <p class="ih-hint">학교를 고르면 그 학교의 시간표·안내장·소식지를 올리고 관리할 수 있어요. 학부모는 자녀가 다니는 학교의 글만 봅니다.</p>
+    {% if schools or legacy %}
+    <div style="overflow-x:auto">
+    <table class="ih-table" id="schoolTable">
+      <thead><tr><th>학교</th><th>공개 중</th><th>숨김</th><th>마지막으로 고친 때</th><th></th></tr></thead>
+      <tbody>
+      {% for item in schools + legacy %}
+      <tr data-name="{{ item.name }}">
+        <td><b>{{ item.name }}</b>{% if not item.matched %} <span class="ih-badge">학교업무공간에 없음</span>{% endif %}</td>
+        <td>{{ item.published or '-' }}</td><td>{{ item.hidden or '-' }}</td><td>{{ item.last or '-' }}</td>
+        <td style="text-align:right"><a class="ih-btn sm" href="{{ url_for('lesson_info.admin_page', school=item.name) }}">열기</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="ih-hint" style="margin:0">[학교업무공간]에 등록된 학교가 없습니다. 학교를 먼저 등록해 주세요.</p>
+    {% endif %}
+  </div>
+{% endif %}
+  </div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const select = document.getElementById('schoolSelect');
+  if (select) select.addEventListener('change', () => {
+    location.href = '{{ url_for('lesson_info.admin_page') }}?school=' + encodeURIComponent(select.value);
+  });
+
+  // 삭제 확인
+  document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
+    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+  }));
+
+  // 검색
+  function bindFilter(inputId, rowSelector, attr) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const q = input.value.replace(/\s+/g, '').toLowerCase();
+      document.querySelectorAll(rowSelector).forEach(row => {
+        row.hidden = !(row.dataset[attr] || '').replace(/\s+/g, '').toLowerCase().includes(q);
+      });
+    });
+  }
+  bindFilter('schoolFilter', '#schoolTable tbody tr', 'name');
+  bindFilter('postFilter', '#postTable tbody tr', 'search');
+
+  // 파일 고르기: 끌어다 놓기 + 올리기 전에 형식·크기·개수를 먼저 알려 준다(서버도 다시 검사한다).
+  const input = document.getElementById('fileInput'), zone = document.getElementById('dropZone');
+  const list = document.getElementById('picked'), form = document.getElementById('postForm');
+  if (!input || !form) return;
+  const LIMIT = {{ limits.upload }}, IMAGE_MB = {{ limits.image_mb }}, PDF_MB = {{ limits.pdf_mb }};
+  const IMAGE = /\.(jpe?g|png|webp|gif)$/i, PDF = /\.pdf$/i;
+  function problems() {
+    const files = [...input.files], issues = [];
+    if (files.length > LIMIT) issues.push(`한 번에 ${LIMIT}개까지 올릴 수 있어요.`);
+    files.forEach(f => {
+      if (PDF.test(f.name)) { if (f.size > PDF_MB * 1048576) issues.push(`‘${f.name}’은(는) ${PDF_MB}MB를 넘어요.`); }
+      else if (IMAGE.test(f.name)) { if (f.size > IMAGE_MB * 1048576) issues.push(`‘${f.name}’은(는) ${IMAGE_MB}MB를 넘어요.`); }
+      else issues.push(`‘${f.name}’은(는) 올릴 수 없는 형식이에요. 그림이나 PDF만 올려 주세요.`);
+    });
+    return issues;
+  }
+  function draw() {
+    const issues = problems();
+    list.innerHTML = '';
+    [...input.files].forEach(f => {
+      const li = document.createElement('li');
+      li.textContent = `${PDF.test(f.name) ? '📄' : '🖼️'} ${f.name} (${(f.size / 1048576).toFixed(1)}MB)`;
+      list.appendChild(li);
+    });
+    issues.forEach(text => { const li = document.createElement('li'); li.className = 'bad'; li.textContent = '⚠ ' + text; list.appendChild(li); });
+  }
+  input.addEventListener('change', draw);
+  ['dragenter', 'dragover'].forEach(name => zone.addEventListener(name, event => { event.preventDefault(); zone.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(name => zone.addEventListener(name, () => zone.classList.remove('over')));
+  zone.addEventListener('drop', event => {
+    event.preventDefault();
+    if (event.dataTransfer && event.dataTransfer.files.length) { input.files = event.dataTransfer.files; draw(); }
+  });
+  form.addEventListener('submit', event => {
+    const issues = problems();
+    if (issues.length) { event.preventDefault(); window.alert(issues.join('\n')); return; }
+    const button = document.getElementById('saveBtn');
+    button.disabled = true;
+    button.innerHTML = input.files.length ? '<i class="fa-solid fa-spinner fa-spin"></i> 파일을 올리는 중…' : '<i class="fa-solid fa-spinner fa-spin"></i> 저장하는 중…';
+  });
+})();
+</script>
+{% endblock %}

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 {% include 'instructor_hub/_portal_head.html' %}
-<title>강사통합지원</title>
+<title>학생출석관리</title>
 </head>
 <body>
 <div class="wrap" style="max-width:460px;padding-top:9vh">
@@ -13,9 +13,9 @@
   </div>
   {% else %}
   <div class="card">
-    <p class="muted" style="margin:0 0 4px;font-weight:900;color:var(--accent)">새담 강사통합지원</p>
+    <p class="muted" style="margin:0 0 4px;font-weight:900;color:var(--accent)">새담 학생출석관리</p>
     <h2 style="font-size:1.4rem">{{ account.name }} 선생님, 안녕하세요</h2>
-    <p class="hint">문자로 받은 비밀번호를 입력하면 프로필·홍보페이지·학생출석 화면으로 들어갑니다.</p>
+    <p class="hint">문자로 받은 비밀번호를 입력하면 출석 QR과 학생 등록 화면으로 들어갑니다.</p>
     {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
     <form method="post" autocomplete="off">
       <label for="pw">비밀번호</label>
