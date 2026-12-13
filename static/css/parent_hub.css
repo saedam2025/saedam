@@ -1,5 +1,5 @@
 /* 학부모통합지원 공개 화면(학교 링크·학부모 홈·리플렛).
-   모바일을 기본으로 만들고, 960px 이상에서는 왼쪽 메뉴가 있는 PC 화면으로 바뀝니다. */
+   모바일 화면이 기본이고, PC에서도 같은 한 줄 화면(가운데 정렬 + 아래 메뉴)으로 보입니다. */
 :root{
   color-scheme:light;
   --ph-orange:#e78100;--ph-orange2:#ff9d1b;--ph-orange-soft:#fff1d9;--ph-orange-ink:#9a5a00;
@@ -90,6 +90,8 @@ button{font:inherit}
 .ph-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;text-decoration:none;
   color:var(--ph-muted);font-size:.74rem;font-weight:800;min-width:0}
 .ph-nav a i{font-size:1.15rem}
+.ph-nav a span{text-align:center;line-height:1.2}
+.ph-nav a span.long{font-size:.62rem;letter-spacing:-.04em;word-break:keep-all}
 .ph-nav a.on{color:var(--ph-orange);background:var(--ph-orange-soft)}
 .ph-main{width:min(720px,100%);margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
 .ph-top{display:flex;align-items:center;gap:10px;margin:2px 2px 14px}
@@ -183,11 +185,29 @@ button{font:inherit}
 .ph-roomlist a{display:block;padding:9px 14px;border-radius:13px;background:var(--ph-blue-soft);color:var(--ph-blue);text-decoration:none;font-weight:800;font-size:.88rem}
 .ph-roomlist a small{display:block;font-weight:700;color:#59749a}
 
-/* 알림 */
-.ph-notice{border-left:4px solid #ffc46f;padding:10px 12px;margin:12px 0;background:#fffaf2;border-radius:0 12px 12px 0}
-.ph-notice .head{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--ph-muted)}
-.ph-notice h3{margin:4px 0;font-size:.98rem}
-.ph-notice p{margin:0;white-space:pre-wrap;font-size:.92rem;line-height:1.55}
+/* 수업안내 */
+.ph-new{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;
+  font-size:.7rem;font-weight:900;line-height:1;letter-spacing:.02em}
+.ph-lesson-row{display:flex;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--ph-line);color:var(--ph-ink);text-decoration:none}
+.ph-lesson-row:first-of-type{border-top:0;margin-top:6px}
+.ph-lesson-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
+.ph-lesson-row time{flex:none;color:var(--ph-muted);font-size:.82rem;font-weight:700}
+.ph-lesson{scroll-margin-top:14px}
+.ph-lesson-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ph-lesson-head time{margin-left:auto;color:var(--ph-muted);font-size:.82rem;font-weight:700}
+.ph-lesson h2{font-size:1.15rem;line-height:1.4}
+.ph-lesson-school{margin:2px 0 0;color:var(--ph-orange-ink);font-size:.84rem;font-weight:800}
+.ph-lesson-body{margin-top:10px;white-space:pre-wrap;font-size:.95rem;line-height:1.7}
+.ph-lesson-body a{word-break:break-all}
+.ph-lesson-img{display:block;margin-top:12px}
+.ph-lesson-img img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--ph-line);background:#f7f2e7}
+.ph-lesson-pdf{margin-top:12px}
+.ph-lesson-pdf details{margin-top:4px}
+.ph-lesson-pdf summary{margin-top:10px;padding:10px 14px;border-radius:12px;background:#fff4df;color:var(--ph-orange-ink);font-weight:900;font-size:.9rem;
+  cursor:pointer;list-style-position:inside}
+.ph-lesson-pdf>.ph-btn{margin-top:12px;max-width:100%}
+.ph-lesson-pdf>.ph-btn small{font-weight:700;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ph-pills a i{font-size:.85em;margin-right:2px}
 
 /* ---- 리플렛 펼쳐 보기: 쪽 이동 목차 ---- */
 .ph-toc{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:rgba(2,6,23,.58);border-top:1px solid rgba(255,255,255,.08);
@@ -196,23 +216,12 @@ button{font:inherit}
   font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap}
 .ph-toc button.on{background:#14b8a6;border-color:#14b8a6;color:#042f2e}
 
-/* ---- PC 화면(넓은 화면) ---- */
-@media (min-width:960px){
-  .ph-shell{display:grid;grid-template-columns:260px 1fr;align-items:start}
-  .ph-side{display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;padding:28px 18px;
-    background:#fffdf8;border-right:1px solid var(--ph-line)}
-  .ph-side .ph-brand,.ph-side .ph-who{display:flex}
-  .ph-side .ph-who{margin-top:auto;flex-direction:column;gap:2px;font-size:.88rem;color:var(--ph-muted);font-weight:700}
-  .ph-nav{position:static;display:flex;flex-direction:column;gap:4px;background:none;border:0;box-shadow:none;padding:0}
-  .ph-nav a{flex-direction:row;gap:12px;justify-content:flex-start;padding:12px 14px;font-size:.98rem;border-radius:14px}
-  .ph-nav a i{width:22px;text-align:center}
-  .ph-main{width:min(980px,100%);margin:0;padding:34px 40px 60px}
-  .ph-top{display:none}
-  .ph-greet h1{font-size:1.6rem}
-  .ph-card{padding:24px}
-  .ph-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-  .ph-cols>.ph-card{margin-bottom:0}
-  .ph-landing{padding-top:48px}
+/* ---- PC 화면(넓은 화면): 모바일과 같은 한 줄 화면을 가운데에 두고, 아래 메뉴도 그 폭에 맞춘다 ---- */
+@media (min-width:721px){
+  .ph-nav{left:50%;right:auto;width:min(720px,100%);transform:translateX(-50%);border:1px solid var(--ph-line);border-bottom:0;
+    border-radius:20px 20px 0 0}
+  .ph-nav a span.long{font-size:.74rem;letter-spacing:normal}
+  .ph-landing{padding-top:36px}
   .ph-frame{height:70vh}
 }
 @media (max-width:420px){

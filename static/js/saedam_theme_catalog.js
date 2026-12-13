@@ -1,745 +1,182 @@
+/*
+ * 새담 인트라넷 테마 카탈로그 (자동 생성 파일 — 직접 고치지 마세요)
+ * 만드는 곳: scripts/generate_theme_catalog.py
+ *
+ * - 테마는 정확히 100개입니다. 모두 밝은 바탕 + 어두운 글자이며 글자 대비를 맞췄습니다.
+ * - 배경 움직임(액션) 효과는 없습니다.
+ * - 0번 '테마없음'은 테마를 쓰지 않는 기본 화면이라 100개에 포함하지 않습니다.
+ */
 (function (global) {
-    const uiStyles = ['glass', 'solid', 'glow', 'neumorphism', 'clay'];
-    const paletteNames = ['파스텔', '비비드', '뮤트', '하이콘트라스트', '딥틴트'];
-    const effectsList = [
-        'stars', 'bubbles', 'blobs', 'orbs', 'waves', 'geometry', 'rings', 'polygons', 'lines', 'starPop', 'starSprinkle', 'glitterField', 'cometTwinkle', 'neonGeometryFlow',
-        'snowfall', 'fireflies', 'aurora', 'confetti', 'lanterns', 'rippleWaves', 'meteorShower', 'crystalPrisms', 'cosmicDust', 'floatingHearts', 'cyberLines', 'matrixDrops', 'autumnLeaves', 'circuitPaths', 'electricSparks', 'diamondPulse', 'lightPillars', 'magicRunes', 'plasmaOrbs', 'stardustTrails'
-    ];
-    const adjectives = ['미스틱', '네온', '사이버', '오가닉', '코스믹', '딥', '퓨어', '루미너스', '크리스탈', '벨벳', '아스트랄', '스파클링', '글로우', '매직', '아우라', '일루전', '드림', '일렉트릭', '팬텀', '인피니티', '루나', '솔라', '시크릿', '로얄', '엔젤릭', '루비', '사파이어', '에메랄드', '스텔라', '다이내믹', '프리즘', '에테르', '소닉', '루시드', '비비드', '폴리곤', '매트릭스', '헥사곤', '지오메트릭', '라인'];
-    const nouns = ['오션', '블랙홀', '네뷸라', '선셋', '웨이브', '포레스트', '플레어', '갤럭시', '마블', '실버', '골드', '스톰', '이클립스', '클라우드', '라군', '펄', '스타더스트', '메트릭스', '퀘이사', '스페이스', '드롭', '플로우', '오로라', '블리즈', '스카이', '크리스탈', '오아시스', '유니버스', '홀로그램', '미라지', '오디세이', '스펙트럼', '호라이즌', '에코', '포털'];
+    'use strict';
 
-    // 테마관리 화면의 고정 번호 체계:
-    // 0 기본, 1 e리플렛, 2~2001 기본 갤러리, 2002~2501 포인트 컬러,
-    // 2502~3001 딥 컬러, 3002~ 계절·기념일, 4001~ 시스템 테마.
-    const themeCatalogDisplayOffsets = Object.freeze({
-        gallery: 1,
-        accent: 2001,
-        deepColor: 2501,
-        'deep-color': 2501,
-        seasonal: 3001,
-        system: 4000
+    const CATALOG_VERSION = 2;
+    const MAX_THEMES = 100;
+    const groups = Object.freeze([{"key": "blue", "name": "블루"}, {"key": "teal", "name": "틸·민트"}, {"key": "green", "name": "그린"}, {"key": "gold", "name": "옐로·골드"}, {"key": "orange", "name": "오렌지·코랄"}, {"key": "red", "name": "레드·로즈"}, {"key": "pink", "name": "핑크·마젠타"}, {"key": "purple", "name": "퍼플·라벤더"}, {"key": "earth", "name": "어스·브라운"}, {"key": "neutral", "name": "뉴트럴·슬레이트"}]);
+
+    /*THEMES_JSON_START*/
+    const themeData = [
+{"key": "theme:1", "number": 1, "name": "[블루] 맑은 하늘", "label": "맑은 하늘", "group": "blue", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f8f9 0%, #e8f1f7 52%, #f0f3f9 100%)", "--app-bg": "#e8f1f7", "--main-bg": "#e8f1f7", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbcfdd, 0 8px 24px hsla(204, 40%, 25%, 0.07)", "--primary-color": "#1570ac", "--primary-light": "#e3f2fc", "--primary-dark": "#105584", "--text-dark": "#101b23", "--text-gray": "#586c79", "--border-color": "#c9d9e3", "--border-light": "#e4ecf1", "--theme-line-color": "#bbcfdd", "--dashboard-top-line": "linear-gradient(90deg, #1570ac 0%, #2d36be 55%, #46cece 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbcfdd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(204, 45%, 28%, 0.1)", "--input-bg": "#f8fafc", "--input-text": "#101b23", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2d4e0", "--tooltip-bg": "#172630", "--tooltip-text": "#ffffff"}},
+{"key": "theme:2", "number": 2, "name": "[블루] 새벽 바다", "label": "새벽 바다", "group": "blue", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff3f5 0%, #e8edf2 52%, #f2f3f7 100%)", "--app-bg": "#e8edf2", "--main-bg": "#e8edf2", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1dbe6, 0 8px 24px hsla(212, 40%, 25%, 0.07)", "--primary-color": "#2169ba", "--primary-light": "#e3effc", "--primary-dark": "#1a5393", "--text-dark": "#101923", "--text-gray": "#5a6a7c", "--border-color": "#c9d5e3", "--border-light": "#e4eaf1", "--theme-line-color": "#d1dbe6", "--dashboard-top-line": "linear-gradient(90deg, #2169ba 0%, #2d32be 55%, #46b1ce 100%)", "--card-bg": "#ffffff", "--card-border": "#d1dbe6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(212, 40%, 25%, 0.08)", "--input-bg": "#f8fafc", "--input-text": "#101923", "--widget-bg": "#f4f7fa", "--widget-hover": "#e5edf5", "--widget-border": "#d7e0ea", "--tooltip-bg": "#172330", "--tooltip-text": "#ffffff"}},
+{"key": "theme:3", "number": 3, "name": "[블루] 코발트", "label": "코발트", "group": "blue", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f2f9 0%, #e8eef7 52%, #f0f6f9 100%)", "--app-bg": "#e8eef7", "--main-bg": "#e8eef7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #92aad3, 0 8px 24px hsla(218, 40%, 25%, 0.07)", "--primary-color": "#1d60d3", "--primary-light": "#e3ecfc", "--primary-dark": "#174dab", "--text-dark": "#101723", "--text-gray": "#5a677c", "--border-color": "#c9d3e3", "--border-light": "#e4e9f1", "--theme-line-color": "#92aad3", "--dashboard-top-line": "linear-gradient(90deg, #1d60d3 0%, #2da8be 55%, #4647ce 100%)", "--card-bg": "#ffffff", "--card-border": "#92aad3", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(218, 40%, 28%, 0.06)", "--input-bg": "#f8f9fc", "--input-text": "#101723", "--widget-bg": "#f8f9fc", "--widget-hover": "#e9eef6", "--widget-border": "#a9bbda", "--tooltip-bg": "#172030", "--tooltip-text": "#ffffff"}},
+{"key": "theme:4", "number": 4, "name": "[블루] 클래식 블루", "label": "클래식 블루", "group": "blue", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #f9fafb 0%, #f3f4f7 52%, #f9f9fb 100%)", "--app-bg": "#f3f4f7", "--main-bg": "#f3f4f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1d7e6, 0 8px 24px hsla(222, 40%, 25%, 0.07)", "--primary-color": "#2255ce", "--primary-light": "#e3ebfc", "--primary-dark": "#1b45a7", "--text-dark": "#101623", "--text-gray": "#5a647c", "--border-color": "#c9d1e3", "--border-light": "#e4e8f1", "--theme-line-color": "#d1d7e6", "--dashboard-top-line": "linear-gradient(90deg, #2255ce 0%, #372dbe 55%, #4695ce 100%)", "--card-bg": "#ffffff", "--card-border": "#d1d7e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(222, 40%, 25%, 0.08)", "--input-bg": "#f8f9fc", "--input-text": "#101623", "--widget-bg": "#f4f6fa", "--widget-hover": "#e5eaf5", "--widget-border": "#d7ddea", "--tooltip-bg": "#171f30", "--tooltip-text": "#ffffff"}},
+{"key": "theme:5", "number": 5, "name": "[블루] 아이스", "label": "아이스", "group": "blue", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0f1f5 0%, #d3e6f3 52%, #e4e8f6 100%)", "--app-bg": "#d3e6f3", "--main-bg": "#d3e6f3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbcfdd, 0 8px 24px hsla(205, 40%, 25%, 0.07)", "--primary-color": "#2a6792", "--primary-light": "#e6f1fa", "--primary-dark": "#204e6f", "--text-dark": "#101b23", "--text-gray": "#546673", "--border-color": "#c9d8e3", "--border-light": "#e4ecf1", "--theme-line-color": "#bbcfdd", "--dashboard-top-line": "linear-gradient(90deg, #2a6792 0%, #2d2dbe 55%, #46cecb 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbcfdd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(205, 45%, 28%, 0.1)", "--input-bg": "#f8fafc", "--input-text": "#101b23", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2d4e0", "--tooltip-bg": "#172630", "--tooltip-text": "#ffffff"}},
+{"key": "theme:6", "number": 6, "name": "[블루] 데님", "label": "데님", "group": "blue", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff1f5 0%, #e8ecf2 52%, #f2f6f7 100%)", "--app-bg": "#e8ecf2", "--main-bg": "#e8ecf2", "--nav-bg": "#f8fafc", "--nav-shadow": "0 1px 0 #cad5e2, 0 8px 24px hsla(214, 40%, 25%, 0.07)", "--primary-color": "#3967a2", "--primary-light": "#e7eff9", "--primary-dark": "#2d5180", "--text-dark": "#101823", "--text-gray": "#586679", "--border-color": "#c9d4e3", "--border-light": "#e4eaf1", "--theme-line-color": "#cad5e2", "--dashboard-top-line": "linear-gradient(90deg, #3967a2 0%, #2da2be 55%, #465bce 100%)", "--card-bg": "#f8fafc", "--card-border": "#cad5e2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(214, 40%, 28%, 0.08)", "--input-bg": "#f8fafc", "--input-text": "#101823", "--widget-bg": "#edf2f8", "--widget-hover": "#dde7f3", "--widget-border": "#d1dae6", "--tooltip-bg": "#172230", "--tooltip-text": "#ffffff"}},
+{"key": "theme:7", "number": 7, "name": "[블루] 포그 블루", "label": "포그 블루", "group": "blue", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #f9fafb 0%, #f3f5f7 52%, #f9fafb 100%)", "--app-bg": "#f3f5f7", "--main-bg": "#f3f5f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1dce6, 0 8px 24px hsla(208, 40%, 25%, 0.07)", "--primary-color": "#4b6d8b", "--primary-light": "#eaf0f6", "--primary-dark": "#3b566d", "--text-dark": "#101a23", "--text-gray": "#5a6c7c", "--border-color": "#c9d7e3", "--border-light": "#e4ebf1", "--theme-line-color": "#d1dce6", "--dashboard-top-line": "linear-gradient(90deg, #4b6d8b 0%, #2d53be 55%, #46a9ce 100%)", "--card-bg": "#ffffff", "--card-border": "#d1dce6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(208, 40%, 25%, 0.08)", "--input-bg": "#f8fafc", "--input-text": "#101a23", "--widget-bg": "#f4f8fa", "--widget-hover": "#e5eef5", "--widget-border": "#d7e1ea", "--tooltip-bg": "#172530", "--tooltip-text": "#ffffff"}},
+{"key": "theme:8", "number": 8, "name": "[블루] 로열 블루", "label": "로열 블루", "group": "blue", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f1f9 0%, #e8ecf7 52%, #f0f5f9 100%)", "--app-bg": "#e8ecf7", "--main-bg": "#e8ecf7", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbc3dd, 0 8px 24px hsla(226, 40%, 25%, 0.07)", "--primary-color": "#264cc9", "--primary-light": "#e4e9fc", "--primary-dark": "#1f3ea3", "--text-dark": "#101423", "--text-gray": "#5a627c", "--border-color": "#c9cfe3", "--border-light": "#e4e7f1", "--theme-line-color": "#bbc3dd", "--dashboard-top-line": "linear-gradient(90deg, #264cc9 0%, #2d9cbe 55%, #5c46ce 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbc3dd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(226, 45%, 28%, 0.1)", "--input-bg": "#f8f9fc", "--input-text": "#101423", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2c9e0", "--tooltip-bg": "#171d30", "--tooltip-text": "#ffffff"}},
+{"key": "theme:9", "number": 9, "name": "[블루] 여름 호수", "label": "여름 호수", "group": "blue", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0f4f5 0%, #d3e9f3 52%, #e4e9f6 100%)", "--app-bg": "#d3e9f3", "--main-bg": "#d3e9f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e0e6, 0 8px 24px hsla(198, 40%, 25%, 0.07)", "--primary-color": "#156a8e", "--primary-light": "#e3f5fc", "--primary-dark": "#0f4c66", "--text-dark": "#101d23", "--text-gray": "#516770", "--border-color": "#c9dbe3", "--border-light": "#e4edf1", "--theme-line-color": "#d1e0e6", "--dashboard-top-line": "linear-gradient(90deg, #156a8e 0%, #2d35be 55%, #46ceb5 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e0e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(198, 40%, 25%, 0.08)", "--input-bg": "#f8fbfc", "--input-text": "#101d23", "--widget-bg": "#f4f9fa", "--widget-hover": "#e5f0f5", "--widget-border": "#d7e4ea", "--tooltip-bg": "#172930", "--tooltip-text": "#ffffff"}},
+{"key": "theme:10", "number": 10, "name": "[블루] 사파이어", "label": "사파이어", "group": "blue", "style": "라인", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff2f5 0%, #e8ebf2 52%, #f2f3f7 100%)", "--app-bg": "#e8ebf2", "--main-bg": "#e8ebf2", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #92a8d3, 0 8px 24px hsla(220, 40%, 25%, 0.07)", "--primary-color": "#1858d8", "--primary-light": "#e3ecfc", "--primary-dark": "#1347ae", "--text-dark": "#101623", "--text-gray": "#5a657c", "--border-color": "#c9d2e3", "--border-light": "#e4e9f1", "--theme-line-color": "#92a8d3", "--dashboard-top-line": "linear-gradient(90deg, #1858d8 0%, #422dbe 55%, #46a4ce 100%)", "--card-bg": "#ffffff", "--card-border": "#92a8d3", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(220, 40%, 28%, 0.06)", "--input-bg": "#f8f9fc", "--input-text": "#101623", "--widget-bg": "#f8f9fc", "--widget-hover": "#e9edf6", "--widget-border": "#a9bada", "--tooltip-bg": "#172030", "--tooltip-text": "#ffffff"}},
+{"key": "theme:11", "number": 11, "name": "[틸·민트] 민트 소다", "label": "민트 소다", "group": "teal", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f9f6 0%, #e8f7f4 52%, #f0f8f9 100%)", "--app-bg": "#e8f7f4", "--main-bg": "#e8f7f4", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbddd6, 0 8px 24px hsla(168, 40%, 25%, 0.07)", "--primary-color": "#1f7a68", "--primary-light": "#e5faf6", "--primary-dark": "#155649", "--text-dark": "#10231f", "--text-gray": "#54736d", "--border-color": "#c9e3de", "--border-light": "#e4f1ee", "--theme-line-color": "#bbddd6", "--dashboard-top-line": "linear-gradient(90deg, #1f7a68 0%, #2d8ebe 55%, #46ce7c 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbddd6", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(168, 45%, 28%, 0.1)", "--input-bg": "#f8fcfb", "--input-text": "#10231f", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2e0da", "--tooltip-bg": "#17302b", "--tooltip-text": "#ffffff"}},
+{"key": "theme:12", "number": 12, "name": "[틸·민트] 에메랄드 레이크", "label": "에메랄드 레이크", "group": "teal", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff5f5 0%, #e8f2f1 52%, #f2f7f5 100%)", "--app-bg": "#e8f2f1", "--main-bg": "#e8f2f1", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e6e4, 0 8px 24px hsla(174, 40%, 25%, 0.07)", "--primary-color": "#13766d", "--primary-light": "#e3fcf9", "--primary-dark": "#0d4f48", "--text-dark": "#102321", "--text-gray": "#51706d", "--border-color": "#c9e3e1", "--border-light": "#e4f1ef", "--theme-line-color": "#d1e6e4", "--dashboard-top-line": "linear-gradient(90deg, #13766d 0%, #2dbe71 55%, #46b0ce 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e6e4", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(174, 40%, 25%, 0.08)", "--input-bg": "#f8fcfc", "--input-text": "#102321", "--widget-bg": "#f4fafa", "--widget-hover": "#e5f5f4", "--widget-border": "#d7eae8", "--tooltip-bg": "#17302e", "--tooltip-text": "#ffffff"}},
+{"key": "theme:13", "number": 13, "name": "[틸·민트] 청록 숲", "label": "청록 숲", "group": "teal", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #f9fbfa 0%, #f3f7f7 52%, #f9fafb 100%)", "--app-bg": "#f3f7f7", "--main-bg": "#f3f7f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #92d3d3, 0 8px 24px hsla(180, 40%, 25%, 0.07)", "--primary-color": "#1c7878", "--primary-light": "#e5fbfb", "--primary-dark": "#135353", "--text-dark": "#102323", "--text-gray": "#547373", "--border-color": "#c9e3e3", "--border-light": "#e4f1f1", "--theme-line-color": "#92d3d3", "--dashboard-top-line": "linear-gradient(90deg, #1c7878 0%, #2d88be 55%, #46cea8 100%)", "--card-bg": "#ffffff", "--card-border": "#92d3d3", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(180, 40%, 28%, 0.06)", "--input-bg": "#f8fcfc", "--input-text": "#102323", "--widget-bg": "#f8fcfc", "--widget-hover": "#e9f6f6", "--widget-border": "#a9dada", "--tooltip-bg": "#173030", "--tooltip-text": "#ffffff"}},
+{"key": "theme:14", "number": 14, "name": "[틸·민트] 터콰이즈", "label": "터콰이즈", "group": "teal", "style": "솔리드", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f9f9 0%, #e8f6f7 52%, #f0f6f9 100%)", "--app-bg": "#e8f6f7", "--main-bg": "#e8f6f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e4e6, 0 8px 24px hsla(186, 40%, 25%, 0.07)", "--primary-color": "#137681", "--primary-light": "#e3f9fc", "--primary-dark": "#0d5159", "--text-dark": "#102123", "--text-gray": "#547073", "--border-color": "#c9e1e3", "--border-light": "#e4eff1", "--theme-line-color": "#d1e4e6", "--dashboard-top-line": "linear-gradient(90deg, #137681 0%, #2d6abe 55%, #46ceaa 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e4e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(186, 40%, 25%, 0.08)", "--input-bg": "#f8fcfc", "--input-text": "#102123", "--widget-bg": "#f4fafa", "--widget-hover": "#e5f4f5", "--widget-border": "#d7e8ea", "--tooltip-bg": "#172e30", "--tooltip-text": "#ffffff"}},
+{"key": "theme:15", "number": 15, "name": "[틸·민트] 아쿠아", "label": "아쿠아", "group": "teal", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0edf5 0%, #d3edf3 52%, #e4f6f3 100%)", "--app-bg": "#d3edf3", "--main-bg": "#d3edf3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbd8dd, 0 8px 24px hsla(190, 40%, 25%, 0.07)", "--primary-color": "#177082", "--primary-light": "#e3f8fc", "--primary-dark": "#104f5b", "--text-dark": "#102023", "--text-gray": "#516b70", "--border-color": "#c9dfe3", "--border-light": "#e4eff1", "--theme-line-color": "#bbd8dd", "--dashboard-top-line": "linear-gradient(90deg, #177082 0%, #2dbe89 55%, #4681ce 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbd8dd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(190, 45%, 28%, 0.1)", "--input-bg": "#f8fbfc", "--input-text": "#102023", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2dbe0", "--tooltip-bg": "#172c30", "--tooltip-text": "#ffffff"}},
+{"key": "theme:16", "number": 16, "name": "[틸·민트] 라군", "label": "라군", "group": "teal", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff5f4 0%, #e8f2f2 52%, #f2f6f7 100%)", "--app-bg": "#e8f2f2", "--main-bg": "#e8f2f2", "--nav-bg": "#f8fcfc", "--nav-shadow": "0 1px 0 #cae2e2, 0 8px 24px hsla(178, 40%, 25%, 0.07)", "--primary-color": "#257472", "--primary-light": "#e6f9f9", "--primary-dark": "#1a5150", "--text-dark": "#102323", "--text-gray": "#51706f", "--border-color": "#c9e3e2", "--border-light": "#e4f1f0", "--theme-line-color": "#cae2e2", "--dashboard-top-line": "linear-gradient(90deg, #257472 0%, #2d6ebe 55%, #46ce8d 100%)", "--card-bg": "#f8fcfc", "--card-border": "#cae2e2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(178, 40%, 28%, 0.08)", "--input-bg": "#f8fcfc", "--input-text": "#102323", "--widget-bg": "#edf8f7", "--widget-hover": "#ddf3f2", "--widget-border": "#d1e6e5", "--tooltip-bg": "#17302f", "--tooltip-text": "#ffffff"}},
+{"key": "theme:17", "number": 17, "name": "[틸·민트] 비취", "label": "비취", "group": "teal", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #f9fbfa 0%, #f3f7f6 52%, #f9fbfa 100%)", "--app-bg": "#f3f7f6", "--main-bg": "#f3f7f6", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e6e0, 0 8px 24px hsla(164, 40%, 25%, 0.07)", "--primary-color": "#287761", "--primary-light": "#e7f9f4", "--primary-dark": "#1c5445", "--text-dark": "#10231e", "--text-gray": "#54736b", "--border-color": "#c9e3dc", "--border-light": "#e4f1ed", "--theme-line-color": "#d1e6e0", "--dashboard-top-line": "linear-gradient(90deg, #287761 0%, #2dbe69 55%, #46ceca 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e6e0", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(164, 40%, 25%, 0.08)", "--input-bg": "#f8fcfb", "--input-text": "#10231e", "--widget-bg": "#f4faf9", "--widget-hover": "#e5f5f1", "--widget-border": "#d7eae5", "--tooltip-bg": "#17302a", "--tooltip-text": "#ffffff"}},
+{"key": "theme:18", "number": 18, "name": "[틸·민트] 해안 안개", "label": "해안 안개", "group": "teal", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f9f9 0%, #e8f6f7 52%, #f0f7f9 100%)", "--app-bg": "#e8f6f7", "--main-bg": "#e8f6f7", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbdbdd, 0 8px 24px hsla(184, 40%, 25%, 0.07)", "--primary-color": "#407477", "--primary-light": "#eaf5f6", "--primary-dark": "#30575a", "--text-dark": "#102223", "--text-gray": "#547173", "--border-color": "#c9e2e3", "--border-light": "#e4f0f1", "--theme-line-color": "#bbdbdd", "--dashboard-top-line": "linear-gradient(90deg, #407477 0%, #2d7ebe 55%, #46ceb1 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbdbdd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(184, 45%, 28%, 0.1)", "--input-bg": "#f8fcfc", "--input-text": "#102223", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2dee0", "--tooltip-bg": "#172f30", "--tooltip-text": "#ffffff"}},
+{"key": "theme:19", "number": 19, "name": "[틸·민트] 딥 틸", "label": "딥 틸", "group": "teal", "style": "라인", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff5f5 0%, #e8f2f1 52%, #f2f7f5 100%)", "--app-bg": "#e8f2f1", "--main-bg": "#e8f2f1", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #92d3ca, 0 8px 24px hsla(172, 40%, 25%, 0.07)", "--primary-color": "#0f7668", "--primary-light": "#e3fcf9", "--primary-dark": "#0a4d44", "--text-dark": "#102321", "--text-gray": "#51706c", "--border-color": "#c9e3e0", "--border-light": "#e4f1ef", "--theme-line-color": "#92d3ca", "--dashboard-top-line": "linear-gradient(90deg, #0f7668 0%, #2dbe65 55%, #46afce 100%)", "--card-bg": "#ffffff", "--card-border": "#92d3ca", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(172, 40%, 28%, 0.06)", "--input-bg": "#f8fcfb", "--input-text": "#102321", "--widget-bg": "#f8fcfb", "--widget-hover": "#e9f6f5", "--widget-border": "#a9dad4", "--tooltip-bg": "#17302d", "--tooltip-text": "#ffffff"}},
+{"key": "theme:20", "number": 20, "name": "[틸·민트] 박하", "label": "박하", "group": "teal", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0f5e9 0%, #d3f3e6 52%, #e4f6f4 100%)", "--app-bg": "#d3f3e6", "--main-bg": "#d3f3e6", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e6dd, 0 8px 24px hsla(156, 40%, 25%, 0.07)", "--primary-color": "#297557", "--primary-light": "#e7f9f1", "--primary-dark": "#1d533d", "--text-dark": "#10231b", "--text-gray": "#517064", "--border-color": "#c9e3d9", "--border-light": "#e4f1ec", "--theme-line-color": "#d1e6dd", "--dashboard-top-line": "linear-gradient(90deg, #297557 0%, #2dbabe 55%, #46ce6c 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e6dd", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(156, 40%, 25%, 0.08)", "--input-bg": "#f8fcfa", "--input-text": "#10231b", "--widget-bg": "#f4faf8", "--widget-hover": "#e5f5ef", "--widget-border": "#d7eae2", "--tooltip-bg": "#173026", "--tooltip-text": "#ffffff"}},
+{"key": "theme:21", "number": 21, "name": "[그린] 새싹", "label": "새싹", "group": "green", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f1f9f0 0%, #e8f7ea 52%, #f0f9f5 100%)", "--app-bg": "#e8f7ea", "--main-bg": "#e8f7ea", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbddbf, 0 8px 24px hsla(128, 40%, 25%, 0.07)", "--primary-color": "#267e31", "--primary-light": "#e6f9e9", "--primary-dark": "#1b5a23", "--text-dark": "#102312", "--text-gray": "#547358", "--border-color": "#c9e3cd", "--border-light": "#e4f1e6", "--theme-line-color": "#bbddbf", "--dashboard-top-line": "linear-gradient(90deg, #267e31 0%, #2dbe95 55%, #6fce46 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbddbf", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(128, 45%, 28%, 0.1)", "--input-bg": "#f8fcf8", "--input-text": "#102312", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2e0c6", "--tooltip-bg": "#17301b", "--tooltip-text": "#ffffff"}},
+{"key": "theme:22", "number": 22, "name": "[그린] 숲속 아침", "label": "숲속 아침", "group": "green", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff5f2 0%, #e8f2eb 52%, #f2f7f3 100%)", "--app-bg": "#e8f2eb", "--main-bg": "#e8f2eb", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e6d7, 0 8px 24px hsla(138, 40%, 25%, 0.07)", "--primary-color": "#237b3d", "--primary-light": "#e6faec", "--primary-dark": "#19582c", "--text-dark": "#102316", "--text-gray": "#51705b", "--border-color": "#c9e3d1", "--border-light": "#e4f1e8", "--theme-line-color": "#d1e6d7", "--dashboard-top-line": "linear-gradient(90deg, #237b3d 0%, #3fbe2d 55%, #46ce9a 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e6d7", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(138, 40%, 25%, 0.08)", "--input-bg": "#f8fcf9", "--input-text": "#102316", "--widget-bg": "#f4faf6", "--widget-hover": "#e5f5ea", "--widget-border": "#d7eadd", "--tooltip-bg": "#17301f", "--tooltip-text": "#ffffff"}},
+{"key": "theme:23", "number": 23, "name": "[그린] 라임 정원", "label": "라임 정원", "group": "green", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fafbf9 0%, #f4f7f3 52%, #f9fbf9 100%)", "--app-bg": "#f4f7f3", "--main-bg": "#f4f7f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #aad392, 0 8px 24px hsla(98, 40%, 25%, 0.07)", "--primary-color": "#407a1f", "--primary-light": "#edfae5", "--primary-dark": "#2d5615", "--text-dark": "#172310", "--text-gray": "#5f7354", "--border-color": "#d3e3c9", "--border-light": "#e9f1e4", "--theme-line-color": "#aad392", "--dashboard-top-line": "linear-gradient(90deg, #407a1f 0%, #2dbe45 55%, #aece46 100%)", "--card-bg": "#ffffff", "--card-border": "#aad392", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(98, 40%, 28%, 0.06)", "--input-bg": "#f9fcf8", "--input-text": "#172310", "--widget-bg": "#f9fcf8", "--widget-hover": "#eef6e9", "--widget-border": "#bbdaa9", "--tooltip-bg": "#203017", "--tooltip-text": "#ffffff"}},
+{"key": "theme:24", "number": 24, "name": "[그린] 올리브 정원", "label": "올리브 정원", "group": "green", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f7f9f0 0%, #f2f7e8 52%, #f4f9f0 100%)", "--app-bg": "#f2f7e8", "--main-bg": "#f2f7e8", "--nav-bg": "#fbfcf8", "--nav-shadow": "0 1px 0 #d9e2ca, 0 8px 24px hsla(82, 40%, 25%, 0.07)", "--primary-color": "#5b742f", "--primary-light": "#f2f8e8", "--primary-dark": "#415322", "--text-dark": "#1c2310", "--text-gray": "#657051", "--border-color": "#dae3c9", "--border-light": "#ecf1e4", "--theme-line-color": "#d9e2ca", "--dashboard-top-line": "linear-gradient(90deg, #5b742f 0%, #52be2d 55%, #c2ce46 100%)", "--card-bg": "#fbfcf8", "--card-border": "#d9e2ca", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(82, 40%, 28%, 0.08)", "--input-bg": "#fafcf8", "--input-text": "#1c2310", "--widget-bg": "#f4f8ed", "--widget-hover": "#ebf3dd", "--widget-border": "#dee6d1", "--tooltip-bg": "#273017", "--tooltip-text": "#ffffff"}},
+{"key": "theme:25", "number": 25, "name": "[그린] 잔디", "label": "잔디", "group": "green", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0f5e3 0%, #d4f3d3 52%, #eaf6e4 100%)", "--app-bg": "#d4f3d3", "--main-bg": "#d4f3d3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e6d1, 0 8px 24px hsla(118, 40%, 25%, 0.07)", "--primary-color": "#22751f", "--primary-light": "#e6fae5", "--primary-dark": "#175115", "--text-dark": "#102310", "--text-gray": "#527051", "--border-color": "#cae3c9", "--border-light": "#e5f1e4", "--theme-line-color": "#d1e6d1", "--dashboard-top-line": "linear-gradient(90deg, #22751f 0%, #77be2d 55%, #46ce72 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e6d1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(118, 40%, 25%, 0.08)", "--input-bg": "#f8fcf8", "--input-text": "#102310", "--widget-bg": "#f4faf4", "--widget-hover": "#e6f5e5", "--widget-border": "#d8ead7", "--tooltip-bg": "#183017", "--tooltip-text": "#ffffff"}},
+{"key": "theme:26", "number": 26, "name": "[그린] 이끼", "label": "이끼", "group": "green", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff5f1 0%, #e8f2ec 52%, #f2f7f6 100%)", "--app-bg": "#e8f2ec", "--main-bg": "#e8f2ec", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbddc9, 0 8px 24px hsla(144, 40%, 25%, 0.07)", "--primary-color": "#377650", "--primary-light": "#e9f7ee", "--primary-dark": "#29573b", "--text-dark": "#102318", "--text-gray": "#51705e", "--border-color": "#c9e3d4", "--border-light": "#e4f1e9", "--theme-line-color": "#bbddc9", "--dashboard-top-line": "linear-gradient(90deg, #377650 0%, #2dbea5 55%, #46ce51 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbddc9", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(144, 45%, 28%, 0.1)", "--input-bg": "#f8fcf9", "--input-text": "#102318", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2e0ce", "--tooltip-bg": "#173021", "--tooltip-text": "#ffffff"}},
+{"key": "theme:27", "number": 27, "name": "[그린] 청사과", "label": "청사과", "group": "green", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f1f9f0 0%, #ebf7e8 52%, #f4f9f0 100%)", "--app-bg": "#ebf7e8", "--main-bg": "#ebf7e8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #9fd392, 0 8px 24px hsla(108, 40%, 25%, 0.07)", "--primary-color": "#347b23", "--primary-light": "#eafae6", "--primary-dark": "#255819", "--text-dark": "#142310", "--text-gray": "#5a7354", "--border-color": "#cee3c9", "--border-light": "#e7f1e4", "--theme-line-color": "#9fd392", "--dashboard-top-line": "linear-gradient(90deg, #347b23 0%, #80be2d 55%, #46ce51 100%)", "--card-bg": "#ffffff", "--card-border": "#9fd392", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(108, 40%, 28%, 0.06)", "--input-bg": "#f9fcf8", "--input-text": "#142310", "--widget-bg": "#f9fcf8", "--widget-hover": "#ecf6e9", "--widget-border": "#b3daa9", "--tooltip-bg": "#1c3017", "--tooltip-text": "#ffffff"}},
+{"key": "theme:28", "number": 28, "name": "[그린] 세이지", "label": "세이지", "group": "green", "style": "소프트", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #f9fbf9 0%, #f3f7f4 52%, #f9fbfa 100%)", "--app-bg": "#f3f7f4", "--main-bg": "#f3f7f4", "--nav-bg": "#f8fcf9", "--nav-shadow": "0 1px 0 #cae2cf, 0 8px 24px hsla(132, 40%, 25%, 0.07)", "--primary-color": "#44744d", "--primary-light": "#eaf5ec", "--primary-dark": "#33573a", "--text-dark": "#102314", "--text-gray": "#517058", "--border-color": "#c9e3ce", "--border-light": "#e4f1e7", "--theme-line-color": "#cae2cf", "--dashboard-top-line": "linear-gradient(90deg, #44744d 0%, #2dbe78 55%, #4bce46 100%)", "--card-bg": "#f8fcf9", "--card-border": "#cae2cf", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(132, 40%, 28%, 0.08)", "--input-bg": "#f8fcf9", "--input-text": "#102314", "--widget-bg": "#edf8ef", "--widget-hover": "#ddf3e1", "--widget-border": "#d1e6d5", "--tooltip-bg": "#17301c", "--tooltip-text": "#ffffff"}},
+{"key": "theme:29", "number": 29, "name": "[그린] 솔잎", "label": "솔잎", "group": "green", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff5f3 0%, #e8f2ed 52%, #f2f7f3 100%)", "--app-bg": "#e8f2ed", "--main-bg": "#e8f2ed", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1e6db, 0 8px 24px hsla(150, 40%, 25%, 0.07)", "--primary-color": "#2a7952", "--primary-light": "#e7f9f0", "--primary-dark": "#1e573b", "--text-dark": "#10231a", "--text-gray": "#517061", "--border-color": "#c9e3d6", "--border-light": "#e4f1eb", "--theme-line-color": "#d1e6db", "--dashboard-top-line": "linear-gradient(90deg, #2a7952 0%, #31be2d 55%, #46cec0 100%)", "--card-bg": "#ffffff", "--card-border": "#d1e6db", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(150, 40%, 25%, 0.08)", "--input-bg": "#f8fcfa", "--input-text": "#10231a", "--widget-bg": "#f4faf7", "--widget-hover": "#e5f5ed", "--widget-border": "#d7eae0", "--tooltip-bg": "#173024", "--tooltip-text": "#ffffff"}},
+{"key": "theme:30", "number": 30, "name": "[그린] 정글", "label": "정글", "group": "green", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0f5e3 0%, #d3f3de 52%, #e4f6f0 100%)", "--app-bg": "#d3f3de", "--main-bg": "#d3f3de", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbddc6, 0 8px 24px hsla(140, 40%, 25%, 0.07)", "--primary-color": "#187738", "--primary-light": "#e4fbec", "--primary-dark": "#105026", "--text-dark": "#102316", "--text-gray": "#51705c", "--border-color": "#c9e3d2", "--border-light": "#e4f1e9", "--theme-line-color": "#bbddc6", "--dashboard-top-line": "linear-gradient(90deg, #187738 0%, #2dbea3 55%, #49ce46 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbddc6", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(140, 45%, 28%, 0.1)", "--input-bg": "#f8fcf9", "--input-text": "#102316", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2e0cc", "--tooltip-bg": "#173020", "--tooltip-text": "#ffffff"}},
+{"key": "theme:31", "number": 31, "name": "[옐로·골드] 레몬 크림", "label": "레몬 크림", "group": "gold", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f7f0 0%, #f7f5e8 52%, #f8f9f0 100%)", "--app-bg": "#f7f5e8", "--main-bg": "#f7f5e8", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddd9bb, 0 8px 24px hsla(52, 40%, 25%, 0.07)", "--primary-color": "#7c6d0e", "--primary-light": "#fcf9e3", "--primary-dark": "#534909", "--text-dark": "#232110", "--text-gray": "#736f54", "--border-color": "#e3e0c9", "--border-light": "#f1efe4", "--theme-line-color": "#ddd9bb", "--dashboard-top-line": "linear-gradient(90deg, #7c6d0e 0%, #8cbe2d 55%, #ce8b46 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddd9bb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(52, 45%, 28%, 0.1)", "--input-bg": "#fcfbf8", "--input-text": "#232110", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0dcc2", "--tooltip-bg": "#302d17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:32", "number": 32, "name": "[옐로·골드] 선플라워", "label": "선플라워", "group": "gold", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f5ef 0%, #f2f0e8 52%, #f7f5f2 100%)", "--app-bg": "#f2f0e8", "--main-bg": "#f2f0e8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6e1d1, 0 8px 24px hsla(46, 40%, 25%, 0.07)", "--primary-color": "#82670d", "--primary-light": "#fcf6e3", "--primary-dark": "#584609", "--text-dark": "#231f10", "--text-gray": "#706951", "--border-color": "#e3ddc9", "--border-light": "#f1eee4", "--theme-line-color": "#e6e1d1", "--dashboard-top-line": "linear-gradient(90deg, #82670d 0%, #be662d 55%, #c7ce46 100%)", "--card-bg": "#ffffff", "--card-border": "#e6e1d1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(46, 40%, 25%, 0.08)", "--input-bg": "#fcfbf8", "--input-text": "#231f10", "--widget-bg": "#faf9f4", "--widget-hover": "#f5f1e5", "--widget-border": "#eae5d7", "--tooltip-bg": "#302a17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:33", "number": 33, "name": "[옐로·골드] 허니 골드", "label": "허니 골드", "group": "gold", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbfaf9 0%, #f7f6f3 52%, #fbfbf9 100%)", "--app-bg": "#f7f6f3", "--main-bg": "#f7f6f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d3bf92, 0 8px 24px hsla(42, 40%, 25%, 0.07)", "--primary-color": "#886411", "--primary-light": "#fcf5e3", "--primary-dark": "#5f460c", "--text-dark": "#231d10", "--text-gray": "#736a54", "--border-color": "#e3dbc9", "--border-light": "#f1ede4", "--theme-line-color": "#d3bf92", "--dashboard-top-line": "linear-gradient(90deg, #886411 0%, #9cbe2d 55%, #ce6e46 100%)", "--card-bg": "#ffffff", "--card-border": "#d3bf92", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(42, 40%, 28%, 0.06)", "--input-bg": "#fcfbf8", "--input-text": "#231d10", "--widget-bg": "#fcfbf8", "--widget-hover": "#f6f2e9", "--widget-border": "#dacca9", "--tooltip-bg": "#302917", "--tooltip-text": "#ffffff"}},
+{"key": "theme:34", "number": 34, "name": "[옐로·골드] 바나나", "label": "바나나", "group": "gold", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f9f0 0%, #f7f6e8 52%, #f9f6f0 100%)", "--app-bg": "#f7f6e8", "--main-bg": "#f7f6e8", "--nav-bg": "#fcfcf8", "--nav-shadow": "0 1px 0 #e2e1ca, 0 8px 24px hsla(56, 40%, 25%, 0.07)", "--primary-color": "#716b14", "--primary-light": "#fcfae3", "--primary-dark": "#4a460d", "--text-dark": "#232210", "--text-gray": "#6d6b4f", "--border-color": "#e3e2c9", "--border-light": "#f1f0e4", "--theme-line-color": "#e2e1ca", "--dashboard-top-line": "linear-gradient(90deg, #716b14 0%, #be762d 55%, #abce46 100%)", "--card-bg": "#fcfcf8", "--card-border": "#e2e1ca", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(56, 40%, 28%, 0.08)", "--input-bg": "#fcfcf8", "--input-text": "#232210", "--widget-bg": "#f8f7ed", "--widget-hover": "#f3f2dd", "--widget-border": "#e6e5d1", "--tooltip-bg": "#302f17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:35", "number": 35, "name": "[옐로·골드] 앰버", "label": "앰버", "group": "gold", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5eae0 0%, #f3e7d3 52%, #f6f5e4 100%)", "--app-bg": "#f3e7d3", "--main-bg": "#f3e7d3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6ded1, 0 8px 24px hsla(38, 40%, 25%, 0.07)", "--primary-color": "#885b0c", "--primary-light": "#fcf3e3", "--primary-dark": "#5e3e08", "--text-dark": "#231c10", "--text-gray": "#706551", "--border-color": "#e3dac9", "--border-light": "#f1ece4", "--theme-line-color": "#e6ded1", "--dashboard-top-line": "linear-gradient(90deg, #885b0c 0%, #b5be2d 55%, #ce7046 100%)", "--card-bg": "#ffffff", "--card-border": "#e6ded1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(38, 40%, 25%, 0.08)", "--input-bg": "#fcfaf8", "--input-text": "#231c10", "--widget-bg": "#faf8f4", "--widget-hover": "#f5efe5", "--widget-border": "#eae3d7", "--tooltip-bg": "#302717", "--tooltip-text": "#ffffff"}},
+{"key": "theme:36", "number": 36, "name": "[옐로·골드] 샴페인", "label": "샴페인", "group": "gold", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f3ef 0%, #f2f0e8 52%, #f7f7f2 100%)", "--app-bg": "#f2f0e8", "--main-bg": "#f2f0e8", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddd6bb, 0 8px 24px hsla(48, 40%, 25%, 0.07)", "--primary-color": "#786a36", "--primary-light": "#f7f4e8", "--primary-dark": "#584e28", "--text-dark": "#231f10", "--text-gray": "#706a51", "--border-color": "#e3dec9", "--border-light": "#f1eee4", "--theme-line-color": "#ddd6bb", "--dashboard-top-line": "linear-gradient(90deg, #786a36 0%, #a5be2d 55%, #ce8c46 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddd6bb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(48, 45%, 28%, 0.1)", "--input-bg": "#fcfbf8", "--input-text": "#231f10", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0dac2", "--tooltip-bg": "#302b17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:37", "number": 37, "name": "[옐로·골드] 머스터드", "label": "머스터드", "group": "gold", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbfbf9 0%, #f7f6f3 52%, #fbfaf9 100%)", "--app-bg": "#f7f6f3", "--main-bg": "#f7f6f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6e2d1, 0 8px 24px hsla(50, 40%, 25%, 0.07)", "--primary-color": "#7e6c16", "--primary-light": "#fcf8e3", "--primary-dark": "#574b0f", "--text-dark": "#232010", "--text-gray": "#736e54", "--border-color": "#e3dfc9", "--border-light": "#f1efe4", "--theme-line-color": "#e6e2d1", "--dashboard-top-line": "linear-gradient(90deg, #7e6c16 0%, #be602d 55%, #b3ce46 100%)", "--card-bg": "#ffffff", "--card-border": "#e6e2d1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(50, 40%, 25%, 0.08)", "--input-bg": "#fcfbf8", "--input-text": "#232010", "--widget-bg": "#faf9f4", "--widget-hover": "#f5f3e5", "--widget-border": "#eae7d7", "--tooltip-bg": "#302c17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:38", "number": 38, "name": "[옐로·골드] 버터", "label": "버터", "group": "gold", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f7f0 0%, #f7f6e8 52%, #f8f9f0 100%)", "--app-bg": "#f7f6e8", "--main-bg": "#f7f6e8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d3cc92, 0 8px 24px hsla(54, 40%, 25%, 0.07)", "--primary-color": "#776f28", "--primary-light": "#f9f7e7", "--primary-dark": "#544f1c", "--text-dark": "#232110", "--text-gray": "#706d51", "--border-color": "#e3e1c9", "--border-light": "#f1efe4", "--theme-line-color": "#d3cc92", "--dashboard-top-line": "linear-gradient(90deg, #776f28 0%, #9ebe2d 55%, #ce9f46 100%)", "--card-bg": "#ffffff", "--card-border": "#d3cc92", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(54, 40%, 28%, 0.06)", "--input-bg": "#fcfcf8", "--input-text": "#232110", "--widget-bg": "#fcfbf8", "--widget-hover": "#f6f5e9", "--widget-border": "#dad5a9", "--tooltip-bg": "#302e17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:39", "number": 39, "name": "[옐로·골드] 황금 들판", "label": "황금 들판", "group": "gold", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5ebe0 0%, #f3ead3 52%, #f5f6e4 100%)", "--app-bg": "#f3ead3", "--main-bg": "#f3ead3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddd4bb, 0 8px 24px hsla(44, 40%, 25%, 0.07)", "--primary-color": "#816313", "--primary-light": "#fcf5e3", "--primary-dark": "#59450d", "--text-dark": "#231e10", "--text-gray": "#706851", "--border-color": "#e3dcc9", "--border-light": "#f1ede4", "--theme-line-color": "#ddd4bb", "--dashboard-top-line": "linear-gradient(90deg, #816313 0%, #97be2d 55%, #ce7346 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddd4bb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(44, 45%, 28%, 0.1)", "--input-bg": "#fcfbf8", "--input-text": "#231e10", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0d8c2", "--tooltip-bg": "#302a17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:40", "number": 40, "name": "[옐로·골드] 호박", "label": "호박", "group": "gold", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f3ef 0%, #f2eee8 52%, #f7f4f2 100%)", "--app-bg": "#f2eee8", "--main-bg": "#f2eee8", "--nav-bg": "#fcfaf8", "--nav-shadow": "0 1px 0 #e2d8ca, 0 8px 24px hsla(34, 40%, 25%, 0.07)", "--primary-color": "#935a10", "--primary-light": "#fcf1e3", "--primary-dark": "#6a410c", "--text-dark": "#231b10", "--text-gray": "#736654", "--border-color": "#e3d8c9", "--border-light": "#f1ebe4", "--theme-line-color": "#e2d8ca", "--dashboard-top-line": "linear-gradient(90deg, #935a10 0%, #be502d 55%, #ceb346 100%)", "--card-bg": "#fcfaf8", "--card-border": "#e2d8ca", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(34, 40%, 28%, 0.08)", "--input-bg": "#fcfaf8", "--input-text": "#231b10", "--widget-bg": "#f8f3ed", "--widget-hover": "#f3eadd", "--widget-border": "#e6ddd1", "--tooltip-bg": "#302517", "--tooltip-text": "#ffffff"}},
+{"key": "theme:41", "number": 41, "name": "[오렌지·코랄] 귤빛", "label": "귤빛", "group": "orange", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f3f0 0%, #f7efe8 52%, #f9f7f0 100%)", "--app-bg": "#f7efe8", "--main-bg": "#f7efe8", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddcbbb, 0 8px 24px hsla(28, 40%, 25%, 0.07)", "--primary-color": "#a8540b", "--primary-light": "#fcefe3", "--primary-dark": "#7d3e08", "--text-dark": "#231910", "--text-gray": "#796758", "--border-color": "#e3d5c9", "--border-light": "#f1eae4", "--theme-line-color": "#ddcbbb", "--dashboard-top-line": "linear-gradient(90deg, #a8540b 0%, #beaf2d 55%, #ce5a46 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddcbbb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(28, 45%, 28%, 0.1)", "--input-bg": "#fcfaf8", "--input-text": "#231910", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0d0c2", "--tooltip-bg": "#302317", "--tooltip-text": "#ffffff"}},
+{"key": "theme:42", "number": 42, "name": "[오렌지·코랄] 테라코타", "label": "테라코타", "group": "orange", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f2ef 0%, #f2ebe8 52%, #f7f3f2 100%)", "--app-bg": "#f2ebe8", "--main-bg": "#f2ebe8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d6d1, 0 8px 24px hsla(16, 40%, 25%, 0.07)", "--primary-color": "#a94a28", "--primary-light": "#fbebe5", "--primary-dark": "#843a1f", "--text-dark": "#231510", "--text-gray": "#7c635a", "--border-color": "#e3d0c9", "--border-light": "#f1e8e4", "--theme-line-color": "#e6d6d1", "--dashboard-top-line": "linear-gradient(90deg, #a94a28 0%, #be2d34 55%, #ce8b46 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d6d1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(16, 40%, 25%, 0.08)", "--input-bg": "#fcf9f8", "--input-text": "#231510", "--widget-bg": "#faf6f4", "--widget-hover": "#f5e9e5", "--widget-border": "#eadcd7", "--tooltip-bg": "#301e17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:43", "number": 43, "name": "[오렌지·코랄] 코랄 리프", "label": "코랄 리프", "group": "orange", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbf9f9 0%, #f7f3f3 52%, #fbfaf9 100%)", "--app-bg": "#f7f3f3", "--main-bg": "#f7f3f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d39b92, 0 8px 24px hsla(8, 40%, 25%, 0.07)", "--primary-color": "#c32f18", "--primary-light": "#fce7e3", "--primary-dark": "#9a2513", "--text-dark": "#231210", "--text-gray": "#7c5f5a", "--border-color": "#e3cdc9", "--border-light": "#f1e6e4", "--theme-line-color": "#d39b92", "--dashboard-top-line": "linear-gradient(90deg, #c32f18 0%, #be862d 55%, #ce4665 100%)", "--card-bg": "#ffffff", "--card-border": "#d39b92", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(8, 40%, 28%, 0.06)", "--input-bg": "#fcf8f8", "--input-text": "#231210", "--widget-bg": "#fcf9f8", "--widget-hover": "#f6ebe9", "--widget-border": "#dab0a9", "--tooltip-bg": "#301b17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:44", "number": 44, "name": "[오렌지·코랄] 선셋", "label": "선셋", "group": "orange", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f5f0 0%, #f7eee8 52%, #f9f1f0 100%)", "--app-bg": "#f7eee8", "--main-bg": "#f7eee8", "--nav-bg": "#fcf9f8", "--nav-shadow": "0 1px 0 #e2d3ca, 0 8px 24px hsla(22, 40%, 25%, 0.07)", "--primary-color": "#a9470f", "--primary-light": "#fcece3", "--primary-dark": "#7f350b", "--text-dark": "#231710", "--text-gray": "#766256", "--border-color": "#e3d3c9", "--border-light": "#f1e9e4", "--theme-line-color": "#e2d3ca", "--dashboard-top-line": "linear-gradient(90deg, #a9470f 0%, #be2d35 55%, #cea346 100%)", "--card-bg": "#fcf9f8", "--card-border": "#e2d3ca", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(22, 40%, 28%, 0.08)", "--input-bg": "#fcf9f8", "--input-text": "#231710", "--widget-bg": "#f8f1ed", "--widget-hover": "#f3e5dd", "--widget-border": "#e6d8d1", "--tooltip-bg": "#302017", "--tooltip-text": "#ffffff"}},
+{"key": "theme:45", "number": 45, "name": "[오렌지·코랄] 살구", "label": "살구", "group": "orange", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5e6e0 0%, #f3e1d3 52%, #f6f0e4 100%)", "--app-bg": "#f3e1d3", "--main-bg": "#f3e1d3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6dad1, 0 8px 24px hsla(26, 40%, 25%, 0.07)", "--primary-color": "#98511b", "--primary-light": "#fceee3", "--primary-dark": "#713c14", "--text-dark": "#231810", "--text-gray": "#736154", "--border-color": "#e3d4c9", "--border-light": "#f1eae4", "--theme-line-color": "#e6dad1", "--dashboard-top-line": "linear-gradient(90deg, #98511b 0%, #bea22d 55%, #ce5b46 100%)", "--card-bg": "#ffffff", "--card-border": "#e6dad1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(26, 40%, 25%, 0.08)", "--input-bg": "#fcfaf8", "--input-text": "#231810", "--widget-bg": "#faf7f4", "--widget-hover": "#f5ece5", "--widget-border": "#eadfd7", "--tooltip-bg": "#302217", "--tooltip-text": "#ffffff"}},
+{"key": "theme:46", "number": 46, "name": "[오렌지·코랄] 시나몬", "label": "시나몬", "group": "orange", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f0ef 0%, #f2ebe8 52%, #f7f5f2 100%)", "--app-bg": "#f2ebe8", "--main-bg": "#f2ebe8", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddc6bb, 0 8px 24px hsla(20, 40%, 25%, 0.07)", "--primary-color": "#9f5632", "--primary-light": "#f9ede6", "--primary-dark": "#7c4327", "--text-dark": "#231610", "--text-gray": "#7c655a", "--border-color": "#e3d2c9", "--border-light": "#f1e9e4", "--theme-line-color": "#ddc6bb", "--dashboard-top-line": "linear-gradient(90deg, #9f5632 0%, #be8c2d 55%, #ce5246 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddc6bb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(20, 45%, 28%, 0.1)", "--input-bg": "#fcf9f8", "--input-text": "#231610", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0ccc2", "--tooltip-bg": "#302017", "--tooltip-text": "#ffffff"}},
+{"key": "theme:47", "number": 47, "name": "[오렌지·코랄] 만다린", "label": "만다린", "group": "orange", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbfaf9 0%, #f7f5f3 52%, #fbfaf9 100%)", "--app-bg": "#f7f5f3", "--main-bg": "#f7f5f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6dcd1, 0 8px 24px hsla(32, 40%, 25%, 0.07)", "--primary-color": "#a05908", "--primary-light": "#fcf1e3", "--primary-dark": "#744106", "--text-dark": "#231a10", "--text-gray": "#766756", "--border-color": "#e3d7c9", "--border-light": "#f1ebe4", "--theme-line-color": "#e6dcd1", "--dashboard-top-line": "linear-gradient(90deg, #a05908 0%, #be442d 55%, #ceb446 100%)", "--card-bg": "#ffffff", "--card-border": "#e6dcd1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(32, 40%, 25%, 0.08)", "--input-bg": "#fcfaf8", "--input-text": "#231a10", "--widget-bg": "#faf8f4", "--widget-hover": "#f5eee5", "--widget-border": "#eae1d7", "--tooltip-bg": "#302517", "--tooltip-text": "#ffffff"}},
+{"key": "theme:48", "number": 48, "name": "[오렌지·코랄] 석양 노을", "label": "석양 노을", "group": "orange", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f1f0 0%, #f7ece8 52%, #f9f5f0 100%)", "--app-bg": "#f7ece8", "--main-bg": "#f7ece8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d3a192, 0 8px 24px hsla(14, 40%, 25%, 0.07)", "--primary-color": "#bc401a", "--primary-light": "#fce9e3", "--primary-dark": "#943214", "--text-dark": "#231410", "--text-gray": "#7c625a", "--border-color": "#e3cfc9", "--border-light": "#f1e7e4", "--theme-line-color": "#d3a192", "--dashboard-top-line": "linear-gradient(90deg, #bc401a 0%, #be9c2d 55%, #ce465c 100%)", "--card-bg": "#ffffff", "--card-border": "#d3a192", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(14, 40%, 28%, 0.06)", "--input-bg": "#fcf9f8", "--input-text": "#231410", "--widget-bg": "#fcf9f8", "--widget-hover": "#f6ece9", "--widget-border": "#dab5a9", "--tooltip-bg": "#301d17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:49", "number": 49, "name": "[오렌지·코랄] 파파야", "label": "파파야", "group": "orange", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5ece0 0%, #f3e0d3 52%, #f6e6e4 100%)", "--app-bg": "#f3e0d3", "--main-bg": "#f3e0d3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddc9bb, 0 8px 24px hsla(24, 40%, 25%, 0.07)", "--primary-color": "#a14b12", "--primary-light": "#fcede3", "--primary-dark": "#77380d", "--text-dark": "#231810", "--text-gray": "#736054", "--border-color": "#e3d4c9", "--border-light": "#f1e9e4", "--theme-line-color": "#ddc9bb", "--dashboard-top-line": "linear-gradient(90deg, #a14b12 0%, #be2d38 55%, #cead46 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddc9bb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(24, 45%, 28%, 0.1)", "--input-bg": "#fcf9f8", "--input-text": "#231810", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0cec2", "--tooltip-bg": "#302117", "--tooltip-text": "#ffffff"}},
+{"key": "theme:50", "number": 50, "name": "[오렌지·코랄] 구리", "label": "구리", "group": "orange", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f0ef 0%, #f2ebe8 52%, #f7f5f2 100%)", "--app-bg": "#f2ebe8", "--main-bg": "#f2ebe8", "--nav-bg": "#fcf9f8", "--nav-shadow": "0 1px 0 #e2d1ca, 0 8px 24px hsla(18, 40%, 25%, 0.07)", "--primary-color": "#9f4f2d", "--primary-light": "#faece6", "--primary-dark": "#7b3d23", "--text-dark": "#231610", "--text-gray": "#765f56", "--border-color": "#e3d1c9", "--border-light": "#f1e8e4", "--theme-line-color": "#e2d1ca", "--dashboard-top-line": "linear-gradient(90deg, #9f4f2d 0%, #be8f2d 55%, #ce4846 100%)", "--card-bg": "#fcf9f8", "--card-border": "#e2d1ca", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(18, 40%, 28%, 0.08)", "--input-bg": "#fcf9f8", "--input-text": "#231610", "--widget-bg": "#f8f0ed", "--widget-hover": "#f3e4dd", "--widget-border": "#e6d7d1", "--tooltip-bg": "#301f17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:51", "number": 51, "name": "[레드·로즈] 체리", "label": "체리", "group": "red", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f0f3 0%, #f7e8ea 52%, #f9f1f0 100%)", "--app-bg": "#f7e8ea", "--main-bg": "#f7e8ea", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddbbbf, 0 8px 24px hsla(352, 40%, 25%, 0.07)", "--primary-color": "#c81e34", "--primary-light": "#fce3e7", "--primary-dark": "#a0182a", "--text-dark": "#231012", "--text-gray": "#7c5a5f", "--border-color": "#e3c9cd", "--border-light": "#f1e4e6", "--theme-line-color": "#ddbbbf", "--dashboard-top-line": "linear-gradient(90deg, #c81e34 0%, #be572d 55%, #ce4683 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddbbbf", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(352, 45%, 28%, 0.1)", "--input-bg": "#fcf8f8", "--input-text": "#231012", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0c2c6", "--tooltip-bg": "#30171b", "--tooltip-text": "#ffffff"}},
+{"key": "theme:52", "number": 52, "name": "[레드·로즈] 루비", "label": "루비", "group": "red", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5eff0 0%, #f2e8ea 52%, #f7f2f4 100%)", "--app-bg": "#f2e8ea", "--main-bg": "#f2e8ea", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d1d5, 0 8px 24px hsla(348, 40%, 25%, 0.07)", "--primary-color": "#c8193c", "--primary-light": "#fce3e8", "--primary-dark": "#9f142f", "--text-dark": "#231014", "--text-gray": "#7c5a61", "--border-color": "#e3c9ce", "--border-light": "#f1e4e7", "--theme-line-color": "#e6d1d5", "--dashboard-top-line": "linear-gradient(90deg, #c8193c 0%, #be2d78 55%, #ce4b46 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d1d5", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(348, 40%, 25%, 0.08)", "--input-bg": "#fcf8f9", "--input-text": "#231014", "--widget-bg": "#faf4f6", "--widget-hover": "#f5e5e8", "--widget-border": "#ead7db", "--tooltip-bg": "#30171c", "--tooltip-text": "#ffffff"}},
+{"key": "theme:53", "number": 53, "name": "[레드·로즈] 와인", "label": "와인", "group": "red", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbf9fa 0%, #f7f3f4 52%, #fbf9f9 100%)", "--app-bg": "#f7f3f4", "--main-bg": "#f7f3f4", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d392a6, 0 8px 24px hsla(342, 40%, 25%, 0.07)", "--primary-color": "#bb355d", "--primary-light": "#fae6ec", "--primary-dark": "#972b4b", "--text-dark": "#231016", "--text-gray": "#7c5a64", "--border-color": "#e3c9d1", "--border-light": "#f1e4e8", "--theme-line-color": "#d392a6", "--dashboard-top-line": "linear-gradient(90deg, #bb355d 0%, #be372d 55%, #ce4695 100%)", "--card-bg": "#ffffff", "--card-border": "#d392a6", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(342, 40%, 28%, 0.06)", "--input-bg": "#fcf8f9", "--input-text": "#231016", "--widget-bg": "#fcf8f9", "--widget-hover": "#f6e9ed", "--widget-border": "#daa9b8", "--tooltip-bg": "#30171f", "--tooltip-text": "#ffffff"}},
+{"key": "theme:54", "number": 54, "name": "[레드·로즈] 크림슨", "label": "크림슨", "group": "red", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f1f0 0%, #f7e8e9 52%, #f9f0f3 100%)", "--app-bg": "#f7e8e9", "--main-bg": "#f7e8e9", "--nav-bg": "#fcf8f8", "--nav-shadow": "0 1px 0 #e2cacc, 0 8px 24px hsla(356, 40%, 25%, 0.07)", "--primary-color": "#c11f2a", "--primary-light": "#fce3e5", "--primary-dark": "#9a1922", "--text-dark": "#231011", "--text-gray": "#7c5a5c", "--border-color": "#e3c9cb", "--border-light": "#f1e4e5", "--theme-line-color": "#e2cacc", "--dashboard-top-line": "linear-gradient(90deg, #c11f2a 0%, #be2d6d 55%, #ce6346 100%)", "--card-bg": "#fcf8f8", "--card-border": "#e2cacc", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(356, 40%, 28%, 0.08)", "--input-bg": "#fcf8f8", "--input-text": "#231011", "--widget-bg": "#f8edee", "--widget-hover": "#f3dddf", "--widget-border": "#e6d1d2", "--tooltip-bg": "#301719", "--tooltip-text": "#ffffff"}},
+{"key": "theme:55", "number": 55, "name": "[레드·로즈] 로즈우드", "label": "로즈우드", "group": "red", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5e0e6 0%, #f3d3d8 52%, #f6e4e4 100%)", "--app-bg": "#f3d3d8", "--main-bg": "#f3d3d8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d1d4, 0 8px 24px hsla(350, 40%, 25%, 0.07)", "--primary-color": "#9e3d4d", "--primary-light": "#f8e7ea", "--primary-dark": "#7d313d", "--text-dark": "#231013", "--text-gray": "#76565b", "--border-color": "#e3c9cd", "--border-light": "#f1e4e7", "--theme-line-color": "#e6d1d4", "--dashboard-top-line": "linear-gradient(90deg, #9e3d4d 0%, #be432d 55%, #ce467d 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d1d4", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(350, 40%, 25%, 0.08)", "--input-bg": "#fcf8f9", "--input-text": "#231013", "--widget-bg": "#faf4f5", "--widget-hover": "#f5e5e8", "--widget-border": "#ead7da", "--tooltip-bg": "#30171b", "--tooltip-text": "#ffffff"}},
+{"key": "theme:56", "number": 56, "name": "[레드·로즈] 딸기", "label": "딸기", "group": "red", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5eff1 0%, #f2e8e9 52%, #f7f3f2 100%)", "--app-bg": "#f2e8e9", "--main-bg": "#f2e8e9", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddbbbe, 0 8px 24px hsla(354, 40%, 25%, 0.07)", "--primary-color": "#cc192b", "--primary-light": "#fce3e6", "--primary-dark": "#a31423", "--text-dark": "#231012", "--text-gray": "#7c5a5d", "--border-color": "#e3c9cc", "--border-light": "#f1e4e6", "--theme-line-color": "#ddbbbe", "--dashboard-top-line": "linear-gradient(90deg, #cc192b 0%, #be642d 55%, #ce4684 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddbbbe", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(354, 45%, 28%, 0.1)", "--input-bg": "#fcf8f8", "--input-text": "#231012", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0c2c5", "--tooltip-bg": "#30171a", "--tooltip-text": "#ffffff"}},
+{"key": "theme:57", "number": 57, "name": "[레드·로즈] 석류", "label": "석류", "group": "red", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbf9f9 0%, #f7f3f4 52%, #fbf9fa 100%)", "--app-bg": "#f7f3f4", "--main-bg": "#f7f3f4", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d1d6, 0 8px 24px hsla(346, 40%, 25%, 0.07)", "--primary-color": "#c32248", "--primary-light": "#fce3e9", "--primary-dark": "#9c1c3a", "--text-dark": "#231014", "--text-gray": "#7c5a62", "--border-color": "#e3c9cf", "--border-light": "#f1e4e7", "--theme-line-color": "#e6d1d6", "--dashboard-top-line": "linear-gradient(90deg, #c32248 0%, #be2d8d 55%, #ce5146 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d1d6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(346, 40%, 25%, 0.08)", "--input-bg": "#fcf8f9", "--input-text": "#231014", "--widget-bg": "#faf4f6", "--widget-hover": "#f5e5e9", "--widget-border": "#ead7dc", "--tooltip-bg": "#30171d", "--tooltip-text": "#ffffff"}},
+{"key": "theme:58", "number": 58, "name": "[레드·로즈] 벽돌", "label": "벽돌", "group": "red", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f0f1 0%, #f7eae8 52%, #f9f3f0 100%)", "--app-bg": "#f7eae8", "--main-bg": "#f7eae8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d39992, 0 8px 24px hsla(6, 40%, 25%, 0.07)", "--primary-color": "#b93f31", "--primary-light": "#fae7e5", "--primary-dark": "#953328", "--text-dark": "#231210", "--text-gray": "#7c5d5a", "--border-color": "#e3ccc9", "--border-light": "#f1e6e4", "--theme-line-color": "#d39992", "--dashboard-top-line": "linear-gradient(90deg, #b93f31 0%, #be712d 55%, #ce465e 100%)", "--card-bg": "#ffffff", "--card-border": "#d39992", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(6, 40%, 28%, 0.06)", "--input-bg": "#fcf8f8", "--input-text": "#231210", "--widget-bg": "#fcf8f8", "--widget-hover": "#f6eae9", "--widget-border": "#daaea9", "--tooltip-bg": "#301a17", "--tooltip-text": "#ffffff"}},
+{"key": "theme:59", "number": 59, "name": "[레드·로즈] 홍시", "label": "홍시", "group": "red", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5e4e0 0%, #f3d5d3 52%, #f6e4e6 100%)", "--app-bg": "#f3d5d3", "--main-bg": "#f3d5d3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddbdbb, 0 8px 24px hsla(4, 40%, 25%, 0.07)", "--primary-color": "#b62116", "--primary-light": "#fce5e3", "--primary-dark": "#8d1a11", "--text-dark": "#231110", "--text-gray": "#765856", "--border-color": "#e3cbc9", "--border-light": "#f1e5e4", "--theme-line-color": "#ddbdbb", "--dashboard-top-line": "linear-gradient(90deg, #b62116 0%, #be2d51 55%, #ce6f46 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddbdbb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(4, 45%, 28%, 0.1)", "--input-bg": "#fcf8f8", "--input-text": "#231110", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0c4c2", "--tooltip-bg": "#301917", "--tooltip-text": "#ffffff"}},
+{"key": "theme:60", "number": 60, "name": "[레드·로즈] 버건디", "label": "버건디", "group": "red", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5eff2 0%, #f2e8eb 52%, #f7f2f3 100%)", "--app-bg": "#f2e8eb", "--main-bg": "#f2e8eb", "--nav-bg": "#fcf8f9", "--nav-shadow": "0 1px 0 #e2cad2, 0 8px 24px hsla(340, 40%, 25%, 0.07)", "--primary-color": "#ad345c", "--primary-light": "#f9e6ec", "--primary-dark": "#892949", "--text-dark": "#231016", "--text-gray": "#7c5a65", "--border-color": "#e3c9d2", "--border-light": "#f1e4e9", "--theme-line-color": "#e2cad2", "--dashboard-top-line": "linear-gradient(90deg, #ad345c 0%, #be3a2d 55%, #ce469f 100%)", "--card-bg": "#fcf8f9", "--card-border": "#e2cad2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(340, 40%, 28%, 0.08)", "--input-bg": "#fcf8f9", "--input-text": "#231016", "--widget-bg": "#f8edf0", "--widget-hover": "#f3dde4", "--widget-border": "#e6d1d8", "--tooltip-bg": "#301720", "--tooltip-text": "#ffffff"}},
+{"key": "theme:61", "number": 61, "name": "[핑크·마젠타] 벚꽃", "label": "벚꽃", "group": "pink", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f0f5 0%, #f7e8ee 52%, #f9f0f1 100%)", "--app-bg": "#f7e8ee", "--main-bg": "#f7e8ee", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddbbc9, 0 8px 24px hsla(336, 40%, 25%, 0.07)", "--primary-color": "#bc2f67", "--primary-light": "#fae5ee", "--primary-dark": "#972653", "--text-dark": "#231018", "--text-gray": "#7c5a68", "--border-color": "#e3c9d4", "--border-light": "#f1e4e9", "--theme-line-color": "#ddbbc9", "--dashboard-top-line": "linear-gradient(90deg, #bc2f67 0%, #be302d 55%, #ce46a8 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddbbc9", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(336, 45%, 28%, 0.1)", "--input-bg": "#fcf8f9", "--input-text": "#231018", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0c2ce", "--tooltip-bg": "#301721", "--tooltip-text": "#ffffff"}},
+{"key": "theme:62", "number": 62, "name": "[핑크·마젠타] 피오니", "label": "피오니", "group": "pink", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5eff2 0%, #f2e8ed 52%, #f7f2f6 100%)", "--app-bg": "#f2e8ed", "--main-bg": "#f2e8ed", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d1dc, 0 8px 24px hsla(328, 40%, 25%, 0.07)", "--primary-color": "#be2778", "--primary-light": "#fbe4f0", "--primary-dark": "#981f60", "--text-dark": "#23101a", "--text-gray": "#7c5a6c", "--border-color": "#e3c9d7", "--border-light": "#f1e4eb", "--theme-line-color": "#e6d1dc", "--dashboard-top-line": "linear-gradient(90deg, #be2778 0%, #be2db0 55%, #ce4668 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d1dc", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(328, 40%, 25%, 0.08)", "--input-bg": "#fcf8fa", "--input-text": "#23101a", "--widget-bg": "#faf4f8", "--widget-hover": "#f5e5ee", "--widget-border": "#ead7e1", "--tooltip-bg": "#301725", "--tooltip-text": "#ffffff"}},
+{"key": "theme:63", "number": 63, "name": "[핑크·마젠타] 로즈 쿼츠", "label": "로즈 쿼츠", "group": "pink", "style": "소프트", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbf9fa 0%, #f7f3f4 52%, #fbf9f9 100%)", "--app-bg": "#f7f3f4", "--main-bg": "#f7f3f4", "--nav-bg": "#fcf8f9", "--nav-shadow": "0 1px 0 #e2cad2, 0 8px 24px hsla(340, 40%, 25%, 0.07)", "--primary-color": "#9f4160", "--primary-light": "#f8e8ed", "--primary-dark": "#7f344d", "--text-dark": "#231016", "--text-gray": "#7c5a65", "--border-color": "#e3c9d2", "--border-light": "#f1e4e9", "--theme-line-color": "#e2cad2", "--dashboard-top-line": "linear-gradient(90deg, #9f4160 0%, #be2d2f 55%, #ce4694 100%)", "--card-bg": "#fcf8f9", "--card-border": "#e2cad2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(340, 40%, 28%, 0.08)", "--input-bg": "#fcf8f9", "--input-text": "#231016", "--widget-bg": "#f8edf0", "--widget-hover": "#f3dde4", "--widget-border": "#e6d1d8", "--tooltip-bg": "#301720", "--tooltip-text": "#ffffff"}},
+{"key": "theme:64", "number": 64, "name": "[핑크·마젠타] 마젠타", "label": "마젠타", "group": "pink", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f0f5 0%, #f7e8f3 52%, #f9f0f9 100%)", "--app-bg": "#f7e8f3", "--main-bg": "#f7e8f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d392bf, 0 8px 24px hsla(318, 40%, 25%, 0.07)", "--primary-color": "#bc248f", "--primary-light": "#fce4f4", "--primary-dark": "#961d72", "--text-dark": "#23101d", "--text-gray": "#7c5a72", "--border-color": "#e3c9db", "--border-light": "#f1e4ed", "--theme-line-color": "#d392bf", "--dashboard-top-line": "linear-gradient(90deg, #bc248f 0%, #ac2dbe 55%, #ce4679 100%)", "--card-bg": "#ffffff", "--card-border": "#d392bf", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(318, 40%, 28%, 0.06)", "--input-bg": "#fcf8fb", "--input-text": "#23101d", "--widget-bg": "#fcf8fb", "--widget-hover": "#f6e9f2", "--widget-border": "#daa9cc", "--tooltip-bg": "#301729", "--tooltip-text": "#ffffff"}},
+{"key": "theme:65", "number": 65, "name": "[핑크·마젠타] 캔디", "label": "캔디", "group": "pink", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5e0ee 0%, #f3d3e2 52%, #f6e4e7 100%)", "--app-bg": "#f3d3e2", "--main-bg": "#f3d3e2", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddbbcb, 0 8px 24px hsla(332, 40%, 25%, 0.07)", "--primary-color": "#b41d64", "--primary-light": "#fce3ef", "--primary-dark": "#8c174e", "--text-dark": "#231019", "--text-gray": "#765665", "--border-color": "#e3c9d5", "--border-light": "#f1e4ea", "--theme-line-color": "#ddbbcb", "--dashboard-top-line": "linear-gradient(90deg, #b41d64 0%, #be2f2d 55%, #ce46b6 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddbbcb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(332, 45%, 28%, 0.1)", "--input-bg": "#fcf8fa", "--input-text": "#231019", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0c2d0", "--tooltip-bg": "#301723", "--tooltip-text": "#ffffff"}},
+{"key": "theme:66", "number": 66, "name": "[핑크·마젠타] 플라밍고", "label": "플라밍고", "group": "pink", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5eff0 0%, #f2e8eb 52%, #f7f2f5 100%)", "--app-bg": "#f2e8eb", "--main-bg": "#f2e8eb", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d1d6, 0 8px 24px hsla(344, 40%, 25%, 0.07)", "--primary-color": "#c3224d", "--primary-light": "#fce3ea", "--primary-dark": "#9c1c3e", "--text-dark": "#231015", "--text-gray": "#7c5a63", "--border-color": "#e3c9d0", "--border-light": "#f1e4e8", "--theme-line-color": "#e6d1d6", "--dashboard-top-line": "linear-gradient(90deg, #c3224d 0%, #be2d8a 55%, #ce4746 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d1d6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(344, 40%, 25%, 0.08)", "--input-bg": "#fcf8f9", "--input-text": "#231015", "--widget-bg": "#faf4f6", "--widget-hover": "#f5e5e9", "--widget-border": "#ead7dc", "--tooltip-bg": "#30171e", "--tooltip-text": "#ffffff"}},
+{"key": "theme:67", "number": 67, "name": "[핑크·마젠타] 라즈베리", "label": "라즈베리", "group": "pink", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbf9fa 0%, #f7f3f5 52%, #fbf9fa 100%)", "--app-bg": "#f7f3f5", "--main-bg": "#f7f3f5", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d392b7, 0 8px 24px hsla(326, 40%, 25%, 0.07)", "--primary-color": "#bf227b", "--primary-light": "#fce3f1", "--primary-dark": "#981b62", "--text-dark": "#23101b", "--text-gray": "#7c5a6d", "--border-color": "#e3c9d8", "--border-light": "#f1e4eb", "--theme-line-color": "#d392b7", "--dashboard-top-line": "linear-gradient(90deg, #bf227b 0%, #be2d41 55%, #ce46be 100%)", "--card-bg": "#ffffff", "--card-border": "#d392b7", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(326, 40%, 28%, 0.06)", "--input-bg": "#fcf8fa", "--input-text": "#23101b", "--widget-bg": "#fcf8fa", "--widget-hover": "#f6e9f1", "--widget-border": "#daa9c5", "--tooltip-bg": "#301725", "--tooltip-text": "#ffffff"}},
+{"key": "theme:68", "number": 68, "name": "[핑크·마젠타] 오키드", "label": "오키드", "group": "pink", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f0f6 0%, #f7e8f4 52%, #f9f0f9 100%)", "--app-bg": "#f7e8f4", "--main-bg": "#f7e8f4", "--nav-bg": "#fcf8fb", "--nav-shadow": "0 1px 0 #e2cadd, 0 8px 24px hsla(314, 40%, 25%, 0.07)", "--primary-color": "#a7358c", "--primary-light": "#f9e6f5", "--primary-dark": "#842a6f", "--text-dark": "#23101f", "--text-gray": "#795871", "--border-color": "#e3c9dd", "--border-light": "#f1e4ee", "--theme-line-color": "#e2cadd", "--dashboard-top-line": "linear-gradient(90deg, #a7358c 0%, #b12dbe 55%, #ce468d 100%)", "--card-bg": "#fcf8fb", "--card-border": "#e2cadd", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(314, 40%, 28%, 0.08)", "--input-bg": "#fcf8fb", "--input-text": "#23101f", "--widget-bg": "#f8edf5", "--widget-hover": "#f3ddee", "--widget-border": "#e6d1e1", "--tooltip-bg": "#30172a", "--tooltip-text": "#ffffff"}},
+{"key": "theme:69", "number": 69, "name": "[핑크·마젠타] 핑크 샴페인", "label": "핑크 샴페인", "group": "pink", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5eff2 0%, #f2e8ec 52%, #f7f2f3 100%)", "--app-bg": "#f2e8ec", "--main-bg": "#f2e8ec", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddbbc7, 0 8px 24px hsla(338, 40%, 25%, 0.07)", "--primary-color": "#a54a6c", "--primary-light": "#f7e8ee", "--primary-dark": "#863c57", "--text-dark": "#231017", "--text-gray": "#7c5a67", "--border-color": "#e3c9d3", "--border-light": "#f1e4e9", "--theme-line-color": "#ddbbc7", "--dashboard-top-line": "linear-gradient(90deg, #a54a6c 0%, #be2e2d 55%, #ce469e 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddbbc7", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(338, 45%, 28%, 0.1)", "--input-bg": "#fcf8f9", "--input-text": "#231017", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0c2cd", "--tooltip-bg": "#301720", "--tooltip-text": "#ffffff"}},
+{"key": "theme:70", "number": 70, "name": "[핑크·마젠타] 베리", "label": "베리", "group": "pink", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5e0ea 0%, #f3d3e7 52%, #f6e4f5 100%)", "--app-bg": "#f3d3e7", "--main-bg": "#f3d3e7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d1de, 0 8px 24px hsla(322, 40%, 25%, 0.07)", "--primary-color": "#ab267a", "--primary-light": "#fbe4f3", "--primary-dark": "#861d60", "--text-dark": "#23101c", "--text-gray": "#76566a", "--border-color": "#e3c9da", "--border-light": "#f1e4ec", "--theme-line-color": "#e6d1de", "--dashboard-top-line": "linear-gradient(90deg, #ab267a 0%, #ae2dbe 55%, #ce466b 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d1de", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(322, 40%, 25%, 0.08)", "--input-bg": "#fcf8fa", "--input-text": "#23101c", "--widget-bg": "#faf4f8", "--widget-hover": "#f5e5ef", "--widget-border": "#ead7e3", "--tooltip-bg": "#301727", "--tooltip-text": "#ffffff"}},
+{"key": "theme:71", "number": 71, "name": "[퍼플·라벤더] 라벤더", "label": "라벤더", "group": "purple", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f2f0f9 0%, #eee8f7 52%, #f6f0f9 100%)", "--app-bg": "#eee8f7", "--main-bg": "#eee8f7", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #c7bbdd, 0 8px 24px hsla(262, 40%, 25%, 0.07)", "--primary-color": "#673ab6", "--primary-light": "#ede6f9", "--primary-dark": "#532f93", "--text-dark": "#171023", "--text-gray": "#675a7c", "--border-color": "#d3c9e3", "--border-light": "#e9e4f1", "--theme-line-color": "#c7bbdd", "--dashboard-top-line": "linear-gradient(90deg, #673ab6 0%, #a82dbe 55%, #4746ce 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#c7bbdd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(262, 45%, 28%, 0.1)", "--input-bg": "#f9f8fc", "--input-text": "#171023", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#cdc2e0", "--tooltip-bg": "#201730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:72", "number": 72, "name": "[퍼플·라벤더] 아이리스", "label": "아이리스", "group": "purple", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f1eff5 0%, #eae8f2 52%, #f2f2f7 100%)", "--app-bg": "#eae8f2", "--main-bg": "#eae8f2", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d6d1e6, 0 8px 24px hsla(254, 40%, 25%, 0.07)", "--primary-color": "#502ec2", "--primary-light": "#eae5fb", "--primary-dark": "#41259d", "--text-dark": "#141023", "--text-gray": "#625a7c", "--border-color": "#cfc9e3", "--border-light": "#e7e4f1", "--theme-line-color": "#d6d1e6", "--dashboard-top-line": "linear-gradient(90deg, #502ec2 0%, #2d41be 55%, #8c46ce 100%)", "--card-bg": "#ffffff", "--card-border": "#d6d1e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(254, 40%, 25%, 0.08)", "--input-bg": "#f9f8fc", "--input-text": "#141023", "--widget-bg": "#f6f4fa", "--widget-hover": "#e9e5f5", "--widget-border": "#dcd7ea", "--tooltip-bg": "#1d1730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:73", "number": 73, "name": "[퍼플·라벤더] 바이올렛", "label": "바이올렛", "group": "purple", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #faf9fb 0%, #f5f3f7 52%, #faf9fb 100%)", "--app-bg": "#f5f3f7", "--main-bg": "#f5f3f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #b592d3, 0 8px 24px hsla(272, 40%, 25%, 0.07)", "--primary-color": "#7d2bc5", "--primary-light": "#f0e4fb", "--primary-dark": "#65239f", "--text-dark": "#1a1023", "--text-gray": "#6c5a7c", "--border-color": "#d7c9e3", "--border-light": "#ebe4f1", "--theme-line-color": "#b592d3", "--dashboard-top-line": "linear-gradient(90deg, #7d2bc5 0%, #b82dbe 55%, #6346ce 100%)", "--card-bg": "#ffffff", "--card-border": "#b592d3", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(272, 40%, 28%, 0.06)", "--input-bg": "#faf8fc", "--input-text": "#1a1023", "--widget-bg": "#faf8fc", "--widget-hover": "#f0e9f6", "--widget-border": "#c3a9da", "--tooltip-bg": "#251730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:74", "number": 74, "name": "[퍼플·라벤더] 자수정", "label": "자수정", "group": "purple", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f7f0f9 0%, #f2e8f7 52%, #f4f0f9 100%)", "--app-bg": "#f2e8f7", "--main-bg": "#f2e8f7", "--nav-bg": "#fbf8fc", "--nav-shadow": "0 1px 0 #dacae2, 0 8px 24px hsla(280, 40%, 25%, 0.07)", "--primary-color": "#8e35bb", "--primary-light": "#f3e6fa", "--primary-dark": "#732b97", "--text-dark": "#1d1023", "--text-gray": "#715a7c", "--border-color": "#dbc9e3", "--border-light": "#ede4f1", "--theme-line-color": "#dacae2", "--dashboard-top-line": "linear-gradient(90deg, #8e35bb 0%, #5f2dbe 55%, #c146ce 100%)", "--card-bg": "#fbf8fc", "--card-border": "#dacae2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(280, 40%, 28%, 0.08)", "--input-bg": "#fbf8fc", "--input-text": "#1d1023", "--widget-bg": "#f4edf8", "--widget-hover": "#ecddf3", "--widget-border": "#dfd1e6", "--tooltip-bg": "#281730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:75", "number": 75, "name": "[퍼플·라벤더] 라일락", "label": "라일락", "group": "purple", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e7e0f5 0%, #e2d3f3 52%, #f1e4f6 100%)", "--app-bg": "#e2d3f3", "--main-bg": "#e2d3f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #dbd1e6, 0 8px 24px hsla(268, 40%, 25%, 0.07)", "--primary-color": "#7443ad", "--primary-light": "#efe7f8", "--primary-dark": "#5e368c", "--text-dark": "#191023", "--text-gray": "#655676", "--border-color": "#d5c9e3", "--border-light": "#eae4f1", "--theme-line-color": "#dbd1e6", "--dashboard-top-line": "linear-gradient(90deg, #7443ad 0%, #a72dbe 55%, #5f46ce 100%)", "--card-bg": "#ffffff", "--card-border": "#dbd1e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(268, 40%, 25%, 0.08)", "--input-bg": "#faf8fc", "--input-text": "#191023", "--widget-bg": "#f7f4fa", "--widget-hover": "#ede5f5", "--widget-border": "#e0d7ea", "--tooltip-bg": "#231730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:76", "number": 76, "name": "[퍼플·라벤더] 인디고", "label": "인디고", "group": "purple", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff0f5 0%, #e9e8f2 52%, #f4f2f7 100%)", "--app-bg": "#e9e8f2", "--main-bg": "#e9e8f2", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bdbbdd, 0 8px 24px hsla(244, 40%, 25%, 0.07)", "--primary-color": "#372ec2", "--primary-light": "#e6e5fb", "--primary-dark": "#2d259d", "--text-dark": "#111023", "--text-gray": "#5c5a7c", "--border-color": "#cbc9e3", "--border-light": "#e5e4f1", "--theme-line-color": "#bdbbdd", "--dashboard-top-line": "linear-gradient(90deg, #372ec2 0%, #7c2dbe 55%, #466ece 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bdbbdd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(244, 45%, 28%, 0.1)", "--input-bg": "#f8f8fc", "--input-text": "#111023", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c4c2e0", "--tooltip-bg": "#191730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:77", "number": 77, "name": "[퍼플·라벤더] 포도", "label": "포도", "group": "purple", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbf9fb 0%, #f6f3f7 52%, #faf9fb 100%)", "--app-bg": "#f6f3f7", "--main-bg": "#f6f3f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e2d1e6, 0 8px 24px hsla(290, 40%, 25%, 0.07)", "--primary-color": "#a036b5", "--primary-light": "#f6e6f9", "--primary-dark": "#802b91", "--text-dark": "#201023", "--text-gray": "#775a7c", "--border-color": "#dfc9e3", "--border-light": "#efe4f1", "--theme-line-color": "#e2d1e6", "--dashboard-top-line": "linear-gradient(90deg, #a036b5 0%, #682dbe 55%, #ce46b9 100%)", "--card-bg": "#ffffff", "--card-border": "#e2d1e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(290, 40%, 25%, 0.08)", "--input-bg": "#fbf8fc", "--input-text": "#201023", "--widget-bg": "#f9f4fa", "--widget-hover": "#f3e5f5", "--widget-border": "#e7d7ea", "--tooltip-bg": "#2c1730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:78", "number": 78, "name": "[퍼플·라벤더] 안개 보라", "label": "안개 보라", "group": "purple", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f2f0f9 0%, #ede8f7 52%, #f5f0f9 100%)", "--app-bg": "#ede8f7", "--main-bg": "#ede8f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #a692d3, 0 8px 24px hsla(258, 40%, 25%, 0.07)", "--primary-color": "#6a5699", "--primary-light": "#edeaf6", "--primary-dark": "#56467c", "--text-dark": "#161023", "--text-gray": "#645a7c", "--border-color": "#d1c9e3", "--border-light": "#e8e4f1", "--theme-line-color": "#a692d3", "--dashboard-top-line": "linear-gradient(90deg, #6a5699 0%, #872dbe 55%, #4e46ce 100%)", "--card-bg": "#ffffff", "--card-border": "#a692d3", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(258, 40%, 28%, 0.06)", "--input-bg": "#f9f8fc", "--input-text": "#161023", "--widget-bg": "#f9f8fc", "--widget-hover": "#ede9f6", "--widget-border": "#b8a9da", "--tooltip-bg": "#1f1730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:79", "number": 79, "name": "[퍼플·라벤더] 퍼플 드림", "label": "퍼플 드림", "group": "purple", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f1e0f5 0%, #e6d3f3 52%, #e9e4f6 100%)", "--app-bg": "#e6d3f3", "--main-bg": "#e6d3f3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #cfbbdd, 0 8px 24px hsla(276, 40%, 25%, 0.07)", "--primary-color": "#8924cc", "--primary-light": "#f2e3fc", "--primary-dark": "#6e1da5", "--text-dark": "#1b1023", "--text-gray": "#695676", "--border-color": "#d9c9e3", "--border-light": "#ece4f1", "--theme-line-color": "#cfbbdd", "--dashboard-top-line": "linear-gradient(90deg, #8924cc 0%, #3e2dbe 55%, #c846ce 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#cfbbdd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(276, 45%, 28%, 0.1)", "--input-bg": "#faf8fc", "--input-text": "#1b1023", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#d4c2e0", "--tooltip-bg": "#261730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:80", "number": 80, "name": "[퍼플·라벤더] 플럼", "label": "플럼", "group": "purple", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f4eff5 0%, #f2e8f2 52%, #f7f2f6 100%)", "--app-bg": "#f2e8f2", "--main-bg": "#f2e8f2", "--nav-bg": "#fcf8fc", "--nav-shadow": "0 1px 0 #e2cae2, 0 8px 24px hsla(300, 40%, 25%, 0.07)", "--primary-color": "#9f389f", "--primary-light": "#f9e7f9", "--primary-dark": "#7d2c7d", "--text-dark": "#231023", "--text-gray": "#795879", "--border-color": "#e3c9e3", "--border-light": "#f1e4f1", "--theme-line-color": "#e2cae2", "--dashboard-top-line": "linear-gradient(90deg, #9f389f 0%, #be2d88 55%, #a846ce 100%)", "--card-bg": "#fcf8fc", "--card-border": "#e2cae2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(300, 40%, 28%, 0.08)", "--input-bg": "#fcf8fc", "--input-text": "#231023", "--widget-bg": "#f8edf8", "--widget-hover": "#f3ddf3", "--widget-border": "#e6d1e6", "--tooltip-bg": "#301730", "--tooltip-text": "#ffffff"}},
+{"key": "theme:81", "number": 81, "name": "[어스·브라운] 모카", "label": "모카", "group": "earth", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f3f0 0%, #f7efe8 52%, #f9f6f0 100%)", "--app-bg": "#f7efe8", "--main-bg": "#f7efe8", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddcbbb, 0 8px 24px hsla(28, 40%, 25%, 0.07)", "--primary-color": "#8b6441", "--primary-light": "#f7efe9", "--primary-dark": "#6c4d33", "--text-dark": "#231910", "--text-gray": "#796758", "--border-color": "#e3d5c9", "--border-light": "#f1eae4", "--theme-line-color": "#ddcbbb", "--dashboard-top-line": "linear-gradient(90deg, #8b6441 0%, #be9f2d 55%, #ce6546 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddcbbb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(28, 45%, 28%, 0.1)", "--input-bg": "#fcfaf8", "--input-text": "#231910", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0d0c2", "--tooltip-bg": "#302317", "--tooltip-text": "#ffffff"}},
+{"key": "theme:82", "number": 82, "name": "[어스·브라운] 카라멜", "label": "카라멜", "group": "earth", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f3ef 0%, #f2ede8 52%, #f7f4f2 100%)", "--app-bg": "#f2ede8", "--main-bg": "#f2ede8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6dcd1, 0 8px 24px hsla(32, 40%, 25%, 0.07)", "--primary-color": "#8c5f2c", "--primary-light": "#f9f0e6", "--primary-dark": "#694721", "--text-dark": "#231a10", "--text-gray": "#766756", "--border-color": "#e3d7c9", "--border-light": "#f1ebe4", "--theme-line-color": "#e6dcd1", "--dashboard-top-line": "linear-gradient(90deg, #8c5f2c 0%, #be532d 55%, #cea946 100%)", "--card-bg": "#ffffff", "--card-border": "#e6dcd1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(32, 40%, 25%, 0.08)", "--input-bg": "#fcfaf8", "--input-text": "#231a10", "--widget-bg": "#faf8f4", "--widget-hover": "#f5eee5", "--widget-border": "#eae1d7", "--tooltip-bg": "#302517", "--tooltip-text": "#ffffff"}},
+{"key": "theme:83", "number": 83, "name": "[어스·브라운] 코코아", "label": "코코아", "group": "earth", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbfaf9 0%, #f7f4f3 52%, #fbfaf9 100%)", "--app-bg": "#f7f4f3", "--main-bg": "#f7f4f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d3aa92, 0 8px 24px hsla(22, 40%, 25%, 0.07)", "--primary-color": "#8c5f45", "--primary-light": "#f6eee9", "--primary-dark": "#6d4a36", "--text-dark": "#231710", "--text-gray": "#7c675a", "--border-color": "#e3d3c9", "--border-light": "#f1e9e4", "--theme-line-color": "#d3aa92", "--dashboard-top-line": "linear-gradient(90deg, #8c5f45 0%, #be982d 55%, #ce5146 100%)", "--card-bg": "#ffffff", "--card-border": "#d3aa92", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(22, 40%, 28%, 0.06)", "--input-bg": "#fcf9f8", "--input-text": "#231710", "--widget-bg": "#fcf9f8", "--widget-hover": "#f6eee9", "--widget-border": "#dabba9", "--tooltip-bg": "#302017", "--tooltip-text": "#ffffff"}},
+{"key": "theme:84", "number": 84, "name": "[어스·브라운] 샌드", "label": "샌드", "group": "earth", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f7f0 0%, #f7f2e8 52%, #f9f4f0 100%)", "--app-bg": "#f7f2e8", "--main-bg": "#f7f2e8", "--nav-bg": "#fcfbf8", "--nav-shadow": "0 1px 0 #e2d9ca, 0 8px 24px hsla(38, 40%, 25%, 0.07)", "--primary-color": "#7b643d", "--primary-light": "#f6f1e9", "--primary-dark": "#5c4b2d", "--text-dark": "#231c10", "--text-gray": "#736854", "--border-color": "#e3dac9", "--border-light": "#f1ece4", "--theme-line-color": "#e2d9ca", "--dashboard-top-line": "linear-gradient(90deg, #7b643d 0%, #be5a2d 55%, #cebc46 100%)", "--card-bg": "#fcfbf8", "--card-border": "#e2d9ca", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(38, 40%, 28%, 0.08)", "--input-bg": "#fcfaf8", "--input-text": "#231c10", "--widget-bg": "#f8f4ed", "--widget-hover": "#f3ebdd", "--widget-border": "#e6ded1", "--tooltip-bg": "#302717", "--tooltip-text": "#ffffff"}},
+{"key": "theme:85", "number": 85, "name": "[어스·브라운] 도토리", "label": "도토리", "group": "earth", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5e8e0 0%, #f3e3d3 52%, #f6f0e4 100%)", "--app-bg": "#f3e3d3", "--main-bg": "#f3e3d3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6dbd1, 0 8px 24px hsla(30, 40%, 25%, 0.07)", "--primary-color": "#845c33", "--primary-light": "#f8f0e7", "--primary-dark": "#634527", "--text-dark": "#231a10", "--text-gray": "#706151", "--border-color": "#e3d6c9", "--border-light": "#f1ebe4", "--theme-line-color": "#e6dbd1", "--dashboard-top-line": "linear-gradient(90deg, #845c33 0%, #be9c2d 55%, #ce6e46 100%)", "--card-bg": "#ffffff", "--card-border": "#e6dbd1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(30, 40%, 25%, 0.08)", "--input-bg": "#fcfaf8", "--input-text": "#231a10", "--widget-bg": "#faf7f4", "--widget-hover": "#f5ede5", "--widget-border": "#eae0d7", "--tooltip-bg": "#302417", "--tooltip-text": "#ffffff"}},
+{"key": "theme:86", "number": 86, "name": "[어스·브라운] 밀크티", "label": "밀크티", "group": "earth", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f2ef 0%, #f2eee8 52%, #f7f6f2 100%)", "--app-bg": "#f2eee8", "--main-bg": "#f2eee8", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddcebb, 0 8px 24px hsla(34, 40%, 25%, 0.07)", "--primary-color": "#7f6748", "--primary-light": "#f6f0ea", "--primary-dark": "#624f37", "--text-dark": "#231b10", "--text-gray": "#766856", "--border-color": "#e3d8c9", "--border-light": "#f1ebe4", "--theme-line-color": "#ddcebb", "--dashboard-top-line": "linear-gradient(90deg, #7f6748 0%, #beae2d 55%, #ce7246 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddcebb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(34, 45%, 28%, 0.1)", "--input-bg": "#fcfaf8", "--input-text": "#231b10", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0d3c2", "--tooltip-bg": "#302517", "--tooltip-text": "#ffffff"}},
+{"key": "theme:87", "number": 87, "name": "[어스·브라운] 타프", "label": "타프", "group": "earth", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #fbfaf9 0%, #f7f4f3 52%, #fbfaf9 100%)", "--app-bg": "#f7f4f3", "--main-bg": "#f7f4f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #e6d9d1, 0 8px 24px hsla(24, 40%, 25%, 0.07)", "--primary-color": "#806452", "--primary-light": "#f5efeb", "--primary-dark": "#644e40", "--text-dark": "#231810", "--text-gray": "#796558", "--border-color": "#e3d4c9", "--border-light": "#f1e9e4", "--theme-line-color": "#e6d9d1", "--dashboard-top-line": "linear-gradient(90deg, #806452 0%, #be402d 55%, #ce9746 100%)", "--card-bg": "#ffffff", "--card-border": "#e6d9d1", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(24, 40%, 25%, 0.08)", "--input-bg": "#fcf9f8", "--input-text": "#231810", "--widget-bg": "#faf7f4", "--widget-hover": "#f5ece5", "--widget-border": "#eadfd7", "--tooltip-bg": "#302117", "--tooltip-text": "#ffffff"}},
+{"key": "theme:88", "number": 88, "name": "[어스·브라운] 헤이즐넛", "label": "헤이즐넛", "group": "earth", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f9f4f0 0%, #f7f1e8 52%, #f9f8f0 100%)", "--app-bg": "#f7f1e8", "--main-bg": "#f7f1e8", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d3b992, 0 8px 24px hsla(36, 40%, 25%, 0.07)", "--primary-color": "#866432", "--primary-light": "#f8f1e7", "--primary-dark": "#654b25", "--text-dark": "#231b10", "--text-gray": "#766956", "--border-color": "#e3d9c9", "--border-light": "#f1ece4", "--theme-line-color": "#d3b992", "--dashboard-top-line": "linear-gradient(90deg, #866432 0%, #beba2d 55%, #ce7146 100%)", "--card-bg": "#ffffff", "--card-border": "#d3b992", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(36, 40%, 28%, 0.06)", "--input-bg": "#fcfaf8", "--input-text": "#231b10", "--widget-bg": "#fcfaf8", "--widget-hover": "#f6f1e9", "--widget-border": "#dac7a9", "--tooltip-bg": "#302617", "--tooltip-text": "#ffffff"}},
+{"key": "theme:89", "number": 89, "name": "[어스·브라운] 흙길", "label": "흙길", "group": "earth", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #f5ece0 0%, #f3e1d3 52%, #f6e8e4 100%)", "--app-bg": "#f3e1d3", "--main-bg": "#f3e1d3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddcabb, 0 8px 24px hsla(26, 40%, 25%, 0.07)", "--primary-color": "#845939", "--primary-light": "#f7efe8", "--primary-dark": "#64442b", "--text-dark": "#231810", "--text-gray": "#736154", "--border-color": "#e3d4c9", "--border-light": "#f1eae4", "--theme-line-color": "#ddcabb", "--dashboard-top-line": "linear-gradient(90deg, #845939 0%, #be3d2d 55%, #cea146 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddcabb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(26, 45%, 28%, 0.1)", "--input-bg": "#fcfaf8", "--input-text": "#231810", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0cfc2", "--tooltip-bg": "#302217", "--tooltip-text": "#ffffff"}},
+{"key": "theme:90", "number": 90, "name": "[어스·브라운] 아몬드", "label": "아몬드", "group": "earth", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f3ef 0%, #f2efe8 52%, #f7f6f2 100%)", "--app-bg": "#f2efe8", "--main-bg": "#f2efe8", "--nav-bg": "#fcfbf8", "--nav-shadow": "0 1px 0 #e2daca, 0 8px 24px hsla(40, 40%, 25%, 0.07)", "--primary-color": "#776540", "--primary-light": "#f6f2ea", "--primary-dark": "#5a4c30", "--text-dark": "#231d10", "--text-gray": "#736954", "--border-color": "#e3dbc9", "--border-light": "#f1ede4", "--theme-line-color": "#e2daca", "--dashboard-top-line": "linear-gradient(90deg, #776540 0%, #beb42d 55%, #ce8546 100%)", "--card-bg": "#fcfbf8", "--card-border": "#e2daca", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(40, 40%, 28%, 0.08)", "--input-bg": "#fcfbf8", "--input-text": "#231d10", "--widget-bg": "#f8f4ed", "--widget-hover": "#f3ecdd", "--widget-border": "#e6dfd1", "--tooltip-bg": "#302817", "--tooltip-text": "#ffffff"}},
+{"key": "theme:91", "number": 91, "name": "[뉴트럴·슬레이트] 슬레이트", "label": "슬레이트", "group": "neutral", "style": "유리", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f5f9 0%, #e8eef7 52%, #f0f3f9 100%)", "--app-bg": "#e8eef7", "--main-bg": "#e8eef7", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbc9dd, 0 8px 24px hsla(215, 40%, 25%, 0.07)", "--primary-color": "#566a86", "--primary-light": "#ebeff5", "--primary-dark": "#44546a", "--text-dark": "#101823", "--text-gray": "#5a687c", "--border-color": "#c9d4e3", "--border-light": "#e4eaf1", "--theme-line-color": "#bbc9dd", "--dashboard-top-line": "linear-gradient(90deg, #566a86 0%, #2d42be 55%, #469ace 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbc9dd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(215, 45%, 28%, 0.1)", "--input-bg": "#f8fafc", "--input-text": "#101823", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2cfe0", "--tooltip-bg": "#172230", "--tooltip-text": "#ffffff"}},
+{"key": "theme:92", "number": 92, "name": "[뉴트럴·슬레이트] 그래파이트", "label": "그래파이트", "group": "neutral", "style": "솔리드", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff1f5 0%, #e8ebf2 52%, #f2f5f7 100%)", "--app-bg": "#e8ebf2", "--main-bg": "#e8ebf2", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1d8e6, 0 8px 24px hsla(220, 40%, 25%, 0.07)", "--primary-color": "#5c667a", "--primary-light": "#eceef3", "--primary-dark": "#485060", "--text-dark": "#101623", "--text-gray": "#5a657c", "--border-color": "#c9d2e3", "--border-light": "#e4e9f1", "--theme-line-color": "#d1d8e6", "--dashboard-top-line": "linear-gradient(90deg, #5c667a 0%, #2d84be 55%, #4658ce 100%)", "--card-bg": "#ffffff", "--card-border": "#d1d8e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(220, 40%, 25%, 0.08)", "--input-bg": "#f8f9fc", "--input-text": "#101623", "--widget-bg": "#f4f6fa", "--widget-hover": "#e5eaf5", "--widget-border": "#d7ddea", "--tooltip-bg": "#172030", "--tooltip-text": "#ffffff"}},
+{"key": "theme:93", "number": 93, "name": "[뉴트럴·슬레이트] 실버", "label": "실버", "group": "neutral", "style": "라인", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #f9fafb 0%, #f3f5f7 52%, #f9fafb 100%)", "--app-bg": "#f3f5f7", "--main-bg": "#f3f5f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #92b2d3, 0 8px 24px hsla(210, 40%, 25%, 0.07)", "--primary-color": "#606b76", "--primary-light": "#edf0f3", "--primary-dark": "#4c545d", "--text-dark": "#101923", "--text-gray": "#5a6b7c", "--border-color": "#c9d6e3", "--border-light": "#e4ebf1", "--theme-line-color": "#92b2d3", "--dashboard-top-line": "linear-gradient(90deg, #606b76 0%, #2d56be 55%, #469fce 100%)", "--card-bg": "#ffffff", "--card-border": "#92b2d3", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(210, 40%, 28%, 0.06)", "--input-bg": "#f8fafc", "--input-text": "#101923", "--widget-bg": "#f8fafc", "--widget-hover": "#e9f0f6", "--widget-border": "#a9c2da", "--tooltip-bg": "#172430", "--tooltip-text": "#ffffff"}},
+{"key": "theme:94", "number": 94, "name": "[뉴트럴·슬레이트] 스틸", "label": "스틸", "group": "neutral", "style": "소프트", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f5f9 0%, #e8f1f7 52%, #f0f7f9 100%)", "--app-bg": "#e8f1f7", "--main-bg": "#e8f1f7", "--nav-bg": "#f8fafc", "--nav-shadow": "0 1px 0 #cad8e2, 0 8px 24px hsla(205, 40%, 25%, 0.07)", "--primary-color": "#52697a", "--primary-light": "#ebf0f4", "--primary-dark": "#3f525f", "--text-dark": "#101b23", "--text-gray": "#566976", "--border-color": "#c9d8e3", "--border-light": "#e4ecf1", "--theme-line-color": "#cad8e2", "--dashboard-top-line": "linear-gradient(90deg, #52697a 0%, #2da8be 55%, #467ace 100%)", "--card-bg": "#f8fafc", "--card-border": "#cad8e2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(205, 40%, 28%, 0.08)", "--input-bg": "#f8fafc", "--input-text": "#101b23", "--widget-bg": "#edf3f8", "--widget-hover": "#ddeaf3", "--widget-border": "#d1dde6", "--tooltip-bg": "#172630", "--tooltip-text": "#ffffff"}},
+{"key": "theme:95", "number": 95, "name": "[뉴트럴·슬레이트] 미스트 아이", "label": "미스트 아이", "group": "neutral", "style": "솔리드", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0f0f5 0%, #d3e8f3 52%, #e4eef6 100%)", "--app-bg": "#d3e8f3", "--main-bg": "#d3e8f3", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1dfe6, 0 8px 24px hsla(200, 40%, 25%, 0.07)", "--primary-color": "#53656e", "--primary-light": "#ecf1f3", "--primary-dark": "#404d54", "--text-dark": "#101d23", "--text-gray": "#516670", "--border-color": "#c9dbe3", "--border-light": "#e4edf1", "--theme-line-color": "#d1dfe6", "--dashboard-top-line": "linear-gradient(90deg, #53656e 0%, #2d6fbe 55%, #46b6ce 100%)", "--card-bg": "#ffffff", "--card-border": "#d1dfe6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(200, 40%, 25%, 0.08)", "--input-bg": "#f8fbfc", "--input-text": "#101d23", "--widget-bg": "#f4f8fa", "--widget-hover": "#e5f0f5", "--widget-border": "#d7e3ea", "--tooltip-bg": "#172830", "--tooltip-text": "#ffffff"}},
+{"key": "theme:96", "number": 96, "name": "[뉴트럴·슬레이트] 페블", "label": "페블", "group": "neutral", "style": "유리", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #f5f2ef 0%, #f2ede8 52%, #f7f5f2 100%)", "--app-bg": "#f2ede8", "--main-bg": "#f2ede8", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #ddccbb, 0 8px 24px hsla(30, 40%, 25%, 0.07)", "--primary-color": "#716960", "--primary-light": "#f2f0ed", "--primary-dark": "#58524b", "--text-dark": "#231a10", "--text-gray": "#766656", "--border-color": "#e3d6c9", "--border-light": "#f1ebe4", "--theme-line-color": "#ddccbb", "--dashboard-top-line": "linear-gradient(90deg, #716960 0%, #be8d2d 55%, #ce7946 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#ddccbb", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(30, 45%, 28%, 0.1)", "--input-bg": "#fcfaf8", "--input-text": "#231a10", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#e0d1c2", "--tooltip-bg": "#302417", "--tooltip-text": "#ffffff"}},
+{"key": "theme:97", "number": 97, "name": "[뉴트럴·슬레이트] 클라우드", "label": "클라우드", "group": "neutral", "style": "솔리드", "tone": "페이퍼", "vars": {"--body-bg": "linear-gradient(135deg, #f9fafb 0%, #f3f4f7 52%, #f9fafb 100%)", "--app-bg": "#f3f4f7", "--main-bg": "#f3f4f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #d1d8e6, 0 8px 24px hsla(220, 40%, 25%, 0.07)", "--primary-color": "#5e6778", "--primary-light": "#eceff3", "--primary-dark": "#4a515e", "--text-dark": "#101623", "--text-gray": "#5a657c", "--border-color": "#c9d2e3", "--border-light": "#e4e9f1", "--theme-line-color": "#d1d8e6", "--dashboard-top-line": "linear-gradient(90deg, #5e6778 0%, #2d7cbe 55%, #465dce 100%)", "--card-bg": "#ffffff", "--card-border": "#d1d8e6", "--card-backdrop": "none", "--card-shadow": "0 10px 28px hsla(220, 40%, 25%, 0.08)", "--input-bg": "#f8f9fc", "--input-text": "#101623", "--widget-bg": "#f4f6fa", "--widget-hover": "#e5eaf5", "--widget-border": "#d7ddea", "--tooltip-bg": "#172030", "--tooltip-text": "#ffffff"}},
+{"key": "theme:98", "number": 98, "name": "[뉴트럴·슬레이트] 콘크리트", "label": "콘크리트", "group": "neutral", "style": "라인", "tone": "소프트", "vars": {"--body-bg": "linear-gradient(135deg, #f0f8f9 0%, #e8f3f7 52%, #f0f6f9 100%)", "--app-bg": "#e8f3f7", "--main-bg": "#e8f3f7", "--nav-bg": "#ffffff", "--nav-shadow": "0 1px 0 #92c3d3, 0 8px 24px hsla(195, 40%, 25%, 0.07)", "--primary-color": "#5e6e73", "--primary-light": "#edf1f3", "--primary-dark": "#49565a", "--text-dark": "#101e23", "--text-gray": "#566e76", "--border-color": "#c9dde3", "--border-light": "#e4eef1", "--theme-line-color": "#92c3d3", "--dashboard-top-line": "linear-gradient(90deg, #5e6e73 0%, #2d7bbe 55%, #46c1ce 100%)", "--card-bg": "#ffffff", "--card-border": "#92c3d3", "--card-backdrop": "none", "--card-shadow": "0 4px 14px hsla(195, 40%, 28%, 0.06)", "--input-bg": "#f8fbfc", "--input-text": "#101e23", "--widget-bg": "#f8fbfc", "--widget-hover": "#e9f3f6", "--widget-border": "#a9ceda", "--tooltip-bg": "#172a30", "--tooltip-text": "#ffffff"}},
+{"key": "theme:99", "number": 99, "name": "[뉴트럴·슬레이트] 오피스 블루그레이", "label": "오피스 블루그레이", "group": "neutral", "style": "유리", "tone": "리치", "vars": {"--body-bg": "linear-gradient(135deg, #e0e8f5 0%, #d3e2f3 52%, #e4f0f6 100%)", "--app-bg": "#d3e2f3", "--main-bg": "#d3e2f3", "--nav-bg": "rgba(255, 255, 255, 0.82)", "--nav-shadow": "0 1px 0 #bbcbdd, 0 8px 24px hsla(212, 40%, 25%, 0.07)", "--primary-color": "#496483", "--primary-light": "#eaeff6", "--primary-dark": "#394e65", "--text-dark": "#101923", "--text-gray": "#546273", "--border-color": "#c9d5e3", "--border-light": "#e4eaf1", "--theme-line-color": "#bbcbdd", "--dashboard-top-line": "linear-gradient(90deg, #496483 0%, #2d97be 55%, #466ace 100%)", "--card-bg": "rgba(255, 255, 255, 0.74)", "--card-border": "#bbcbdd", "--card-backdrop": "blur(18px) saturate(1.1)", "--card-shadow": "0 12px 32px hsla(212, 45%, 28%, 0.1)", "--input-bg": "#f8fafc", "--input-text": "#101923", "--widget-bg": "rgba(255, 255, 255, 0.64)", "--widget-hover": "rgba(255, 255, 255, 0.92)", "--widget-border": "#c2d0e0", "--tooltip-bg": "#172330", "--tooltip-text": "#ffffff"}},
+{"key": "theme:100", "number": 100, "name": "[뉴트럴·슬레이트] 모노톤", "label": "모노톤", "group": "neutral", "style": "소프트", "tone": "미스트", "vars": {"--body-bg": "linear-gradient(135deg, #eff2f5 0%, #e8ebf2 52%, #f2f3f7 100%)", "--app-bg": "#e8ebf2", "--main-bg": "#e8ebf2", "--nav-bg": "#f8f9fc", "--nav-shadow": "0 1px 0 #cad2e2, 0 8px 24px hsla(220, 40%, 25%, 0.07)", "--primary-color": "#60646c", "--primary-light": "#edeff2", "--primary-dark": "#4a4d54", "--text-dark": "#101623", "--text-gray": "#586379", "--border-color": "#c9d2e3", "--border-light": "#e4e9f1", "--theme-line-color": "#cad2e2", "--dashboard-top-line": "linear-gradient(90deg, #60646c 0%, #2d46be 55%, #4683ce 100%)", "--card-bg": "#f8f9fc", "--card-border": "#cad2e2", "--card-backdrop": "none", "--card-shadow": "0 6px 18px hsla(220, 40%, 28%, 0.08)", "--input-bg": "#f8f9fc", "--input-text": "#101623", "--widget-bg": "#edf0f8", "--widget-hover": "#dde4f3", "--widget-border": "#d1d8e6", "--tooltip-bg": "#172030", "--tooltip-text": "#ffffff"}}
+];
+    /*THEMES_JSON_END*/
+
+    const defaultTheme = Object.freeze({
+        key: 'default:0',
+        number: 0,
+        name: '[기본] 테마없음',
+        label: '테마없음',
+        group: 'default',
+        style: '기본',
+        isDefault: true,
+        vars: Object.freeze({
+            '--body-bg': '#f5f6f8',
+            '--app-bg': '#f5f6f8',
+            '--main-bg': '#f5f6f8',
+            '--primary-color': '#2563eb',
+            '--primary-light': '#eff6ff',
+            '--primary-dark': '#1d4ed8',
+            '--text-dark': '#0f172a',
+            '--text-gray': '#64748b',
+            '--border-color': '#e2e8f0',
+            '--border-light': '#f1f5f9',
+            '--widget-hover': '#f8fafc',
+            '--card-bg': '#ffffff',
+            '--card-border': '#e2e8f0',
+            '--card-shadow': '0 0 0 rgba(0, 0, 0, 0)',
+            '--card-backdrop': 'none',
+            '--input-bg': '#f8fafc',
+            '--input-text': '#1e293b',
+            '--widget-bg': '#ffffff',
+            '--widget-border': '#e2e8f0'
+        })
     });
 
-    function getThemeDisplayNumber(theme, fallbackIndex = 0) {
-        if (!theme) return fallbackIndex;
-        if (theme.isDefault || theme.key === 'default:0') return 0;
-        if (theme.key === 'gallery:eleaflet') return 1;
-
-        const catalogIndex = Number(theme.catalogIndex);
-        const offset = themeCatalogDisplayOffsets[theme.catalog];
-        if (Number.isInteger(catalogIndex) && catalogIndex > 0 && Number.isInteger(offset)) {
-            return offset + catalogIndex;
-        }
-        return fallbackIndex;
+    function cloneTheme(theme) {
+        return Object.assign({}, theme, { vars: Object.assign({}, theme.vars) });
     }
 
-    function seededRandom(seedText) {
-        let seed = 2166136261;
-        for (let i = 0; i < seedText.length; i++) {
-            seed ^= seedText.charCodeAt(i);
-            seed = Math.imul(seed, 16777619);
-        }
-        return function () {
-            seed += 0x6D2B79F5;
-            let t = seed;
-            t = Math.imul(t ^ (t >>> 15), t | 1);
-            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
+    // 화면에서 값을 바꿔 써도 원본이 망가지지 않도록 복사본을 돌려준다.
+    function createThemeCatalog() {
+        return themeData.map(cloneTheme);
     }
 
-    function pick(list, rng) {
-        return list[Math.floor(rng() * list.length)];
+    function findThemeByKey(key) {
+        if (key === defaultTheme.key) return cloneTheme(defaultTheme);
+        const found = themeData.find(theme => theme.key === key);
+        return found ? cloneTheme(found) : null;
     }
 
-    function ensureVisibleThemeLines(vars, primary) {
-        const isInvisible = (value) => {
-            const normalized = String(value || '').replace(/\s+/g, '').toLowerCase();
-            return !normalized
-                || normalized === 'transparent'
-                || /^(rgba|hsla)\([^)]*,0(?:\.0+)?\)$/.test(normalized)
-                || /^#[0-9a-f]{6}00$/.test(normalized);
-        };
-        const lineColor = `color-mix(in srgb, ${primary} 38%, #cbd5e1)`;
-        if (isInvisible(vars['--card-border'])) vars['--card-border'] = lineColor;
-        if (isInvisible(vars['--widget-border'])) vars['--widget-border'] = lineColor;
-        vars['--theme-line-color'] = vars['--widget-border'] || vars['--card-border'] || lineColor;
-        return vars;
-    }
-
-    function createTheme(index, catalog) {
-        const rng = seededRandom(`saedam-theme:${catalog}:${index}`);
-        const hue = Math.floor((index * 137.5) % 360);
-        const paletteStyle = index % 5;
-        const useComplementary = index % 7 === 0;
-        const pointHue = useComplementary ? (hue + 180) % 360 : hue;
-        const effectType = effectsList[index % effectsList.length];
-        const uiStyle = uiStyles[index % uiStyles.length];
-
-        let styleNameKOR = '유리';
-        if (uiStyle === 'solid') styleNameKOR = '솔리드';
-        else if (uiStyle === 'glow') styleNameKOR = '네온';
-        else if (uiStyle === 'neumorphism') styleNameKOR = '뉴모피즘';
-        else if (uiStyle === 'clay') styleNameKOR = '클레이';
-
-        let bgS, bgL, priS, priL, effS, effL;
-        switch (paletteStyle) {
-            case 0: bgS = 40; bgL = 95; priS = 70; priL = 50; effS = 70; effL = 75; break;
-            case 1: bgS = 70; bgL = 90; priS = 90; priL = 45; effS = 90; effL = 65; break;
-            case 2: bgS = 20; bgL = 92; priS = 40; priL = 45; effS = 40; effL = 70; break;
-            case 3: bgS = 10; bgL = 98; priS = 85; priL = 30; effS = 85; effL = 60; break;
-            default: bgS = 50; bgL = 85; priS = 65; priL = 40; effS = 65; effL = 65; break;
-        }
-
-        const pName = paletteNames[paletteStyle];
-        const name = `[${styleNameKOR}/${pName}] ${pick(adjectives, rng)} ${pick(nouns, rng)}`;
-        const primary = `hsl(${pointHue}, ${priS}%, ${priL}%)`;
-        const primaryDark = `hsl(${pointHue}, ${priS}%, ${Math.max(20, priL - 10)}%)`;
-        const bg = `linear-gradient(-45deg, hsl(${hue}, ${bgS}%, ${bgL}%), hsl(${(hue + 30) % 360}, ${bgS + 10}%, ${bgL - 5}%), hsl(${(hue - 30 + 360) % 360}, ${bgS}%, ${bgL}%))`;
-
-        const vars = {
-            '--body-bg': bg,
-            '--primary-color': primary,
-            '--primary-dark': primaryDark,
-            '--text-dark': '#0f172a',
-            '--text-gray': '#64748b',
-            '--input-text': '#1e293b',
-            '--tooltip-bg': 'rgba(15, 23, 42, 0.95)',
-            '--tooltip-text': '#ffffff',
-            '--effect-color1': `hsl(${hue}, ${effS}%, ${effL}%)`,
-            '--effect-color2': `hsl(${(hue + 40) % 360}, ${effS}%, ${effL}%)`,
-            '--effect-color3': `hsl(${(hue - 40 + 360) % 360}, ${effS}%, ${effL}%)`
-        };
-
-        if (uiStyle === 'glass') {
-            vars['--card-bg'] = 'rgba(255, 255, 255, 0.6)';
-            vars['--card-border'] = 'rgba(255, 255, 255, 0.9)';
-            vars['--card-backdrop'] = 'blur(24px)';
-            vars['--card-shadow'] = '0 15px 40px rgba(0, 0, 0, 0.1)';
-            vars['--input-bg'] = 'rgba(255, 255, 255, 0.8)';
-            vars['--widget-bg'] = 'rgba(255, 255, 255, 0.7)';
-            vars['--widget-hover'] = 'rgba(255, 255, 255, 1)';
-            vars['--widget-border'] = 'rgba(255, 255, 255, 1)';
-        } else if (uiStyle === 'solid') {
-            vars['--card-bg'] = '#ffffff';
-            vars['--card-border'] = 'transparent';
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = '0 20px 40px rgba(0, 0, 0, 0.1)';
-            vars['--input-bg'] = '#f1f5f9';
-            vars['--widget-bg'] = '#f1f5f9';
-            vars['--widget-hover'] = '#e2e8f0';
-            vars['--widget-border'] = 'transparent';
-        } else if (uiStyle === 'glow') {
-            vars['--card-bg'] = 'rgba(255, 255, 255, 0.8)';
-            vars['--card-border'] = primary;
-            vars['--card-backdrop'] = 'blur(10px)';
-            vars['--card-shadow'] = `0 0 25px ${primary}`;
-            vars['--input-bg'] = 'rgba(255,255,255,0.5)';
-            vars['--widget-bg'] = 'rgba(255,255,255,0.5)';
-            vars['--widget-hover'] = 'rgba(255,255,255,0.9)';
-            vars['--widget-border'] = primary;
-        } else if (uiStyle === 'neumorphism') {
-            const neuBg = `hsl(${hue}, ${Math.max(0, bgS - 20)}%, 90%)`;
-            const darkShadow = `hsl(${hue}, ${Math.max(0, bgS - 20)}%, 80%)`;
-            vars['--body-bg'] = neuBg;
-            vars['--card-bg'] = neuBg;
-            vars['--card-border'] = 'transparent';
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = `12px 12px 24px ${darkShadow}, -12px -12px 24px #ffffff`;
-            vars['--input-bg'] = 'rgba(255,255,255,0.45)';
-            vars['--widget-bg'] = neuBg;
-            vars['--widget-hover'] = neuBg;
-            vars['--widget-border'] = 'transparent';
-        } else if (uiStyle === 'clay') {
-            const clayBg = `hsl(${hue}, ${bgS}%, 95%)`;
-            vars['--card-bg'] = clayBg;
-            vars['--card-border'] = 'transparent';
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = '10px 10px 20px rgba(0,0,0,0.1), inset -6px -6px 16px rgba(0,0,0,0.08), inset 6px 6px 16px rgba(255,255,255,0.9)';
-            vars['--input-bg'] = 'rgba(255,255,255,0.55)';
-            vars['--widget-bg'] = clayBg;
-            vars['--widget-hover'] = clayBg;
-            vars['--widget-border'] = 'transparent';
-        }
-
-        ensureVisibleThemeLines(vars, primary);
-
-        return {
-            name,
-            type: effectType,
-            vars,
-            catalog,
-            catalogIndex: index + 1
-        };
-    }
-
-    function createThemeCatalog(catalog, count) {
-        const themes = [];
-        for (let i = 0; i < count; i++) {
-            themes.push(createTheme(i, catalog));
-        }
-        return themes;
-    }
-
-    const accentPaletteNames = ['레몬 네온', '선플라워', '앰버', '탠저린', '실버 그레이', '그래파이트'];
-    const accentPalettes = [
-        { name: '레몬 네온', hue: 56, bgS: 92, bgL: 94, priS: 95, priL: 44, effS: 95, effL: 64 },
-        { name: '선플라워', hue: 47, bgS: 86, bgL: 93, priS: 92, priL: 43, effS: 88, effL: 67 },
-        { name: '앰버', hue: 36, bgS: 88, bgL: 92, priS: 92, priL: 45, effS: 90, effL: 64 },
-        { name: '탠저린', hue: 25, bgS: 84, bgL: 93, priS: 90, priL: 50, effS: 90, effL: 66 },
-        { name: '실버 그레이', hue: 215, bgS: 14, bgL: 94, priS: 18, priL: 46, effS: 22, effL: 68 },
-        { name: '그래파이트', hue: 220, bgS: 10, bgL: 88, priS: 15, priL: 36, effS: 18, effL: 58 }
-    ];
-    const accentAdjectives = ['네온', '샤인', '글로우', '솔라', '앰버', '시트러스', '스파크', '크롬', '실버', '스톤', '모노', '그래파이트'];
-    const accentNouns = ['레몬', '선빔', '라이트', '버튼', '패널', '오렌지', '캔들', '메탈', '그레이', '슬레이트', '포그', '코어'];
-
-    function createAccentTheme(index) {
-        const rng = seededRandom(`saedam-theme:accent:${index}`);
-        const palette = accentPalettes[index % accentPalettes.length];
-        const hueShift = Math.floor(index / accentPalettes.length) % 9 - 4;
-        const hue = (palette.hue + hueShift + 360) % 360;
-        const uiStyle = uiStyles[index % uiStyles.length];
-        const effectType = effectsList[index % effectsList.length];
-
-        let styleNameKOR = '유리';
-        if (uiStyle === 'solid') styleNameKOR = '솔리드';
-        else if (uiStyle === 'glow') styleNameKOR = '네온';
-        else if (uiStyle === 'neumorphism') styleNameKOR = '뉴모피즘';
-        else if (uiStyle === 'clay') styleNameKOR = '클레이';
-
-        const primary = `hsl(${hue}, ${palette.priS}%, ${palette.priL}%)`;
-        const primaryDark = `hsl(${hue}, ${palette.priS}%, ${Math.max(20, palette.priL - 12)}%)`;
-        const bg = `linear-gradient(-45deg, hsl(${hue}, ${palette.bgS}%, ${palette.bgL}%), hsl(${(hue + 10) % 360}, ${Math.min(100, palette.bgS + 4)}%, ${Math.max(82, palette.bgL - 4)}%), hsl(${(hue + 24) % 360}, ${Math.max(8, palette.bgS - 8)}%, ${Math.min(98, palette.bgL + 2)}%))`;
-        const name = `[${styleNameKOR}/${palette.name}] ${pick(accentAdjectives, rng)} ${pick(accentNouns, rng)}`;
-
-        const vars = {
-            '--body-bg': bg,
-            '--primary-color': primary,
-            '--primary-dark': primaryDark,
-            '--text-dark': '#0f172a',
-            '--text-gray': '#64748b',
-            '--input-text': '#1e293b',
-            '--tooltip-bg': 'rgba(15, 23, 42, 0.95)',
-            '--tooltip-text': '#ffffff',
-            '--effect-color1': `hsl(${hue}, ${palette.effS}%, ${palette.effL}%)`,
-            '--effect-color2': `hsl(${(hue + 18) % 360}, ${palette.effS}%, ${Math.min(82, palette.effL + 8)}%)`,
-            '--effect-color3': `hsl(${(hue - 18 + 360) % 360}, ${Math.max(10, palette.effS - 12)}%, ${Math.max(48, palette.effL - 9)}%)`
-        };
-
-        if (uiStyle === 'glass') {
-            vars['--card-bg'] = 'rgba(255, 255, 255, 0.66)';
-            vars['--card-border'] = `hsla(${hue}, ${palette.effS}%, ${Math.min(86, palette.effL + 8)}%, 0.92)`;
-            vars['--card-backdrop'] = 'blur(24px)';
-            vars['--card-shadow'] = `0 16px 40px hsla(${hue}, ${palette.priS}%, ${palette.priL}%, 0.14)`;
-            vars['--input-bg'] = 'rgba(255, 255, 255, 0.82)';
-            vars['--widget-bg'] = 'rgba(255, 255, 255, 0.72)';
-            vars['--widget-hover'] = 'rgba(255, 255, 255, 1)';
-            vars['--widget-border'] = `hsla(${hue}, ${palette.effS}%, ${Math.min(86, palette.effL + 8)}%, 0.85)`;
-        } else if (uiStyle === 'solid') {
-            vars['--card-bg'] = '#ffffff';
-            vars['--card-border'] = `hsl(${hue}, ${Math.max(10, palette.effS - 25)}%, ${Math.min(86, palette.effL + 10)}%)`;
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = `0 18px 38px hsla(${hue}, ${palette.priS}%, ${palette.priL}%, 0.12)`;
-            vars['--input-bg'] = `hsl(${hue}, ${Math.max(10, palette.bgS - 18)}%, ${Math.min(97, palette.bgL + 1)}%)`;
-            vars['--widget-bg'] = `hsl(${hue}, ${Math.max(10, palette.bgS - 16)}%, ${Math.min(96, palette.bgL)}%)`;
-            vars['--widget-hover'] = `hsl(${hue}, ${Math.max(12, palette.bgS - 10)}%, ${Math.max(84, palette.bgL - 5)}%)`;
-            vars['--widget-border'] = vars['--card-border'];
-        } else if (uiStyle === 'glow') {
-            vars['--card-bg'] = 'rgba(255, 255, 255, 0.84)';
-            vars['--card-border'] = primary;
-            vars['--card-backdrop'] = 'blur(10px)';
-            vars['--card-shadow'] = `0 0 26px hsla(${hue}, ${palette.priS}%, ${palette.priL}%, 0.42)`;
-            vars['--input-bg'] = 'rgba(255,255,255,0.56)';
-            vars['--widget-bg'] = 'rgba(255,255,255,0.58)';
-            vars['--widget-hover'] = 'rgba(255,255,255,0.92)';
-            vars['--widget-border'] = primary;
-        } else if (uiStyle === 'neumorphism') {
-            const neuBg = `hsl(${hue}, ${Math.max(8, palette.bgS - 34)}%, ${Math.max(86, palette.bgL - 3)}%)`;
-            const darkShadow = `hsl(${hue}, ${Math.max(8, palette.bgS - 40)}%, ${Math.max(74, palette.bgL - 12)}%)`;
-            vars['--body-bg'] = neuBg;
-            vars['--card-bg'] = neuBg;
-            vars['--card-border'] = 'transparent';
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = `12px 12px 24px ${darkShadow}, -12px -12px 24px #ffffff`;
-            vars['--input-bg'] = 'rgba(255,255,255,0.48)';
-            vars['--widget-bg'] = neuBg;
-            vars['--widget-hover'] = neuBg;
-            vars['--widget-border'] = 'transparent';
-        } else if (uiStyle === 'clay') {
-            const clayBg = `hsl(${hue}, ${Math.max(8, palette.bgS - 15)}%, ${Math.min(96, palette.bgL + 1)}%)`;
-            vars['--card-bg'] = clayBg;
-            vars['--card-border'] = 'transparent';
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = '10px 10px 20px rgba(0,0,0,0.1), inset -6px -6px 16px rgba(0,0,0,0.08), inset 6px 6px 16px rgba(255,255,255,0.9)';
-            vars['--input-bg'] = 'rgba(255,255,255,0.58)';
-            vars['--widget-bg'] = clayBg;
-            vars['--widget-hover'] = clayBg;
-            vars['--widget-border'] = 'transparent';
-        }
-
-        ensureVisibleThemeLines(vars, primary);
-
-        return {
-            name,
-            type: effectType,
-            vars,
-            catalog: 'accent',
-            catalogIndex: index + 1
-        };
-    }
-
-    function createAccentThemeCatalog(count) {
-        const themes = [];
-        for (let i = 0; i < count; i++) {
-            themes.push(createAccentTheme(i));
-        }
-        return themes;
-    }
-
-    const deepColorPalettes = [
-        { name: '크림슨 레드', hue: 356, bgS: 70, bgL: 94, priS: 78, priL: 44, effS: 88, effL: 62 },
-        { name: '루비 레드', hue: 348, bgS: 62, bgL: 93, priS: 72, priL: 38, effS: 84, effL: 58 },
-        { name: '스칼렛', hue: 4, bgS: 72, bgL: 94, priS: 82, priL: 47, effS: 88, effL: 63 },
-        { name: '청록 틸', hue: 174, bgS: 64, bgL: 92, priS: 74, priL: 34, effS: 78, effL: 58 },
-        { name: '딥 청록', hue: 186, bgS: 52, bgL: 90, priS: 64, priL: 31, effS: 70, effL: 55 },
-        { name: '고동 브라운', hue: 24, bgS: 38, bgL: 90, priS: 54, priL: 34, effS: 58, effL: 54 },
-        { name: '엄버 브라운', hue: 30, bgS: 34, bgL: 88, priS: 48, priL: 31, effS: 50, effL: 52 },
-        { name: '브릭 브라운', hue: 16, bgS: 50, bgL: 90, priS: 62, priL: 38, effS: 66, effL: 56 },
-        { name: '주홍 버밀리온', hue: 12, bgS: 78, bgL: 93, priS: 86, priL: 48, effS: 90, effL: 64 },
-        { name: '카민 주홍', hue: 8, bgS: 74, bgL: 92, priS: 82, priL: 43, effS: 88, effL: 61 }
-    ];
-    const deepColorAdjectives = ['크림슨', '루비', '스칼렛', '청록', '틸', '딥', '코코아', '엄버', '브릭', '버밀리온', '카민', '벨벳'];
-    const deepColorNouns = ['글로우', '라인', '패널', '포커스', '버튼', '코어', '블룸', '스톤', '리버', '프레임', '플레어', '시그널'];
-
-    function createDeepColorTheme(index) {
-        const rng = seededRandom(`saedam-theme:deep-color:${index}`);
-        const palette = deepColorPalettes[index % deepColorPalettes.length];
-        const hueShift = Math.floor(index / deepColorPalettes.length) % 9 - 4;
-        const hue = (palette.hue + hueShift + 360) % 360;
-        const uiStyle = uiStyles[index % uiStyles.length];
-        const effectType = effectsList[(index + 7) % effectsList.length];
-
-        let styleNameKOR = '유리';
-        if (uiStyle === 'solid') styleNameKOR = '솔리드';
-        else if (uiStyle === 'glow') styleNameKOR = '네온';
-        else if (uiStyle === 'neumorphism') styleNameKOR = '뉴모피즘';
-        else if (uiStyle === 'clay') styleNameKOR = '클레이';
-
-        const primary = `hsl(${hue}, ${palette.priS}%, ${palette.priL}%)`;
-        const primaryDark = `hsl(${hue}, ${palette.priS}%, ${Math.max(18, palette.priL - 12)}%)`;
-        const bg = `linear-gradient(-45deg, hsl(${hue}, ${palette.bgS}%, ${palette.bgL}%), hsl(${(hue + 14) % 360}, ${Math.min(100, palette.bgS + 5)}%, ${Math.max(82, palette.bgL - 5)}%), hsl(${(hue - 18 + 360) % 360}, ${Math.max(12, palette.bgS - 10)}%, ${Math.min(97, palette.bgL + 2)}%))`;
-        const name = `[${styleNameKOR}/${palette.name}] ${pick(deepColorAdjectives, rng)} ${pick(deepColorNouns, rng)}`;
-
-        const vars = {
-            '--body-bg': bg,
-            '--primary-color': primary,
-            '--primary-dark': primaryDark,
-            '--text-dark': '#0f172a',
-            '--text-gray': '#64748b',
-            '--input-text': '#1e293b',
-            '--tooltip-bg': 'rgba(15, 23, 42, 0.95)',
-            '--tooltip-text': '#ffffff',
-            '--effect-color1': `hsl(${hue}, ${palette.effS}%, ${palette.effL}%)`,
-            '--effect-color2': `hsl(${(hue + 22) % 360}, ${Math.min(100, palette.effS + 4)}%, ${Math.min(82, palette.effL + 6)}%)`,
-            '--effect-color3': `hsl(${(hue - 24 + 360) % 360}, ${Math.max(18, palette.effS - 14)}%, ${Math.max(44, palette.effL - 8)}%)`
-        };
-
-        if (uiStyle === 'glass') {
-            vars['--card-bg'] = 'rgba(255, 255, 255, 0.66)';
-            vars['--card-border'] = `hsla(${hue}, ${palette.effS}%, ${Math.min(84, palette.effL + 8)}%, 0.9)`;
-            vars['--card-backdrop'] = 'blur(24px)';
-            vars['--card-shadow'] = `0 16px 40px hsla(${hue}, ${palette.priS}%, ${palette.priL}%, 0.16)`;
-            vars['--input-bg'] = 'rgba(255, 255, 255, 0.82)';
-            vars['--widget-bg'] = 'rgba(255, 255, 255, 0.72)';
-            vars['--widget-hover'] = 'rgba(255, 255, 255, 1)';
-            vars['--widget-border'] = vars['--card-border'];
-        } else if (uiStyle === 'solid') {
-            vars['--card-bg'] = '#ffffff';
-            vars['--card-border'] = `hsl(${hue}, ${Math.max(18, palette.effS - 28)}%, ${Math.min(84, palette.effL + 12)}%)`;
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = `0 18px 38px hsla(${hue}, ${palette.priS}%, ${palette.priL}%, 0.13)`;
-            vars['--input-bg'] = `hsl(${hue}, ${Math.max(12, palette.bgS - 22)}%, ${Math.min(97, palette.bgL + 2)}%)`;
-            vars['--widget-bg'] = `hsl(${hue}, ${Math.max(12, palette.bgS - 20)}%, ${Math.min(96, palette.bgL + 1)}%)`;
-            vars['--widget-hover'] = `hsl(${hue}, ${Math.max(14, palette.bgS - 12)}%, ${Math.max(84, palette.bgL - 5)}%)`;
-            vars['--widget-border'] = vars['--card-border'];
-        } else if (uiStyle === 'glow') {
-            vars['--card-bg'] = 'rgba(255, 255, 255, 0.84)';
-            vars['--card-border'] = primary;
-            vars['--card-backdrop'] = 'blur(10px)';
-            vars['--card-shadow'] = `0 0 28px hsla(${hue}, ${palette.priS}%, ${palette.priL}%, 0.44)`;
-            vars['--input-bg'] = 'rgba(255,255,255,0.56)';
-            vars['--widget-bg'] = 'rgba(255,255,255,0.58)';
-            vars['--widget-hover'] = 'rgba(255,255,255,0.92)';
-            vars['--widget-border'] = primary;
-        } else if (uiStyle === 'neumorphism') {
-            const neuBg = `hsl(${hue}, ${Math.max(8, palette.bgS - 34)}%, ${Math.max(85, palette.bgL - 3)}%)`;
-            const darkShadow = `hsl(${hue}, ${Math.max(8, palette.bgS - 40)}%, ${Math.max(72, palette.bgL - 13)}%)`;
-            vars['--body-bg'] = neuBg;
-            vars['--card-bg'] = neuBg;
-            vars['--card-border'] = 'transparent';
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = `12px 12px 24px ${darkShadow}, -12px -12px 24px #ffffff`;
-            vars['--input-bg'] = 'rgba(255,255,255,0.48)';
-            vars['--widget-bg'] = neuBg;
-            vars['--widget-hover'] = neuBg;
-            vars['--widget-border'] = 'transparent';
-        } else if (uiStyle === 'clay') {
-            const clayBg = `hsl(${hue}, ${Math.max(10, palette.bgS - 16)}%, ${Math.min(96, palette.bgL + 1)}%)`;
-            vars['--card-bg'] = clayBg;
-            vars['--card-border'] = 'transparent';
-            vars['--card-backdrop'] = 'none';
-            vars['--card-shadow'] = '10px 10px 20px rgba(0,0,0,0.1), inset -6px -6px 16px rgba(0,0,0,0.08), inset 6px 6px 16px rgba(255,255,255,0.9)';
-            vars['--input-bg'] = 'rgba(255,255,255,0.58)';
-            vars['--widget-bg'] = clayBg;
-            vars['--widget-hover'] = clayBg;
-            vars['--widget-border'] = 'transparent';
-        }
-
-        ensureVisibleThemeLines(vars, primary);
-
-        return {
-            name,
-            type: effectType,
-            vars,
-            catalog: 'deepColor',
-            catalogIndex: index + 1
-        };
-    }
-
-    function createDeepColorThemeCatalog(count) {
-        const themes = [];
-        for (let i = 0; i < count; i++) {
-            themes.push(createDeepColorTheme(i));
-        }
-        return themes;
-    }
-
-    const seasonalThemes = [
-        {
-            name: '[계절/새봄] 새봄 그린 브리즈',
-            type: 'springBreeze',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #effdf3, #d9f99d, #bbf7d0, #f7fee7)',
-                app: '#f7fee7',
-                main: '#f0fdf4',
-                primary: '#16a34a',
-                light: '#dcfce7',
-                dark: '#15803d',
-                text: '#14351f',
-                gray: '#4b6b57',
-                border: '#bbf7d0',
-                card: 'rgba(255, 255, 255, 0.72)',
-                widget: 'rgba(240, 253, 244, 0.82)',
-                widgetHover: '#dcfce7',
-                shadow: '0 18px 46px rgba(22, 163, 74, 0.16)',
-                effect1: '#86efac',
-                effect2: '#bef264',
-                effect3: '#34d399'
-            })
-        },
-        {
-            name: '[계절/벚꽃시즌] 벚꽃 핑크 블룸',
-            type: 'cherryBlossoms',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #fff1f8, #ffe4ef, #fbcfe8, #fef3c7)',
-                app: '#fff7fb',
-                main: '#fff1f8',
-                primary: '#db2777',
-                light: '#fce7f3',
-                dark: '#be185d',
-                text: '#4a1d31',
-                gray: '#8a4a63',
-                border: '#f9a8d4',
-                card: 'rgba(255, 245, 250, 0.76)',
-                widget: 'rgba(252, 231, 243, 0.78)',
-                widgetHover: '#fbcfe8',
-                shadow: '0 18px 48px rgba(219, 39, 119, 0.18)',
-                effect1: '#f9a8d4',
-                effect2: '#fbcfe8',
-                effect3: '#ffffff'
-            })
-        },
-        {
-            name: '[계절/여름휴가] 여름휴가 오션 스플래시',
-            type: 'summerVacation',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #e0faff, #bae6fd, #67e8f9, #fde68a)',
-                app: '#ecfeff',
-                main: '#f0fdfa',
-                primary: '#0891b2',
-                light: '#cffafe',
-                dark: '#0e7490',
-                text: '#12313b',
-                gray: '#42606b',
-                border: '#67e8f9',
-                card: 'rgba(240, 253, 250, 0.72)',
-                widget: 'rgba(207, 250, 254, 0.78)',
-                widgetHover: '#a5f3fc',
-                shadow: '0 18px 46px rgba(8, 145, 178, 0.18)',
-                effect1: '#22d3ee',
-                effect2: '#fde68a',
-                effect3: '#38bdf8'
-            })
-        },
-        {
-            name: '[명절/추석] 추석 보름달 한가위',
-            type: 'chuseokMoon',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #fff7ed, #ffedd5, #fde68a, #fed7aa)',
-                app: '#fff7ed',
-                main: '#fffbeb',
-                primary: '#b45309',
-                light: '#fef3c7',
-                dark: '#92400e',
-                text: '#422006',
-                gray: '#7c5a31',
-                border: '#fbbf24',
-                card: 'rgba(255, 251, 235, 0.78)',
-                widget: 'rgba(254, 243, 199, 0.78)',
-                widgetHover: '#fde68a',
-                shadow: '0 18px 48px rgba(180, 83, 9, 0.18)',
-                effect1: '#f59e0b',
-                effect2: '#fde68a',
-                effect3: '#92400e'
-            })
-        },
-        {
-            name: '[명절/설날] 설날 복주머니 루미너스',
-            type: 'seollalRibbons',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #fff7ed, #fee2e2, #dbeafe, #fef3c7)',
-                app: '#fffaf0',
-                main: '#fff7ed',
-                primary: '#dc2626',
-                light: '#fee2e2',
-                dark: '#991b1b',
-                text: '#3f1515',
-                gray: '#7a4b4b',
-                border: '#fca5a5',
-                card: 'rgba(255, 250, 240, 0.8)',
-                widget: 'rgba(254, 226, 226, 0.78)',
-                widgetHover: '#fecaca',
-                shadow: '0 18px 48px rgba(220, 38, 38, 0.16)',
-                effect1: '#dc2626',
-                effect2: '#f59e0b',
-                effect3: '#2563eb'
-            })
-        },
-        {
-            name: '[기념일/크리스마스] 크리스마스 스노우 오너먼트',
-            type: 'christmasMagic',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #f8fafc, #dcfce7, #fee2e2, #eff6ff)',
-                app: '#f8fafc',
-                main: '#f0fdf4',
-                primary: '#166534',
-                light: '#dcfce7',
-                dark: '#14532d',
-                text: '#102117',
-                gray: '#52645a',
-                border: '#86efac',
-                card: 'rgba(255, 255, 255, 0.76)',
-                widget: 'rgba(240, 253, 244, 0.78)',
-                widgetHover: '#fee2e2',
-                shadow: '0 18px 50px rgba(22, 101, 52, 0.18)',
-                effect1: '#ffffff',
-                effect2: '#dc2626',
-                effect3: '#16a34a'
-            })
-        },
-        {
-            name: '[기념일/빼빼로데이] 빼빼로 초코 러브',
-            type: 'peperoDay',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #fff7ed, #fed7aa, #fde68a, #fef3c7)',
-                app: '#fff7ed',
-                main: '#fffbeb',
-                primary: '#7c2d12',
-                light: '#ffedd5',
-                dark: '#431407',
-                text: '#35180c',
-                gray: '#73533e',
-                border: '#fdba74',
-                card: 'rgba(255, 247, 237, 0.78)',
-                widget: 'rgba(255, 237, 213, 0.78)',
-                widgetHover: '#fed7aa',
-                shadow: '0 18px 46px rgba(124, 45, 18, 0.18)',
-                effect1: '#7c2d12',
-                effect2: '#f59e0b',
-                effect3: '#fce7f3'
-            })
-        },
-        {
-            name: '[기념일/로즈데이] 로즈데이 레드 페탈',
-            type: 'roseDay',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #fff1f2, #ffe4e6, #fecdd3, #fce7f3)',
-                app: '#fff1f2',
-                main: '#fff7f8',
-                primary: '#e11d48',
-                light: '#ffe4e6',
-                dark: '#be123c',
-                text: '#4c1020',
-                gray: '#854657',
-                border: '#fb7185',
-                card: 'rgba(255, 241, 242, 0.78)',
-                widget: 'rgba(255, 228, 230, 0.78)',
-                widgetHover: '#fecdd3',
-                shadow: '0 18px 48px rgba(225, 29, 72, 0.18)',
-                effect1: '#fb7185',
-                effect2: '#e11d48',
-                effect3: '#f9a8d4'
-            })
-        },
-        {
-            name: '[명절/추석] 한가위 보름달 두둥실',
-            type: 'chuseokHangawi',
-            vars: seasonalVars({
-                bg: 'linear-gradient(-45deg, #0b1026, #1a1b3c, #3a2749, #142041)',
-                app: '#0d1225',
-                main: '#0d1225',
-                primary: '#fcd34d',
-                light: 'rgba(252, 211, 77, 0.16)',
-                dark: '#f59e0b',
-                text: '#fdf6e3',
-                gray: '#c4bba6',
-                border: 'rgba(252, 211, 77, 0.3)',
-                card: 'rgba(23, 28, 58, 0.74)',
-                widget: 'rgba(30, 36, 70, 0.7)',
-                widgetHover: 'rgba(252, 211, 77, 0.18)',
-                shadow: '0 20px 52px rgba(5, 8, 20, 0.55)',
-                effect1: '#fcd34d',
-                effect2: '#f472b6',
-                effect3: '#7c3aed'
-            })
-        }
-    ];
-
-    function seasonalVars(config) {
-        return {
-            '--body-bg': config.bg,
-            '--app-bg': config.app,
-            '--main-bg': config.main,
-            '--nav-bg': config.card,
-            '--primary-color': config.primary,
-            '--primary-light': config.light,
-            '--primary-dark': config.dark,
-            '--text-dark': config.text,
-            '--text-gray': config.gray,
-            '--border-color': config.border,
-            '--border-light': config.light,
-            '--input-bg': config.widget,
-            '--input-text': config.text,
-            '--tooltip-bg': 'rgba(15, 23, 42, 0.95)',
-            '--tooltip-text': '#ffffff',
-            '--card-bg': config.card,
-            '--card-border': config.border,
-            '--card-backdrop': 'blur(20px)',
-            '--card-shadow': config.shadow,
-            '--widget-bg': config.widget,
-            '--widget-hover': config.widgetHover,
-            '--widget-border': config.border,
-            '--effect-color1': config.effect1,
-            '--effect-color2': config.effect2,
-            '--effect-color3': config.effect3
-        };
-    }
-
-    function createSeasonalTheme(index) {
-        const theme = seasonalThemes[index % seasonalThemes.length];
-        return {
-            name: theme.name,
-            type: theme.type,
-            vars: { ...theme.vars },
-            catalog: 'seasonal',
-            catalogIndex: index + 1
-        };
-    }
-
-    function createSeasonalThemeCatalog() {
-        return seasonalThemes.map((_, index) => createSeasonalTheme(index));
-    }
-
-    const systemThemes = [
-        {
-            name: '[네온/사이트맵] 퀀텀 네비게이션',
-            type: 'neonGeometryFlow',
-            vars: {
-                '--body-bg': 'linear-gradient(135deg, #030616 0%, #07142e 42%, #100a2f 76%, #030616 100%)',
-                '--app-bg': '#05091b',
-                '--main-bg': '#05091b',
-                '--nav-bg': 'rgba(7, 13, 34, 0.9)',
-                '--nav-shadow': '0 14px 42px rgba(0, 0, 0, 0.34), 0 1px 0 rgba(103, 232, 249, 0.14)',
-                '--primary-color': '#67e8f9',
-                '--primary-light': 'rgba(103, 232, 249, 0.14)',
-                '--primary-dark': '#22d3ee',
-                '--text-dark': '#f8fbff',
-                '--text-gray': '#9fb1ca',
-                '--border-color': 'rgba(125, 211, 252, 0.24)',
-                '--border-light': 'rgba(148, 163, 184, 0.14)',
-                '--theme-line-color': 'rgba(103, 232, 249, 0.28)',
-                '--dashboard-top-line': 'linear-gradient(90deg, #67e8f9 0%, #60a5fa 46%, #a78bfa 100%)',
-                '--card-bg': 'rgba(12, 20, 48, 0.76)',
-                '--card-border': 'rgba(103, 232, 249, 0.28)',
-                '--card-backdrop': 'blur(24px) saturate(1.25)',
-                '--card-shadow': '0 20px 54px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 30px rgba(96, 165, 250, 0.08)',
-                '--input-bg': 'rgba(7, 14, 36, 0.78)',
-                '--input-text': '#f8fbff',
-                '--widget-bg': 'rgba(15, 27, 61, 0.72)',
-                '--widget-hover': 'rgba(30, 58, 110, 0.62)',
-                '--widget-border': 'rgba(125, 211, 252, 0.22)',
-                '--tooltip-bg': 'rgba(3, 6, 22, 0.96)',
-                '--tooltip-text': '#e6fbff',
-                '--effect-color1': '#67e8f9',
-                '--effect-color2': '#60a5fa',
-                '--effect-color3': '#a78bfa'
-            }
-        }
-    ];
-
-    function createSystemTheme(index) {
-        const theme = systemThemes[index % systemThemes.length];
-        return {
-            name: theme.name,
-            type: theme.type,
-            vars: { ...theme.vars },
-            catalog: 'system',
-            catalogIndex: index + 1
-        };
-    }
-
-    function createSystemThemeCatalog() {
-        return systemThemes.map((_, index) => createSystemTheme(index));
-    }
-
-    function shuffleThemes(themes, seedText) {
-        const rng = seededRandom(seedText);
-        for (let i = themes.length - 1; i > 0; i--) {
-            const j = Math.floor(rng() * (i + 1));
-            const temp = themes[i];
-            themes[i] = themes[j];
-            themes[j] = temp;
-        }
-        return themes;
+    function getThemeDisplayNumber(theme) {
+        if (!theme) return 0;
+        if (theme.isDefault || theme.key === defaultTheme.key) return 0;
+        return Number(theme.number) || 0;
     }
 
     global.SaedamThemeCatalog = {
-        uiStyles,
-        paletteNames,
-        effectsList,
-        adjectives,
-        nouns,
-        createTheme,
+        version: CATALOG_VERSION,
+        maxThemes: MAX_THEMES,
+        groups,
+        defaultTheme,
         createThemeCatalog,
-        createAccentTheme,
-        createAccentThemeCatalog,
-        createDeepColorTheme,
-        createDeepColorThemeCatalog,
-        createSeasonalTheme,
-        createSeasonalThemeCatalog,
-        createSystemTheme,
-        createSystemThemeCatalog,
-        getThemeDisplayNumber,
-        shuffleThemes
+        findThemeByKey,
+        getThemeDisplayNumber
     };
 })(window);

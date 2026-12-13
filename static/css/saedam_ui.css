@@ -1,0 +1,297 @@
+/* =====================================================================
+   새담 인트라넷 공통 화면 디자인 (2026-12)
+   - base.html 이 모든 화면에 불러온다. 메인화면 재디자인과 같은 규칙을 서브메뉴 전체에 입힌다.
+   - 흰 바탕 · 사각 테두리/그림자 없음 · 표는 가는 가로줄만 · 둥근 버튼·입력칸 · 같은 폭.
+   - 화면마다 따로 만든 CSS 가 많아서, 특정 클래스 이름이 아니라 "이름에 card/panel/box… 가 들어간
+     칸"을 한꺼번에 눌러 평평하게 만든다. 전체화면 뷰어 등은 body 에 ui-flat 이 붙지 않아 제외된다
+     (base.html 의 스크립트가 붙인다).
+   - 색은 새담 로고 파랑 #1b6ec2 하나가 중심이고 배경은 움직이지 않는다.
+   ===================================================================== */
+
+:root {
+    --ui-ink: #0b1b33;
+    --ui-sub: #5b6b82;
+    --ui-mute: #8b97a9;
+    --ui-hair: #edf1f7;
+    --ui-line: #dfe6f1;
+    --ui-soft: #f4f8fd;
+    --ui-soft-2: #eaf2fc;
+    --ui-blue: #1b6ec2;
+    --ui-blue-2: #2aa5e0;
+    --ui-green: #5ab34a;
+    --ui-red: #ef4b4b;
+    --ui-grad: linear-gradient(135deg, #1b6ec2, #2aa5e0);
+}
+
+/* ── 1. 바탕과 폭 ───────────────────────────────────────────── */
+body.ui-flat,
+body.ui-flat .main-content { background: #ffffff !important; }
+body.ui-flat { font-family: 'Pretendard Variable', 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif; color: var(--ui-ink); }
+
+body.ui-flat .content-container {
+    max-width: 1600px !important;
+    padding: 30px 40px 64px !important;
+}
+body.ui-flat.hub-wide .content-container { max-width: none !important; padding-left: 20px !important; padding-right: 20px !important; }
+@media (max-width: 760px) {
+    body.ui-flat .content-container { padding: 20px 16px 48px !important; }
+}
+
+
+/* ── 2. 사각 테두리·그림자 없애기 ────────────────────────────── */
+body.ui-flat .content-container :is([class*="card"], [class*="panel"], [class*="box"], [class*="wrap"], [class*="container"], [class*="widget"], [class*="shell"],
+    [class*="block"], [class*="tile"], [class*="surface"], [class*="section"], [class*="paper"], [class*="group"], [class*="board"],
+    [class*="hero"], [class*="header"], [class*="toolbar"], [class*="filter"], [class*="summary"], [class*="stat"]):not(
+    [class*="input"], [class*="search"], [class*="check"], [class*="radio"], [class*="select"], [class*="field"], [class*="chip"],
+    [class*="badge"], [class*="tag"], [class*="btn"], [class*="button"], [class*="pill"], [class*="toggle"], [class*="switch"],
+    [class*="alert"], [class*="toast"], [class*="status"], [class*="fc-"], [class*="tabs"], [class*="tab-"], [class*="editor"], [class*="tox"],
+    [class*="canvas"], [class*="preview"], [class*="sign"], [class*="avatar"], [class*="photo"], [class*="thumb"]) {
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* 창(모달): 테두리 대신 부드러운 그림자 */
+body.ui-flat .modal-content,
+body.ui-flat [class*="modal"] > [class*="content"],
+body.ui-flat [class*="dialog"]:not(dialog) > [class*="content"] {
+    border-color: transparent !important;
+    border-radius: 24px !important;
+    box-shadow: 0 34px 80px -24px rgba(15, 35, 70, .45) !important;
+}
+body.ui-flat .modal-header { border-bottom-color: var(--ui-hair) !important; }
+
+/* ── 3. 표: 가는 가로줄만 ───────────────────────────────────── */
+body.ui-flat table:not([class*="fc-"]):not([class*="calendar"]):not(.fc *) {
+    border-collapse: collapse;
+    border: 0 !important;
+}
+body.ui-flat table:not([class*="fc-"]):not([class*="calendar"]):not(.fc *) :is(th, td) {
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 0 !important;
+    border-bottom: 1px solid var(--ui-hair) !important;
+}
+body.ui-flat table:not([class*="fc-"]):not([class*="calendar"]):not(.fc *) thead :is(th, td),
+body.ui-flat table:not([class*="fc-"]):not([class*="calendar"]):not(.fc *) tr:first-child > th {
+    background: var(--ui-soft) !important;
+    color: var(--ui-sub);
+    font-weight: 700;
+    border-bottom: 1px solid #e3eaf4 !important;
+}
+body.ui-flat table:not([class*="fc-"]):not([class*="calendar"]):not(.fc *) tbody tr { transition: background .15s ease; }
+body.ui-flat table:not([class*="fc-"]):not([class*="calendar"]):not(.fc *) tbody tr:hover > td { background: #f8fbff; }
+
+/* ── 4. 입력칸 ─────────────────────────────────────────────── */
+body.ui-flat :is(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="month"], input[type="email"], input[type="password"], input[type="tel"], input[type="url"],
+    select, textarea):not(.global-search *):not(.fc *):not([class*="tox"]) {
+    border: 1px solid var(--ui-line);
+    border-radius: 12px;
+    background-color: #ffffff;
+    color: var(--ui-ink);
+    font-family: inherit;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+body.ui-flat :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not(.global-search *):focus {
+    border-color: var(--ui-blue) !important;
+    box-shadow: 0 0 0 4px rgba(27, 110, 194, .12) !important;
+    outline: none;
+}
+body.ui-flat input[type="checkbox"], body.ui-flat input[type="radio"] { accent-color: var(--ui-blue); }
+body.ui-flat ::placeholder { color: #a6b1c2; }
+
+/* ── 5. 버튼: 같은 모양, 같은 반응 ─────────────────────────── */
+body.ui-flat :is(button, a, input[type="button"], input[type="submit"], label)[class*="btn"]:not(.fc-button):not([class*="tox"]) {
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, color .18s ease, filter .18s ease;
+}
+body.ui-flat :is(button, a, input[type="button"], input[type="submit"])[class*="btn"]:not(.fc-button):not(:disabled):hover { transform: translateY(-1px); }
+body.ui-flat :is(button, a, input[type="button"], input[type="submit"])[class*="btn"]:not(.fc-button):not(:disabled):active { transform: scale(.97); }
+
+/* 주 버튼: 파란 그라데이션 */
+body.ui-flat :is(button, a, input[type="button"], input[type="submit"]):is(
+    [class*="btn-primary"], [class*="primary-btn"], [class*="btn-save"], [class*="btn-submit"], [class*="btn-main"], [class*="btn-add"],
+    [class*="btn-write"], [class*="btn-register"], [class*="btn-confirm"], [class*="btn-create"], [class*="btn-blue"], [class*="btn-send"],
+    [class*="btn"][class*="primary"], .primary, [class*="btn-glass"]) {
+    background: var(--ui-grad) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 12px 22px -14px rgba(27, 110, 194, .85) !important;
+}
+body.ui-flat :is(button, a, input[type="button"], input[type="submit"]):is(
+    [class*="btn-primary"], [class*="primary-btn"], [class*="btn-save"], [class*="btn-submit"], [class*="btn-main"], [class*="btn-add"],
+    [class*="btn-write"], [class*="btn-register"], [class*="btn-confirm"], [class*="btn-create"], [class*="btn-blue"], [class*="btn-send"],
+    [class*="btn"][class*="primary"], .primary, [class*="btn-glass"]):not(:disabled):hover { filter: brightness(1.06); }
+
+/* 지우기·위험 버튼: 연한 빨강 */
+body.ui-flat :is(button, a, input[type="button"]):is([class*="btn-danger"], [class*="btn-delete"], [class*="btn-del"], [class*="btn-remove"], [class*="danger"][class*="btn"]) {
+    background: #fff1f0 !important;
+    color: #d92d20 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* 보조 버튼(취소·닫기 등): 연한 파랑 바탕 */
+body.ui-flat :is(button, a, input[type="button"]):is([class*="btn-secondary"], [class*="btn-cancel"], [class*="btn-close"], [class*="btn-outline"],
+    [class*="btn-light"], [class*="btn-default"], [class*="btn-sub"], [class*="btn-gray"], [class*="btn-action"], [class*="btn-tool"]) {
+    background: var(--ui-soft) !important;
+    color: var(--ui-sub) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+body.ui-flat :is(button, a, input[type="button"]):is([class*="btn-secondary"], [class*="btn-cancel"], [class*="btn-close"], [class*="btn-outline"],
+    [class*="btn-light"], [class*="btn-default"], [class*="btn-sub"], [class*="btn-gray"], [class*="btn-action"], [class*="btn-tool"]):not(:disabled):hover {
+    background: #e6f0fb !important;
+    color: var(--ui-blue) !important;
+}
+
+/* ── 6. 화면 제목: 아이콘 알약 + 굵은 글씨 ──────────────────── */
+body.ui-flat .ui-title,
+body.ui-flat .page-title,
+body.ui-flat .page-header :is(h1, h2),
+body.ui-flat :is(.att-title, .cert-title, .school-title, .admin-title, .gallery-title) {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--ui-ink);
+}
+body.ui-flat .ui-title > i:first-child,
+body.ui-flat :is(.page-title, .att-title, .cert-title, .school-title, .admin-title, .gallery-title) > i:first-child,
+body.ui-flat .page-header :is(h1, h2) > i:first-child {
+    width: 46px;
+    height: 46px;
+    margin: 0 14px 0 0 !important;
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    border-radius: 16px;
+    font-size: 1.1rem;
+    color: #ffffff !important;
+    background: var(--ui-grad);
+    box-shadow: 0 14px 22px -14px rgba(27, 110, 194, .85);
+}
+body.ui-flat :is(.page-sub, .page-desc, .page-subtitle) { color: var(--ui-mute); font-size: .9rem; font-weight: 500; }
+body.ui-flat .page-header { border-bottom: 0 !important; margin-bottom: 26px; }
+
+/* 구역 안쪽 작은 제목 */
+body.ui-flat .content-container :is(h3, h4):not([class*="modal"]):not(.fc *) { letter-spacing: -0.03em; }
+
+body.ui-flat .main-content { position: relative; overflow-x: clip; }
+
+/* ── 8. 빈 화면 안내: 마스코트와 함께(목록 한가운데 안내 글에만. 표 안 칸·버튼·입찰공고관리에는 붙이지 않는다) ── */
+body.ui-flat .content-container :is(.empty-state, .no-data, .nodata):not(td):not(th):not(tr):not(button):not(.hub *):not(.mh *):not(table *):not(.bn-container *) {
+    text-align: center;
+    color: var(--ui-mute);
+}
+body.ui-flat .content-container :is(.empty-state, .no-data, .nodata):not(td):not(th):not(tr):not(button):not(.hub *):not(.mh *):not(table *):not(.bn-container *)::before {
+    content: '';
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: 4px auto 10px;
+    background: url('/static/girl_noin.png') center / contain no-repeat;
+    opacity: .9;
+}
+
+/* ── 9. 스크롤바·선택 영역 ─────────────────────────────────── */
+body.ui-flat ::-webkit-scrollbar { width: 10px; height: 10px; }
+body.ui-flat ::-webkit-scrollbar-thumb { background: #d6deea; border-radius: 10px; border: 2px solid #fff; }
+body.ui-flat ::-webkit-scrollbar-thumb:hover { background: #b8c4d6; }
+body.ui-flat ::selection { background: rgba(27, 110, 194, .18); }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ui-flat * { transition-duration: 0s !important; }
+}
+
+/* 제목 옆에 있던 로고 그림은 숨기고 아이콘 알약으로 통일(base.html 스크립트가 ui-title·ui-title-logo 를 붙인다) */
+body.ui-flat .ui-title-logo { display: none !important; }
+body.ui-flat .ui-title { display: flex; align-items: center; margin: 0 0 6px; }
+
+/* ── 화면 제목 통일 (기준: 증명서 발급관리 제목) ─────────────────────────────────────────
+   모든 서브메뉴 첫 제목(base.html 스크립트가 ui-title 을 붙인다) = 46px 파란 아이콘 알약 + 1.3rem 굵은 한 줄 제목.
+   화면마다 제목 CSS 가 따로라 크기·색·그라데이션 글씨를 !important 로 덮고, 특이도를 (0,5,1)로 키운다. */
+body.ui-flat.ui-flat .content-container .ui-title {
+    display: flex !important; align-items: center !important;
+    margin: 0 0 4px !important; padding: 0 !important;
+    font-size: 1.3rem !important; font-weight: 800 !important; line-height: 1.3 !important;
+    letter-spacing: -0.04em !important; text-shadow: none !important; text-transform: none !important;
+    color: var(--ui-ink) !important; -webkit-text-fill-color: var(--ui-ink) !important;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+}
+body.ui-flat.ui-flat .content-container .ui-title > i:first-child {
+    width: 46px !important; height: 46px !important; flex: 0 0 46px !important;
+    margin: 0 14px 0 0 !important; padding: 0 !important;
+    display: inline-grid !important; place-items: center !important;
+    border-radius: 16px !important; font-size: 1.1rem !important; font-weight: 900 !important; line-height: 1 !important;
+    color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+    background: var(--ui-grad) !important;
+    box-shadow: 0 14px 22px -14px rgba(27, 110, 194, .85) !important;
+}
+
+/* 소개 배너(hero)가 있던 화면: 배너 바탕·장식을 없애고 제목 줄(왼쪽 제목·오른쪽 버튼)로 만든다 */
+body.ui-flat.ui-flat .content-container .ui-hero-flat {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    flex-wrap: wrap !important; gap: 10px 20px !important;
+    background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    min-height: 0 !important; overflow: visible !important;
+    color: var(--ui-ink) !important;
+}
+body.ui-flat.ui-flat .content-container .ui-hero-flat::before,
+body.ui-flat.ui-flat .content-container .ui-hero-flat::after { display: none !important; }
+body.ui-flat .ui-hero-decor { display: none !important; }
+body.ui-flat.ui-flat .content-container .ui-hero-flat :is(p, small, em):not(button *):not(a *) {
+    color: var(--ui-mute) !important; -webkit-text-fill-color: var(--ui-mute) !important;
+    font-size: .88rem !important; font-weight: 500 !important; text-shadow: none !important;
+}
+
+/* 게시판·자료실 머리글: 가운데 파란 막대와 빈 영문 제목은 없애고 왼쪽 정렬 */
+body.ui-flat.ui-flat .content-container .board-header-section { text-align: left !important; align-items: flex-start !important; }
+body.ui-flat.ui-flat .content-container .board-header-section .board-divider { display: none !important; }
+body.ui-flat.ui-flat .content-container .board-header-section .board-title-en:empty { display: none !important; }
+
+/* 어두운 배너(흰 글씨)였던 화면:배너 안 글자·알약을 밝은 바탕에서 읽히는 색으로 */
+body.ui-flat.ui-flat .content-container .ui-hero-dark :is(div, span, small, em, p, strong, b):not(.ui-title):not(.ui-title *):not(button *):not(a *) {
+    color: var(--ui-sub) !important; -webkit-text-fill-color: var(--ui-sub) !important; text-shadow: none !important;
+    border-color: #d5dde9 !important;
+}
+
+/* 제목 줄 아래 가는 선(모든 화면 공통) */
+body.ui-flat.ui-flat .content-container .ui-title-row {
+    padding: 0 0 16px !important; margin: 0 0 16px !important;
+    border-bottom: 1px solid #d5dde9 !important;
+}
+
+/* ── N. 구역 구분선 (body.ui-lines: base.html 이 목록·관리 화면에만 붙인다) ─────────────────
+   전체가 흰색이면 제목·검색 줄·표가 한 덩어리로 보여서, 가는 선과 옅은 바탕으로 나눈다.
+   위 2번 규칙(테두리 투명 !important, 특이도 0,4,1)을 이기도록 ui-flat 을 겹쳐 쓴다(0,5,1 이상).
+   제목 줄 → 아래 선 / 검색·메뉴 줄 → 옅은 바탕 + 테두리 / 표 → 테두리 + 연한 머리글. */
+body.ui-flat.ui-flat.ui-lines .content-container :is(.table-toolbar, .toolbar, .filter-bar, .filter-area, .findbar, .filter-panel) {
+    padding: 10px 14px !important;
+    border: 1px solid #d5dde9 !important; border-radius: 10px !important;
+    background: #f5f8fc !important; box-shadow: none !important;
+}
+body.ui-flat.ui-flat.ui-lines .content-container :is(.table-wrapper, .table-container, .table-wrap) {
+    border: 1px solid #d5dde9 !important; border-radius: 10px !important;
+    background: #ffffff !important; box-shadow: none !important;
+}
+body.ui-flat.ui-flat.ui-lines .content-container :is(.table-wrapper, .table-container, .table-wrap, table.tbl) thead th {
+    background: #eef2f8 !important; border-bottom: 1px solid #d5dde9 !important;
+}
+
+/* ── 통합관리(시스템관리) 화면 폭 통일 (2026-12-12, 기준 = 메인화면 아이콘 메뉴 위·아래 가로선의 양 끝) ──
+   인사관리·메뉴 권한관리·이용통계·디스크관리·게시판관리·AI api설정·솔라피설정·메일계정 관리·Admin설정·테마관리 등
+   /user/ 와 /admin/ 아래 모든 화면은 메인화면 아이콘 메뉴 줄 위·아래 선(.hub 의 폭 1480px, 가운데 정렬)과 같은 폭으로 맞춘다.
+   본문 칸(.content-container)은 좌우 여백 40px 이므로 최대 폭 1480 + 80 = 1560px 이다(창이 좁으면 창 폭 - 80px).
+   화면마다 따로 둔 max-width 는 두지 않는다. (body 의 sys-wide 클래스는 base.html 이 경로로 붙인다.) */
+@media (min-width: 761px) {
+    body.ui-flat.sys-wide .content-container {
+        max-width: 1560px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 40px !important;
+        padding-right: 40px !important;
+    }
+}

@@ -72,7 +72,7 @@ body.ph-d-neo::before{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 .ph-d-neo .ph-link .go{color:#3730a3}
 .ph-d-neo .ph-privacy{color:#52607a}
 
-/* ---- 앱 틀: 모바일은 떠 있는 유리 탭바, PC는 짙은 사이드바 ---- */
+/* ---- 앱 틀: 떠 있는 유리 탭바(PC에서도 같은 한 줄 화면) ---- */
 .ph-d-neo .ph-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:1px solid rgba(255,255,255,.10);
   border-radius:24px;background:rgba(11,18,36,.93);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   box-shadow:0 18px 40px rgba(11,18,36,.38)}
@@ -121,7 +121,7 @@ body.ph-d-neo::before{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 .ph-d-neo .ph-recent li{border-top-color:var(--ph-line)}
 .ph-d-neo .ph-recent .time{color:#52607a}
 
-/* 강사·리플렛·교실안내·알림 */
+/* 강사·리플렛·교실안내·수업안내 */
 .ph-d-neo .ph-teacher{border-top-color:var(--ph-line)}
 .ph-d-neo .ph-teacher img,.ph-d-neo .ph-teacher .ph-photo{border:3px solid #dfe4ff;background:#eef1fb}
 .ph-d-neo .ph-teacher .soon{color:#52607a}
@@ -130,8 +130,12 @@ body.ph-d-neo::before{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 .ph-d-neo .ph-frame{border-color:var(--ph-line);border-radius:18px;background:#eaf0fb}
 .ph-d-neo .ph-roomlist a{background:#e0f2fe;color:#075985;border-radius:14px;font-weight:800}
 .ph-d-neo .ph-roomlist a small{color:#0c6a99}
-.ph-d-neo .ph-notice{border-left:4px solid #4f46e5;background:#f5f7ff;border-radius:0 14px 14px 0}
-.ph-d-neo .ph-notice .head{color:#52607a}
+.ph-d-neo .ph-lesson-row time,.ph-d-neo .ph-lesson-head time{color:#52607a}
+.ph-d-neo .ph-lesson-row b,.ph-d-neo .ph-lesson h2{font-weight:800}
+.ph-d-neo .ph-lesson-school{color:#3730a3}
+.ph-d-neo .ph-lesson-img img{border-radius:16px;background:#eef1fb}
+.ph-d-neo .ph-lesson-pdf summary{background:#e9ecff;color:#3730a3;font-weight:800}
+.ph-d-neo .ph-new{background:#e11d48}
 
 /* 본사 담당자용 미리보기 안내 띠 */
 .ph-d-neo .ph-demo{background:#0b1224;border:1px solid rgba(255,255,255,.12)}
@@ -145,17 +149,7 @@ body.ph-d-neo::before{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 }
 @keyframes neoRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-/* ---- PC 화면 ---- */
-@media (min-width:960px){
-  .ph-d-neo .ph-side{background:linear-gradient(180deg,#0b1224,#1a1745 70%,#12485c);border-right:0;color:#e2e8f0}
-  .ph-d-neo .ph-side .ph-brand{color:#fff}
-  .ph-d-neo .ph-side .ph-brand small{color:#9fb0cf}
-  .ph-d-neo .ph-nav{left:auto;right:auto;bottom:auto;border:0;border-radius:0;background:none;box-shadow:none;
-    -webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
-  .ph-d-neo .ph-nav a{min-height:0;justify-content:flex-start;color:#b8c4dc;font-weight:700;border-radius:16px;padding:13px 15px}
-  .ph-d-neo .ph-nav a:hover{background:rgba(255,255,255,.08);color:#fff}
-  .ph-d-neo .ph-nav a.on{color:#fff;background:linear-gradient(135deg,rgba(99,102,241,.95),rgba(14,116,144,.95))}
-  .ph-d-neo .ph-side .ph-who{color:#9fb0cf}
-  .ph-d-neo .ph-side .ph-who b{color:#fff!important}
-  .ph-d-neo .ph-main{padding-bottom:60px}
+/* ---- PC 화면: 모바일과 같은 한 줄 화면, 떠 있는 탭바만 본문 폭에 맞춘다 ---- */
+@media (min-width:721px){
+  .ph-d-neo .ph-nav{left:50%;right:auto;width:min(696px,calc(100% - 24px));transform:translateX(-50%)}
 }
