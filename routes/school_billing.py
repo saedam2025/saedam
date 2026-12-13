@@ -35,6 +35,7 @@ from flask import (
     url_for,
 )
 
+from . import mail_accounts
 from .database import get_db
 from .secure_files import (
     delete_file,
@@ -1425,8 +1426,12 @@ def staff_senders():
         conn.close()
 
 
+@mail_accounts.feature('school_billing')
 def _send_invite_mail(sender, to_email, school_name, link, staff_name):
     from .payroll import _sender_from_header, _smtp_login_for_sender, _verify_smtp_sender
+
+    # 메일계정 관리에서 청구업무 발송 계정을 따로 정해 두었으면 그 계정을 쓴다.
+    sender = mail_accounts.override_sender('school_billing', sender)
 
     subject = '[새담] 청구업무 학교회원 가입 안내'
     school_text = f'{school_name} ' if school_name else ''

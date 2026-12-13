@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify, url_for, session, redirect, abort
+from . import mail_accounts
 from routes.db_handler import read_excel_db, write_excel_db, OWNER_FILE
 import pandas as pd
 import base64
@@ -310,13 +311,26 @@ def _save_invite_mail_template(conn, subject, body):
     return clean_subject, clean_body
 
 
+def _server_mail_credentials():
+    """서버 기본 메일 계정(메일주소, 앱 비밀번호). 환경변수 → mail_settings.json 순서로만 읽는다.
+
+    통합관리 > 메일계정 관리에서 가입 안내(membership) 계정을 따로 정했으면 그 계정을 돌려준다.
+    설정이 없으면 빈 값이라 호출한 쪽이 발송하지 않는다.
+    """
+    from .contacts import _mail_credentials
+    return _mail_credentials()
+
+
+@mail_accounts.feature('membership')
 def send_real_email(target_email, invite_link, subject, content, sender=None):
     SMTP_SERVER = "smtp.gmail.com"
     SMTP_PORT = 587
-    SENDER_EMAIL = os.environ.get('MAIL_USERNAME') or "saedam2025@gmail.com"
-    SENDER_PASSWORD = os.environ.get('MAIL_PASSWORD') or "wjuybedxstdmszdt"
+    # 서버 기본 계정은 환경변수(MAIL_USERNAME/MAIL_PASSWORD) 또는 mail_settings.json 에서만 읽는다(소스에 비밀번호를 두지 않는다).
+    SENDER_EMAIL, SENDER_PASSWORD = _server_mail_credentials()
 
     sender_data = dict(sender) if sender is not None else None
+    # 메일계정 관리에서 가입 안내 발송 계정을 따로 정해 두었으면 그 계정을 쓴다.
+    sender_data = mail_accounts.override_sender('membership', sender_data)
     if sender_data:
         SENDER_EMAIL = str(sender_data.get('email') or '').strip().lower()
     if not SENDER_EMAIL or (not sender_data and not SENDER_PASSWORD): return False
@@ -385,6 +399,7 @@ def send_real_email(target_email, invite_link, subject, content, sender=None):
         return False
 
 
+@mail_accounts.feature('membership')
 def send_membership_result_email(
     target_email, applicant_name, approved, emp_no='', position='', department='',
     rejection_reason=''
@@ -396,8 +411,7 @@ def send_membership_result_email(
 
     smtp_server = "smtp.gmail.com"
     smtp_port = 587
-    sender_email = os.environ.get('MAIL_USERNAME') or "lunch9797@gmail.com"
-    sender_password = os.environ.get('MAIL_PASSWORD') or "txnbofpijgysjpfq"
+    sender_email, sender_password = _server_mail_credentials()
     if not sender_email or not sender_password:
         return False
 
@@ -449,24 +463,28 @@ def send_membership_result_email(
     ''', 'html', 'utf-8'))
 
     try:
-        with smtplib.SMTP(smtp_server, smtp_port, timeout=20) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
+        server = mail_accounts.open_smtp(sender_email, sender_password, timeout=20)
+        try:
             server.sendmail(sender_email, target_email, message.as_string())
+        finally:
+            try:
+                server.quit()
+            except Exception:
+                pass
         return True
     except Exception as exc:
         print(f"가입 처리 결과 메일 발송 실패: {exc}")
         return False
 
 
+@mail_accounts.feature('membership')
 def send_account_recovery_email(target_email, member_name, emp_no, temporary_password):
     """사번과 새 임시 비밀번호를 가입 이메일로 안내한다."""
     target_email = _normalize_email(target_email)
     if not _is_valid_email(target_email):
         return False
 
-    sender_email = os.environ.get('MAIL_USERNAME') or "lunch9797@gmail.com"
-    sender_password = os.environ.get('MAIL_PASSWORD') or "txnbofpijgysjpfq"
+    sender_email, sender_password = _server_mail_credentials()
     if not sender_email or not sender_password:
         return False
 
@@ -518,10 +536,14 @@ def send_account_recovery_email(target_email, member_name, emp_no, temporary_pas
     ''', 'html', 'utf-8'))
 
     try:
-        with smtplib.SMTP('smtp.gmail.com', 587, timeout=20) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
+        server = mail_accounts.open_smtp(sender_email, sender_password, timeout=20)
+        try:
             server.sendmail(sender_email, target_email, message.as_string())
+        finally:
+            try:
+                server.quit()
+            except Exception:
+                pass
         return True
     except Exception as exc:
         print(f"로그인 정보 메일 발송 실패: {exc}")

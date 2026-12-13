@@ -53,6 +53,7 @@ SYSTEM_MANAGEMENT_ITEMS = (
     ('admin_boards', '게시판관리', 'fa-clipboard-list', 'admin.boards'),
     ('admin_ai_settings', 'AI api설정', 'fa-robot', 'admin.ai_settings_page'),
     ('admin_solapi_settings', '솔라피설정', 'fa-comment-dots', 'admin.solapi_settings_page'),
+    ('admin_mail_accounts', '메일계정 관리', 'fa-envelope-circle-check', 'mail_accounts.page'),
     ('admin_settings', 'Admin설정', 'fa-user-shield', 'admin.settings'),
 )
 
@@ -105,42 +106,39 @@ TRACKABLE_USAGE_SQL = '''
 '''
 
 
-THEME_CATEGORY_NAMES = {'custom', 'gallery', 'accent', 'deep-color', 'seasonal', 'system', 'default'}
+# 테마는 static/js/saedam_theme_catalog.js 의 100개(theme:1 ~ theme:100)와 '테마없음'(default:0)뿐이다.
+# (카탈로그는 scripts/generate_theme_catalog.py 로 만든다. 배경 움직임 효과는 없다.)
+THEME_CATALOG_SIZE = 100
+DEFAULT_THEME_KEY = 'default:0'
 DEFAULT_THEME_PAGE_BACKGROUND = '#f5f6f8'
+THEME_CATALOG_MARKER = 'theme_catalog_v2'
 THEME_VAR_KEYS = {
     '--body-bg', '--app-bg', '--main-bg', '--nav-bg', '--primary-color', '--primary-light',
     '--primary-dark', '--text-dark', '--text-gray', '--border-color', '--border-light',
     '--card-bg', '--card-border', '--card-shadow', '--card-backdrop', '--input-bg',
     '--input-text', '--widget-bg', '--widget-hover', '--widget-border', '--widget-border-color',
     '--theme-line-color', '--dashboard-top-line', '--nav-shadow',
-    '--tooltip-bg', '--tooltip-text', '--effect-color1', '--effect-color2', '--effect-color3',
+    '--tooltip-bg', '--tooltip-text',
 }
 
 
+def is_catalog_theme_key(key):
+    """새 테마 카탈로그(theme:1~100) 또는 '테마없음'(default:0)의 식별값인지 확인한다."""
+    key = str(key or '').strip()
+    if key == DEFAULT_THEME_KEY:
+        return True
+    match = re.fullmatch(r'theme:([1-9][0-9]{0,2})', key)
+    return bool(match) and 1 <= int(match.group(1)) <= THEME_CATALOG_SIZE
+
+
 def _normalize_default_theme_background(theme):
-    """기존에 저장된 기본/e리플렛 테마도 최신 공통 변수로 보정한다."""
+    """'테마없음'은 항상 최신 공통 바탕색으로 보정한다."""
     if not isinstance(theme, dict):
+        return theme
+    if str(theme.get('key') or '').strip() != DEFAULT_THEME_KEY:
         return theme
     normalized = dict(theme)
     theme_vars = dict(normalized.get('vars') or {})
-    is_eleaflet_theme = (
-        str(theme.get('key') or '').strip().lower() == 'gallery:eleaflet'
-        or str(theme.get('name') or '').strip() == 'e리플렛테마'
-    )
-    if is_eleaflet_theme:
-        theme_vars['--nav-shadow'] = 'none'
-        theme_vars['--theme-line-color'] = '#e1e7e2'
-        normalized['vars'] = theme_vars
-        return normalized
-
-    is_default_theme = (
-        str(theme.get('catalog') or '').strip().lower() == 'default'
-        or str(theme.get('key') or '').strip().lower() == 'default:0'
-        or str(theme.get('name') or '').strip() == '[기본] 테마없음'
-    )
-    if not is_default_theme:
-        return theme
-
     for key in ('--body-bg', '--app-bg', '--main-bg'):
         theme_vars[key] = DEFAULT_THEME_PAGE_BACKGROUND
     normalized['vars'] = theme_vars
@@ -165,7 +163,11 @@ def get_active_theme():
         conn.close()
         if not row or not row['value']:
             return None
-        return _normalize_default_theme_background(json.loads(row['value']))
+        theme = json.loads(row['value'])
+        # 예전 테마(번호 체계가 다른 것, 배경 효과가 있던 것)는 더 이상 쓰지 않는다.
+        if not isinstance(theme, dict) or not is_catalog_theme_key(theme.get('key')):
+            return None
+        return _normalize_default_theme_background(theme)
     except Exception:
         return None
 
@@ -197,31 +199,6 @@ def _clean_theme_vars(raw_vars):
             continue
         cleaned[key] = text
     return cleaned
-
-
-def _clean_theme_effect(value):
-    effect = str(value or 'blobs').strip()
-    return effect if re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,48}', effect) else 'blobs'
-
-
-def _custom_theme_dict(row):
-    try:
-        vars_data = json.loads(row['vars_json'] or '{}')
-    except (TypeError, ValueError, json.JSONDecodeError):
-        vars_data = {}
-    return {
-        'id': row['id'],
-        'key': f"custom:{row['id']}",
-        'name': row['name'],
-        'type': row['effect'] or 'blobs',
-        'effect': row['effect'] or 'blobs',
-        'category': row['category'] or 'custom',
-        'catalog': 'custom',
-        'vars': vars_data,
-        'isCustom': True,
-        'created_at': row['created_at'],
-        'updated_at': row['updated_at'] if 'updated_at' in row.keys() else row['created_at'],
-    }
 
 
 def _format_size(size):
@@ -1206,20 +1183,15 @@ def disk_delete():
 
 @admin_bp.route('/themes')
 def themes():
+    """예전 테마관리(사용자 테마 추가 화면)는 없앴다. 새 테마관리 화면으로 보낸다."""
     require_admin()
-    conn = get_db()
-    custom_themes = conn.execute("SELECT * FROM custom_themes ORDER BY id DESC").fetchall()
-    conn.close()
-    return _render('themes', custom_themes=custom_themes)
+    return redirect(url_for('admin.theme_gallery'))
 
 
 @admin_bp.route('/theme')
 def theme_gallery():
     require_admin()
     conn = get_db()
-    custom_rows = conn.execute(
-        "SELECT * FROM custom_themes WHERE enabled=1 ORDER BY updated_at DESC, id DESC"
-    ).fetchall()
     preference_rows = conn.execute('''
         SELECT theme_key, is_favorite, is_hidden
         FROM theme_catalog_preferences
@@ -1232,24 +1204,23 @@ def theme_gallery():
             'is_hidden': bool(row['is_hidden']),
         }
         for row in preference_rows
+        if is_catalog_theme_key(row['theme_key'])
     }
-    return render_template(
-        'theme.html',
-        custom_themes=[_custom_theme_dict(row) for row in custom_rows],
-        theme_preferences=preferences,
-    )
+    return render_template('theme.html', theme_preferences=preferences)
 
 
 @admin_bp.route('/themes/apply', methods=['POST'])
 def apply_theme():
     require_admin()
     data = request.get_json(silent=True) or {}
+    key = str(data.get('key') or '').strip()
+    if not is_catalog_theme_key(key):
+        return jsonify({'status': 'error', 'message': '테마 목록에 없는 테마입니다.'}), 400
     theme = {
-        'key': str(data.get('key') or '')[:120],
-        'name': str(data.get('name') or '사용자 테마')[:160],
-        'index': data.get('index'),
-        'catalog': str(data.get('catalog') or '')[:40],
-        'effect': _clean_theme_effect(data.get('effect') or data.get('type')),
+        'key': key,
+        'name': str(data.get('name') or '테마')[:160],
+        'index': data.get('index') if isinstance(data.get('index'), int) else None,
+        'catalog': 'default' if key == DEFAULT_THEME_KEY else 'theme',
         'vars': _clean_theme_vars(data.get('vars')),
     }
     theme = _normalize_default_theme_background(theme)
@@ -1266,101 +1237,12 @@ def clear_theme():
     return jsonify({'status': 'success'})
 
 
-@admin_bp.route('/themes/custom', methods=['POST'])
-def add_custom_theme():
-    require_admin()
-    data = request.get_json(silent=True) or {}
-    name = str(data.get('name') or '').strip()[:160]
-    vars_data = _clean_theme_vars(data.get('vars'))
-    if not name or not vars_data:
-        return jsonify({'status': 'error', 'message': '테마명과 변수 정보가 필요합니다.'}), 400
-    category = str(data.get('category') or 'custom').strip()
-    if category not in THEME_CATEGORY_NAMES:
-        category = 'custom'
-    conn = get_db()
-    cursor = conn.execute('''
-        INSERT INTO custom_themes (name, effect, category, vars_json, enabled, updated_at)
-        VALUES (?, ?, ?, ?, 1, CURRENT_TIMESTAMP)
-    ''', (name, _clean_theme_effect(data.get('effect')), category, json.dumps(vars_data, ensure_ascii=False)))
-    conn.commit()
-    saved = conn.execute("SELECT * FROM custom_themes WHERE id=?", (cursor.lastrowid,)).fetchone()
-    conn.close()
-    return jsonify({'status': 'success', 'message': '새 테마를 저장했습니다.', 'theme': _custom_theme_dict(saved)})
-
-
-@admin_bp.route('/themes/custom/<int:theme_id>', methods=['PATCH', 'PUT'])
-def update_custom_theme(theme_id):
-    require_admin()
-    data = request.get_json(silent=True) or {}
-    name = str(data.get('name') or '').strip()[:160]
-    vars_data = _clean_theme_vars(data.get('vars'))
-    if not name or not vars_data:
-        return jsonify({'status': 'error', 'message': '테마명과 변수 정보가 필요합니다.'}), 400
-    category = str(data.get('category') or 'custom').strip()
-    if category not in THEME_CATEGORY_NAMES:
-        category = 'custom'
-    conn = get_db()
-    current = conn.execute("SELECT id FROM custom_themes WHERE id=? AND enabled=1", (theme_id,)).fetchone()
-    if not current:
-        conn.close()
-        return jsonify({'status': 'error', 'message': '수정할 테마를 찾을 수 없습니다.'}), 404
-    conn.execute('''
-        UPDATE custom_themes
-        SET name=?, effect=?, category=?, vars_json=?, updated_at=CURRENT_TIMESTAMP
-        WHERE id=?
-    ''', (
-        name,
-        _clean_theme_effect(data.get('effect')),
-        category,
-        json.dumps(vars_data, ensure_ascii=False),
-        theme_id,
-    ))
-    conn.commit()
-    saved = conn.execute("SELECT * FROM custom_themes WHERE id=?", (theme_id,)).fetchone()
-    conn.close()
-    return jsonify({'status': 'success', 'message': '테마를 수정했습니다.', 'theme': _custom_theme_dict(saved)})
-
-
-@admin_bp.route('/themes/custom/<int:theme_id>/delete', methods=['POST'])
-def delete_custom_theme(theme_id):
-    require_admin()
-    conn = get_db()
-    theme = conn.execute("SELECT * FROM custom_themes WHERE id=?", (theme_id,)).fetchone()
-    if not theme:
-        conn.close()
-        return jsonify({'status': 'error', 'message': '삭제할 테마를 찾을 수 없습니다.'}), 404
-    conn.execute("DELETE FROM custom_themes WHERE id=?", (theme_id,))
-    conn.execute(
-        "DELETE FROM theme_catalog_preferences WHERE owner_emp_no=? AND theme_key=?",
-        (_theme_owner(), f'custom:{theme_id}'),
-    )
-    cleared_active = False
-    active_row = conn.execute("SELECT value FROM admin_settings WHERE key='active_theme'").fetchone()
-    if active_row and active_row['value']:
-        try:
-            active_theme = json.loads(active_row['value'])
-        except (TypeError, ValueError, json.JSONDecodeError):
-            active_theme = {}
-        if active_theme.get('key') == f'custom:{theme_id}':
-            conn.execute(
-                "UPDATE admin_settings SET value='', updated_at=CURRENT_TIMESTAMP WHERE key='active_theme'"
-            )
-            cleared_active = True
-    conn.commit()
-    conn.close()
-    return jsonify({
-        'status': 'success',
-        'message': '사용자 제작 테마를 삭제했습니다.',
-        'cleared_active': cleared_active,
-    })
-
-
 @admin_bp.route('/themes/preferences', methods=['POST'])
 def save_theme_preference():
     require_admin()
     data = request.get_json(silent=True) or {}
     theme_key = str(data.get('key') or '').strip()
-    if not re.fullmatch(r'[A-Za-z0-9_.:-]{1,120}', theme_key):
+    if not is_catalog_theme_key(theme_key) or theme_key == DEFAULT_THEME_KEY:
         return jsonify({'status': 'error', 'message': '올바르지 않은 테마 식별값입니다.'}), 400
     favorite = 1 if data.get('is_favorite') else 0
     hidden = 1 if data.get('is_hidden') else 0

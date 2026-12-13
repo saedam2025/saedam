@@ -20,6 +20,7 @@ from email.mime.application import MIMEApplication
 from jinja2 import Template
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
+from . import mail_accounts
 from .ai_mail import _csrf_required, _csrf_token, _owner_emp_no
 from .database import (
     CERTIFICATE_REQUEST_TABLES,
@@ -1218,8 +1219,11 @@ def _send_registered_message(sender, message):
             smtp.close()
 
 
+@mail_accounts.feature('document')
 def send_email_to_instructor(to_email, name, pdf_path, cert_type, sender=None, company=None):
     """작업그룹의 발송계정으로 생성된 증명서를 첨부 발송한다."""
+    # 메일계정 관리에서 증명서 발송 계정을 따로 정해 두었으면 그 계정을 쓴다.
+    sender = mail_accounts.override_sender('document', sender)
     if not to_email or str(to_email).strip() == "":
         return False, "수신자의 이메일 주소가 비어있습니다."
         
@@ -1277,6 +1281,7 @@ def send_email_to_instructor(to_email, name, pdf_path, cert_type, sender=None, c
         except Exception as smtp_err:
             return False, f"서버 거부 (yagmail: {str(yag_err)} / smtplib: {str(smtp_err)})"
 
+@mail_accounts.feature('document')
 def send_admin_alert(name, cert_type, role="강사님", sender_id=None, company_name=''):
     """신청 발생 시 관리자에게 간단 알림"""
     sender = None
@@ -1291,6 +1296,7 @@ def send_admin_alert(name, cert_type, role="강사님", sender_id=None, company_
             sender = dict(row) if row else None
         finally:
             conn.close()
+    sender = mail_accounts.override_sender('document', sender)
     try:
         subject = f"[신청접수] {name} {role} - {cert_type}"
         contents = f"새로운 증명서 신청이 들어왔습니다.\n\n발급회사: {company_name or '기본'}\n신청자: {name} ({role})\n종류: {cert_type}\n인트라넷에서 확인 후 발급해 주세요."
@@ -2275,6 +2281,7 @@ def delete_multiple(kind):
 # 안내 메일 전송 기능 (admin.html 모달 전송용)
 @document_bp.route(f'/{KIND_ROUTE}/send_simple_email', methods=['POST'])
 @cert_kind_required
+@mail_accounts.feature('document')
 def send_simple_email(kind):
     
     to_email = request.form.get('email', '').strip()
@@ -2303,6 +2310,8 @@ def send_simple_email(kind):
         flash('발송 실패: 선택한 작업그룹의 회사 또는 발송계정을 사용할 수 없습니다.')
         return redirect(url_for('document.admin_list', kind=kind))
 
+    override = mail_accounts.override_sender('document', dict(sender_row) if sender_row else None)
+    sender_row = override
     if sender_row:
         try:
             sender = dict(sender_row)

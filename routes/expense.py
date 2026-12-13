@@ -20,6 +20,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from . import mail_accounts
 from .database import get_db
 from .menu_access import INSTRUCTOR_EXPENSE_ACCESS_SESSION, menu_is_allowed
 from .storage import APP_ROOT, EXPENSE_UPLOADS
@@ -391,7 +392,8 @@ def _mail_credentials():
         except Exception:
             pass
 
-    return sender_email, sender_password.replace(' ', '')
+    # 통합관리 > 메일계정 관리에서 이 메뉴의 발송 계정을 따로 정해 두었으면 그 계정을 쓴다.
+    return mail_accounts.override_server_credentials(sender_email, sender_password.replace(' ', ''))
 
 
 def _normalize_existing_expense_totals(conn, report_id=None):
@@ -730,6 +732,7 @@ def _build_expense_archive(report_entries):
     return archive_buffer.getvalue(), archive_name, file_count, missing_files
 
 
+@mail_accounts.feature('expense')
 def _send_expense_archive_email(to_email, archive_bytes, archive_name, reports):
     sender_email, sender_password = _mail_credentials()
     if not sender_email or not sender_password:
@@ -762,15 +765,20 @@ def _send_expense_archive_email(to_email, archive_bytes, archive_name, reports):
     msg.attach(archive_part)
 
     try:
-        with smtplib.SMTP('smtp.gmail.com', 587) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
+        server = mail_accounts.open_smtp(sender_email, sender_password)
+        try:
             server.sendmail(sender_email, to_email, msg.as_string())
+        finally:
+            try:
+                server.quit()
+            except Exception:
+                pass
         return True, ''
     except Exception as exc:
         return False, f"메일 서버 전송 오류: {exc}"
 
 
+@mail_accounts.feature('expense')
 def _send_expense_status_email(report, status_label, note='', items=None):
     to_email = _clean_text(report['submitter_email'] if 'submitter_email' in report.keys() else '')
     if not to_email or '@' not in to_email:
@@ -809,15 +817,20 @@ def _send_expense_status_email(report, status_label, note='', items=None):
     msg.attach(MIMEText(body, 'html'))
 
     try:
-        with smtplib.SMTP('smtp.gmail.com', 587) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
+        server = mail_accounts.open_smtp(sender_email, sender_password)
+        try:
             server.sendmail(sender_email, to_email, msg.as_string())
+        finally:
+            try:
+                server.quit()
+            except Exception:
+                pass
         return True, ''
     except Exception as exc:
         return False, str(exc)
 
 
+@mail_accounts.feature('expense')
 def _send_expense_submission_email(report, items):
     to_email = _clean_text(report.get('submitter_email') if hasattr(report, 'get') else report['submitter_email'])
     if not to_email or '@' not in to_email:
@@ -852,10 +865,14 @@ def _send_expense_submission_email(report, items):
     msg.attach(MIMEText(body, 'html'))
 
     try:
-        with smtplib.SMTP('smtp.gmail.com', 587) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
+        server = mail_accounts.open_smtp(sender_email, sender_password)
+        try:
             server.sendmail(sender_email, to_email, msg.as_string())
+        finally:
+            try:
+                server.quit()
+            except Exception:
+                pass
         return True, ''
     except Exception as exc:
         return False, str(exc)

@@ -47,6 +47,7 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
+from . import mail_accounts
 from .ai_mail import _csrf_token as _shared_sender_csrf_token
 from .ai_mail import _owner_emp_no
 from .database import get_db
@@ -938,6 +939,7 @@ def _mail_from_header(sender: dict, company_name: str = "") -> str:
     return _sender_from_header(sender)
 
 
+@mail_accounts.feature("verified_contract")
 def _send_mail(
     to, subject: str, contents, attachments=None, inline_images=None, from_name: str = ""
 ) -> None:
@@ -947,6 +949,8 @@ def _send_mail(
         row = _active_sender_row(conn)
     finally:
         conn.close()
+    # 통합관리 > 메일계정 관리에서 전자계약 발송 계정을 따로 정해 두었으면 그 계정을 쓴다.
+    row = mail_accounts.override_sender("verified_contract", row)
     if not row:
         raise RuntimeError(
             "인증전자계약 발송계정이 설정되지 않았습니다. 양식관리 > 발송메일계정에서 계정을 등록·선택해 주세요."
@@ -2347,7 +2351,9 @@ def bulk_send_invitations():
             elif not error:
                 if smtp is None and not smtp_setup_error:
                     try:
-                        sender_row = _active_sender_row(conn)
+                        sender_row = mail_accounts.override_sender(
+                            "verified_contract", _active_sender_row(conn)
+                        )
                         if not sender_row:
                             raise RuntimeError(
                                 "인증전자계약 발송계정이 설정되지 않았습니다. "

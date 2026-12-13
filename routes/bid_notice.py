@@ -37,6 +37,7 @@ from flask import Blueprint, jsonify, render_template, request, send_file, sessi
 
 from services import g2b_bid as g2b
 
+from . import mail_accounts
 from .contacts import _mail_credentials
 from .database import get_db
 from .security import admin_required, is_admin_session, load_credential_secret
@@ -84,10 +85,12 @@ RUN_KEEP_DAYS = 60              # 수집 기록은 이 기간이 지나면 새 �
 
 # 담당자가 공고마다 고르는 입찰구분(비어 있으면 '구분선택')과 진행 상태(비어 있으면 '상태선택')
 BID_TYPES = ('입찰예정', '본부입찰', '지점입찰', '입찰제외')
-WORK_STATUSES = ('서류접수완료', '가격투찰완료', '설명회완료', '개찰완료')
-# [현황 요약]의 '투찰 전' 빨간 숫자: 아래 입찰구분이면서 아직 가격투찰(또는 그 뒤 단계)을 하지 않은 마감 전 공고
+WORK_STATUSES = ('가격투찰완료',)
+# [현황 요약]의 '투찰 전' 빨간 숫자: 아래 입찰구분이면서 아직 가격투찰을 하지 않은 마감 전 공고
 WATCH_BID_TYPES = ('입찰예정', '본부입찰', '지점입찰')
-PRICED_STATUSES = ('가격투찰완료', '개찰완료')
+PRICED_STATUSES = ('가격투찰완료',)
+# 진행 상태에서 없앤 값: 개찰완료는 가격투찰완료로 합치고(투찰은 이미 마친 공고), 서류접수완료·설명회완료는 비운다.
+REMOVED_STATUS_TO = {'개찰완료': '가격투찰완료', '서류접수완료': None, '설명회완료': None}
 # 예전에는 진행 상태로 고르던 값 → 입찰구분으로 옮긴다(_add_missing_columns)
 MOVED_TO_BID_TYPE = ('본부입찰', '지점입찰', '입찰제외', '입찰예정')
 
@@ -297,6 +300,9 @@ def _add_missing_columns(conn):
                             bid_type_updated_at = COALESCE(bid_type_updated_at, status_updated_at),
                             work_status = NULL
                       WHERE work_status IN ({marks})''', MOVED_TO_BID_TYPE)
+    # 없앤 진행 상태 값 정리(개찰완료 → 가격투찰완료, 서류접수완료·설명회완료 → 비움)
+    for old, new in REMOVED_STATUS_TO.items():
+        conn.execute('UPDATE bid_notices SET work_status = ? WHERE work_status = ?', (new, old))
     if 'changed_at' not in columns:
         # 열을 처음 붙일 때 예전에 쌓인 정정·취소 이력에서 마지막 소식을 채워 둔다.
         latest = ("FROM bid_notice_events e WHERE e.notice_id = bid_notices.id "
@@ -1085,6 +1091,11 @@ def find_last_year(service_key, row):
     finally:
         conn.close()
 
+    # 1순위: 이미 저장해 둔(보관함 포함) 작년 공고 중 개찰 결과가 있는 것 — 나라장터에 묻지 않고 바로 보여 준다.
+    local = {no: info for no, info in found.items() if info['stored']['result_state']}
+    if local:
+        found = local
+
     if not found:                  # 저장된 작년 공고가 없을 때만 나라장터를 찾아본다(여러 번 조회하므로 시간이 걸린다)
         term = row['matched_keyword'] or '방과후'
         chunk_begin = begin
@@ -1119,11 +1130,11 @@ def find_last_year(service_key, row):
                  'has_result': False, 'error': ''}
         notices.append(entry)
         cached = None
-        if stored is not None and stored['result_state'] and stored['bidders']:
+        if stored is not None and stored['result_state']:
             try:
-                cached = json.loads(stored['bidders'])
+                cached = json.loads(stored['bidders']) if stored['bidders'] else []
             except (TypeError, ValueError):
-                cached = None
+                cached = []
         if isinstance(cached, list):                        # 이미 저장된 결과는 나라장터에 다시 묻지 않는다
             entry['result'] = _result_payload({
                 'state': stored['result_state'], 'winner_name': stored['winner_name'], 'winner_amount': stored['winner_amount'],
@@ -1240,6 +1251,7 @@ def build_mail(rows, test=False):
     return subject, html, text
 
 
+@mail_accounts.feature('bid_notice')
 def _send_mail(recipients, subject, html, text):
     """인트라넷 공용 메일 계정(Gmail)으로 보낸다. 실패하면 예외."""
     sender, password = _mail_credentials()
@@ -1251,10 +1263,14 @@ def _send_mail(recipients, subject, html, text):
     message['Subject'] = str(Header(subject, 'utf-8'))
     message.attach(MIMEText(text, 'plain', 'utf-8'))
     message.attach(MIMEText(html, 'html', 'utf-8'))
-    with smtplib.SMTP('smtp.gmail.com', 587, timeout=30) as server:
-        server.starttls()
-        server.login(sender, password)
+    server = mail_accounts.open_smtp(sender, password)
+    try:
         server.sendmail(sender, recipients, message.as_string())
+    finally:
+        try:
+            server.quit()
+        except Exception:
+            pass
 
 
 def send_update_mail(test=False):
@@ -1417,6 +1433,18 @@ def _to_int(value):
         return None
 
 
+SEARCH_WORD_LIMIT = 20
+
+
+def keyword_words(raw):
+    """목록 검색어를 낱말 목록으로 나눈다(띄어쓰기·쉼표 구분, 중복 제거, 최대 SEARCH_WORD_LIMIT개)."""
+    words = []
+    for word in re.split(r'[\s,，]+', str(raw or '')):
+        if word and word not in words:
+            words.append(word)
+    return words[:SEARCH_WORD_LIMIT]
+
+
 def _list_conditions(get, now, with_region_result=True):
     """목록 조건(보관함·상태 탭·검색어·게시일·진행 상태·지역·결과) → (where 목록, params 목록, status).
 
@@ -1455,12 +1483,14 @@ def _list_conditions(get, now, with_region_result=True):
                      " OR (n.kind = ? AND (n.bid_close >= ? OR (COALESCE(n.bid_close, '') = '' AND n.changed_at >= ?))))")
         params.extend([g2b.KIND_CANCEL, now_text, g2b.KIND_CANCEL, now_text,
                        _stamp(now - timedelta(days=CANCEL_KEEP_DAYS))])
-    keyword = str(get('q') or '').strip()
-    if keyword:
-        like = f'%{keyword}%'
-        where.append('(n.title LIKE ? OR n.school LIKE ? OR n.region LIKE ? OR n.demand_name LIKE ? '
-                     'OR n.bid_no LIKE ? OR n.winner_name LIKE ?)')
-        params.extend([like] * 6)
+    # 검색어: 띄어쓰기·쉼표로 나눈 낱말 중 하나라도 들어 있으면 찾는다(예: '용죽 문발 주곡' → 세 학교 공고 모두)
+    words = keyword_words(get('q'))
+    if words:
+        one = ('(n.title LIKE ? OR n.school LIKE ? OR n.region LIKE ? OR n.demand_name LIKE ? '
+               'OR n.bid_no LIKE ? OR n.winner_name LIKE ?)')
+        where.append('(' + ' OR '.join([one] * len(words)) + ')')
+        for word in words:
+            params.extend([f'%{word}%'] * 6)
     # 게시일 기간
     date_from = _parse_day(get('date_from'))
     date_to = _parse_day(get('date_to'))

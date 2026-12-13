@@ -182,6 +182,7 @@ MENU_GROUPS = (
             ('admin_stats', '이용통계', 'fa-chart-line', 2),
             ('admin_ai_settings', 'AI api설정', 'fa-robot', 2),
             ('admin_solapi_settings', '솔라피설정', 'fa-comment-dots', 2),
+            ('admin_mail_accounts', '메일계정 관리', 'fa-envelope-circle-check', 2),
             ('admin_settings', 'Admin설정', 'fa-user-shield', 2),
             ('exhibition_main', '3D전시장', 'fa-cube', 2),
             ('webtoon_main', 'Webtoon', 'fa-book-open', 2),
@@ -499,6 +500,7 @@ def _admin_menu_key(path):
         ('/admin/menu-permissions', 'admin_menu_permissions'),
         ('/admin/ai-settings', 'admin_ai_settings'),
         ('/admin/solapi-settings', 'admin_solapi_settings'),
+        ('/admin/mail-accounts', 'admin_mail_accounts'),
         ('/admin/boards', 'admin_boards'),
         ('/admin/disk', 'admin_disk'),
         ('/admin/themes', 'admin_themes'),
@@ -712,8 +714,14 @@ def enforce_request_menu_access():
                 or request.accept_mimetypes.best == 'application/json':
             return jsonify({'status': 'error', 'message': message}), 403
         return message, 403
-    # 상단 통합검색창은 센터장 전용모드와 무관하게 자체 메뉴 권한만 따른다.
+    # 통합검색은 인트라넷 전체 메뉴의 자료를 모아 보여 주므로, 담당 센터 업무공간만
+    # 쓰는 센터장 전용모드에서는 상단 검색창이 없고 주소로 직접 불러도 열어 주지 않는다.
     if menu_key == UNIFIED_SEARCH_MENU:
+        if center_director_mode_active():
+            return jsonify({
+                'status': 'error',
+                'message': '센터장은 통합검색을 이용할 수 없습니다.',
+            }), 403
         if menu_is_allowed(menu_key):
             return None
         return jsonify({

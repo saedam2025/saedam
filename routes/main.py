@@ -92,7 +92,76 @@ def get_active_users():
             del active_users[user]
             
     active_user_list.sort()
-    return jsonify({"active_users": active_user_list})
+    return jsonify({
+        "active_users": active_user_list,
+        "counts": _active_user_counts(active_user_list),
+    })
+
+
+# 접속자 구분(메인 한눈에 보기 띠): 레벨 6 이하 = 임직원, 7·8 = 센터장, 9 이상(코디·강사 등) = 기타
+STAFF_MAX_LEVEL = 6
+DIRECTOR_LEVELS = (7, 8)
+
+
+def _active_user_counts(names):
+    """접속 중인 이름들을 임직원·센터장·기타로 나눠 센다(users.level 기준, 같은 이름은 가장 높은 권한(작은 숫자)으로)."""
+    counts = {"staff": 0, "director": 0, "other": 0}
+    if not names:
+        return counts
+    levels = {}
+    conn = get_db()
+    try:
+        marks = ','.join('?' for _ in names)
+        for row in conn.execute(f"SELECT name, level FROM users WHERE name IN ({marks})", list(names)).fetchall():
+            try:
+                level = int(row['level'])
+            except (TypeError, ValueError):
+                level = 99
+            levels[row['name']] = min(level, levels.get(row['name'], 99))
+    except Exception:
+        levels = {}
+    finally:
+        conn.close()
+    for name in names:
+        level = levels.get(name)
+        if level is None or level <= STAFF_MAX_LEVEL:
+            counts["staff"] += 1  # 설정에 없는 계정(admin 등)은 임직원으로 센다
+        elif level in DIRECTOR_LEVELS:
+            counts["director"] += 1
+        else:
+            counts["other"] += 1
+    return counts
+
+
+@main_bp.route('/api/main/today-posts', methods=['GET'])
+def today_posts_count():
+    """오늘(한국시간) 게시판에 등록된 게시물 수. 로그인한 사람이 접근할 수 있는 게시판만 센다."""
+    if not session.get('user_name'):
+        return jsonify({"count": 0}), 401
+    kst = datetime.utcnow() + timedelta(hours=9)
+    start = kst.strftime('%Y-%m-%d 00:00:00')
+    end = (kst + timedelta(days=1)).strftime('%Y-%m-%d 00:00:00')
+    try:
+        user_level = int(session.get('user_level', 99))
+    except (TypeError, ValueError):
+        user_level = 99
+    is_admin = session.get('user_name') == 'admin' or user_level <= 2
+    conn = get_db()
+    try:
+        row = conn.execute(
+            """SELECT COUNT(*) AS cnt FROM board_posts p
+               LEFT JOIN board_config c ON c.name_en = p.board_en
+               WHERE p.created_at >= ? AND p.created_at < ?
+                 AND (? = 1 OR c.lvl_access IS NULL OR ? <= c.lvl_access)""",
+            (start, end, 1 if is_admin else 0, user_level)).fetchone()
+        count = int(row['cnt']) if row else 0
+    except Exception:
+        count = 0
+    finally:
+        conn.close()
+    response = jsonify({"count": count})
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @main_bp.route('/')

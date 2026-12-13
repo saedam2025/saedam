@@ -38,6 +38,7 @@ from .ai_mail import (
     _smtp_error_info,
     _smtp_login,
 )
+from . import mail_accounts
 from .database import get_db
 from .security import has_menu_permission
 from .secure_files import original_filename
@@ -1463,8 +1464,11 @@ def _campaign_update(owner, campaign_id, status):
         conn.close()
 
 
+@mail_accounts.feature('payroll')
 def payroll_worker(app, owner, campaign_id, frame, recipient_ids, send_date, interval, base_url, group, sender):
     status = _status_for(owner)
+    # 통합관리 > 메일계정 관리에서 이 메뉴의 발송 계정을 따로 정해 두었으면 그 계정으로 바꾼다.
+    sender = mail_accounts.override_sender('payroll', sender)
     with app.app_context():
         status['campaign_status'] = 'running'
         _campaign_update(owner, campaign_id, status)

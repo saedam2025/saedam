@@ -12,6 +12,7 @@ from html import escape
 
 from flask import Blueprint, abort, redirect, render_template, render_template_string, request, session, url_for, jsonify
 
+from routes import mail_accounts
 from routes.database import get_db
 
 contacts_bp = Blueprint('contacts', __name__)
@@ -73,7 +74,8 @@ def _mail_credentials():
         except Exception:
             pass
 
-    return sender_email, sender_password.replace(' ', '')
+    # 통합관리 > 메일계정 관리에서 이 메뉴의 발송 계정을 따로 정해 두었으면 그 계정을 쓴다.
+    return mail_accounts.override_server_credentials(sender_email, sender_password.replace(' ', ''))
 
 
 def _decode_card_image(image_data):
@@ -92,6 +94,7 @@ def _decode_card_image(image_data):
         return None, None
 
 
+@mail_accounts.feature('contacts')
 def _send_business_card_email(to_email, card_name, position, department, phone, email, image_data):
     to_email = _clean_text(to_email)
     if not to_email or not re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$', to_email):
@@ -145,10 +148,14 @@ def _send_business_card_email(to_email, card_name, position, department, phone, 
     msg.attach(image_part)
 
     try:
-        with smtplib.SMTP('smtp.gmail.com', 587) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
+        server = mail_accounts.open_smtp(sender_email, sender_password)
+        try:
             server.sendmail(sender_email, to_email, msg.as_string())
+        finally:
+            try:
+                server.quit()
+            except Exception:
+                pass
         return True, ''
     except Exception as exc:
         return False, str(exc)

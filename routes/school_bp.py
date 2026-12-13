@@ -33,6 +33,7 @@ from routes.school_post_confirmation import (
     increment_view_count,
     is_shared_board,
 )
+from routes.center_workspace import CATEGORY_STYLES, build_center_work_status
 from routes.school_team_review import (
     TEAM_REVIEW_CATEGORY,
     TEAM_REVIEW_STATUS,
@@ -754,6 +755,12 @@ def toggle_schools():
 def school_detail(school_key):
     # 기본 접속 메뉴를 'notice'에서 'community'(본부공지사항)로 변경
     requested_category = request.args.get('category')
+    # 학교일정표·지출결의서·학교갤러리는 메뉴 아이콘 아래 화면 안에 끼워 넣어 보여 준다(?view=)
+    embed_view = request.args.get('view', '').strip()
+    if embed_view not in ('calendar', 'gallery', 'expense'):
+        embed_view = ''
+    # 첫 화면 갤러리 사진을 누르면 그 글을 끼워 넣은 갤러리에서 바로 연다(?view=gallery&post_id=)
+    gallery_post_id = request.args.get('post_id', type=int) if embed_view == 'gallery' else None
     page = max(1, request.args.get('page', 1, type=int) or 1)
     search_query = request.args.get('search', '').strip()
 
@@ -806,6 +813,9 @@ def school_detail(school_key):
     if not school_categories:
         conn.close()
         return "접근할 수 있는 센터장 업무 메뉴가 없습니다.", 403
+    if embed_view == 'expense' and not any(cat['id'] == 'expense' for cat in school_categories):
+        conn.close()
+        return "이 센터장 업무 메뉴에 접근할 권한이 없습니다.", 403
 
     all_cat_name_to_id = {cat['name']: cat['id'] for cat in all_school_categories}
     default_board_category = next(
@@ -1145,6 +1155,38 @@ def school_detail(school_key):
     except Exception as e:
         print(f"센터장 이벤트 정보 로드 에러: {e}")
 
+    # 센터장 전용 업무공간 첫 화면의 '업무 현황'(본부공지 확인·접수 처리·다가오는 학교 일정·팀장확인)
+    try:
+        work_status = build_center_work_status(
+            conn, school_id, session.get('emp_no'), school_categories, SCHOOL_CATEGORY_ALIASES,
+            colors=task_category_colors,
+            team_name=(str(team_leader['custom_team'] or '').strip() if team_leader else None),
+            owner_variants=owner_variants, restore=restore_legacy_korean,
+        )
+    except Exception as e:
+        print(f"센터장 업무 현황 로드 에러: {e}")
+        work_status = {
+            'notices': {'count': 0, 'items': []}, 'boards': {'rows': [], 'waiting': 0},
+            'upcoming': {'count': 0, 'items': []}, 'team_review': None,
+            'week': {'days': [], 'range': '', 'total': 0},
+            'has_community': False, 'attention': 0,
+        }
+    today_iso = today_date.isoformat()
+    today_task_count = sum(
+        len(group['events']) for group in weekly_task_groups if group['date'] == today_iso
+    )
+    week_task_count = sum(len(group['events']) for group in weekly_task_groups)
+    # 담당 센터장은 상단 메인메뉴 없이 아이콘 메뉴만 쓴다(본사 직원이 미리 볼 때는 상단 메뉴 유지).
+    center_workspace_only = bool(
+        center_director_mode_active(get_session_user_level(), conn)
+        or (not can_manage_schools()
+            and conn.execute(
+                'SELECT 1 FROM schools WHERE ? IN (center_director_id, center_director_id_2) '
+                'AND COALESCE(is_active, 1) = 1 LIMIT 1',
+                (session.get('emp_no'),),
+            ).fetchone() is not None)
+    )
+
     conn.close()
     
     pagination = {
@@ -1178,6 +1220,16 @@ def school_detail(school_key):
                               school_current_profile_path=(current_user_profile.get('profile_path') or session.get('profile_path') or ''),
                               school_current_profile_icon=(current_user_profile.get('profile_icon') or session.get('profile_icon') or '👤'),
                               center_event=center_event,
+                              work_status=work_status,
+                              category_styles=CATEGORY_STYLES,
+                              today_iso=today_iso,
+                              today_task_count=today_task_count,
+                              week_task_count=week_task_count,
+                              center_workspace_only=center_workspace_only,
+                              embed_view=embed_view,
+                              gallery_post_id=gallery_post_id,
+                              menu_mode=bool(embed_view or requested_category is not None or search_query
+                                             or request.args.get('page') is not None),
                               view_type='detail')
 
 @school_bp.route('/center-weblink-file/<int:link_id>')

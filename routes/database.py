@@ -735,6 +735,25 @@ def purge_legacy_contract_system(conn):
     print(f"[정리] 구 전자계약 데이터 제거: 레코드 {removed_rows}건, PDF {removed_files}개")
 
 
+def retire_legacy_themes(c):
+    """테마 100개 새 카탈로그(2판)로 바뀌면서 예전 테마는 모두 쓰지 않는다. (한 번만 실행)
+
+    - 예전 즐겨찾기·숨김 기록과 강제 적용된 예전 테마를 지운다.
+    - 직접 제작 테마는 데이터를 남기되 사용 안 함(enabled=0)으로 돌려 어디에도 나오지 않게 한다.
+    """
+    already = c.execute("SELECT 1 FROM admin_settings WHERE key='theme_catalog_v2'").fetchone()
+    if already:
+        return False
+    c.execute("DELETE FROM theme_catalog_preferences")
+    c.execute("UPDATE custom_themes SET enabled=0")
+    c.execute("DELETE FROM admin_settings WHERE key='active_theme'")
+    c.execute(
+        "INSERT INTO admin_settings (key, value, updated_at) "
+        "VALUES ('theme_catalog_v2', '1', CURRENT_TIMESTAMP)"
+    )
+    return True
+
+
 def init_db():
     os.makedirs(GALLERY_UPLOADS, exist_ok=True)
     os.makedirs(GALLERY_THUMBS, exist_ok=True)
@@ -1042,6 +1061,8 @@ def init_db():
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (owner_emp_no, theme_key)
     )''')
+
+    retire_legacy_themes(c)
 
     c.execute('''CREATE TABLE IF NOT EXISTS approvals (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

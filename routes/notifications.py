@@ -1,8 +1,11 @@
-from flask import Blueprint, render_template, session
+from flask import Blueprint, render_template, session, jsonify
 from .socketio_ext import socketio
 from .database import get_db
 
 noti_bp = Blueprint('noti', __name__)
+
+# 메인 화면 [내가 결재할 문서] 목록에 보여 줄 최대 건수
+PENDING_DOC_LIMIT = 4
 
 
 @socketio.on('connect', namespace='/notifications')
@@ -21,6 +24,62 @@ def emit_notification_refresh(reason='changed'):
     )
 
 
+# 메인 아이콘 메뉴의 서브메뉴 아이콘에 다는 대기 숫자 뱃지: (메뉴 키, 화면 주소, 세는 방법)
+BADGE_CERT_TABLES = (
+    ('document_instructor', '/document/instructor/admin', 'instructor_certificate_requests'),
+    ('document_employee', '/document/employee/admin', 'employee_certificate_requests'),
+    ('document_excellent', '/document/excellent/admin', 'excellent_certificate_requests'),
+)
+BADGE_CONTRACT_TABLES = (
+    ('verified_contract_instructor', '/verified-contract/instructor/admin', 'instructor_verified_contracts'),
+    ('verified_contract_employee', '/verified-contract/employee/admin', 'employee_verified_contracts'),
+)
+
+
+def _safe_count(conn, sql, params=()):
+    try:
+        row = conn.execute(sql, params).fetchone()
+        return int(row[0] or 0) if row else 0
+    except Exception:
+        return 0
+
+
+@noti_bp.route('/api/main/menu-badges')
+def main_menu_badges():
+    """메인 아이콘 메뉴의 서브메뉴(위성) 아이콘에 달 대기 숫자. 접근 권한이 있는 메뉴만 돌려준다.
+
+    사내결재 = 내가 결재할 문서, 증명서 3종 = 발급 대기, 지출결의 관리 = 결재 대기,
+    강사·임직원 전자계약 = 등록대기·서명대기·만료(계약 화면의 [대기] 합계와 같은 기준).
+    """
+    if not session.get('user_name'):
+        return jsonify({'badges': {}}), 401
+    from .menu_access import menu_is_allowed
+
+    current_user = session.get('user_name', '')
+    badges = {}
+    conn = get_db()
+    try:
+        if menu_is_allowed('approval_main'):
+            badges['/approval'] = _safe_count(
+                conn,
+                "SELECT COUNT(*) FROM approvals WHERE (approver_1 = ? AND status = '대기') OR (approver_2 = ? AND status = '1차승인')",
+                (current_user, current_user))
+        for key, href, table in BADGE_CONTRACT_TABLES:
+            if menu_is_allowed(key):
+                badges[href] = _safe_count(conn, f"SELECT COUNT(*) FROM {table} WHERE status IN ('draft','pending','expired')")
+        for key, href, table in BADGE_CERT_TABLES:
+            if menu_is_allowed(key):
+                badges[href] = _safe_count(conn, f"SELECT COUNT(*) FROM {table} WHERE status = '대기'")
+        if menu_is_allowed('expense_main'):
+            badges['/expense'] = _safe_count(
+                conn, "SELECT COUNT(*) FROM expense_reports WHERE COALESCE(doc_status, '대기') NOT IN ('완료', '반려')")
+    finally:
+        conn.close()
+    response = jsonify({'badges': badges})
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
 @noti_bp.route('/widget/notifications')
 def widget_notifications():
     current_user = session.get('user_name', '배호영') 
@@ -28,6 +87,7 @@ def widget_notifications():
     
     # 기본값 설정
     approval_pending_count = 0
+    approval_pending_docs = []   # 내가 지금 결재해야 할 문서(최근 순 일부)
     approval_draft_count = 0
     expense_wait_count = 0
     school_task_wait_count = 0
@@ -39,6 +99,31 @@ def widget_notifications():
         # 수신대기
         pending = conn.execute("SELECT COUNT(*) FROM approvals WHERE (approver_1 = ? AND status = '대기') OR (approver_2 = ? AND status = '1차승인')", (current_user, current_user)).fetchone()
         approval_pending_count = pending[0] if pending else 0
+
+        # 수신대기 문서 목록: 제목·기안자·종류를 보여 줘서 바로 열 수 있게 한다.
+        if approval_pending_count:
+            doc_rows = conn.execute(
+                """
+                SELECT id, doc_type, title, drafter, status, created_at
+                FROM approvals
+                WHERE (approver_1 = ? AND status = '대기')
+                   OR (approver_2 = ? AND status = '1차승인')
+                ORDER BY created_at DESC, id DESC
+                LIMIT ?
+                """,
+                (current_user, current_user, PENDING_DOC_LIMIT),
+            ).fetchall()
+            approval_pending_docs = [
+                {
+                    'id': row['id'],
+                    'doc_type': row['doc_type'] or '결재',
+                    'title': row['title'] or '(제목 없음)',
+                    'drafter': row['drafter'] or '',
+                    'stage': '2차 결재' if row['status'] == '1차승인' else '1차 결재',
+                    'date': str(row['created_at'] or '')[:10],
+                }
+                for row in doc_rows
+            ]
 
         # 기안함 전체
         draft = conn.execute(
@@ -85,6 +170,7 @@ def widget_notifications():
         conn.close()
 
     # 2. 인증전자계약 미완료 건수 (saedam.db 통합 테이블)
+    c_conn = None
     try:
         c_conn = get_db()
         from .verified_contract_repository import contract_source
@@ -93,11 +179,14 @@ def widget_notifications():
             "WHERE LOWER(COALESCE(status,'')) NOT IN ('completed','signed')"
         ).fetchone()
         contract_miss_count = c_row[0] if c_row else 0
-        c_conn.close()
     except Exception as e:
         print("인증전자계약 DB 조회 오류:", e)
+    finally:
+        if c_conn is not None:
+            c_conn.close()
 
     notification_data = {
+        'approval_docs': approval_pending_docs,
         'approval_vacation': approval_pending_count,
         'approval_draft': approval_draft_count,       
         'board_new': school_task_wait_count,          

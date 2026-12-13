@@ -28,6 +28,7 @@ from flask import Blueprint, current_app, jsonify, render_template, request, sen
 from openpyxl import Workbook, load_workbook
 from PIL import Image, UnidentifiedImageError
 
+from . import mail_accounts
 from .database import AI_MAIL_UPLOADS, get_db
 from .security import load_credential_secret
 from .secure_files import (
@@ -2435,6 +2436,19 @@ def discard_staged_campaign(campaign_id):
         conn.close()
 
 
+def _login_for_worker_sender(sender, password):
+    """발송계정의 메일 서비스(Gmail 이 아니면 ZeptoMail 등)에 맞춰 로그인한다."""
+    try:
+        provider = str(sender['provider'] or 'gmail').strip().lower()
+    except (KeyError, IndexError, TypeError):
+        provider = 'gmail'
+    if provider != 'gmail':
+        from .payroll import _smtp_login_for_sender
+        return _smtp_login_for_sender(sender, password)
+    return _smtp_login(sender['email'], password)
+
+
+@mail_accounts.feature('ai_mail')
 def _send_campaign_worker(app, campaign_id, cancel_event=None):
     cancel_event = cancel_event or threading.Event()
     with app.app_context():
@@ -2451,6 +2465,8 @@ def _send_campaign_worker(app, campaign_id, cancel_event=None):
 
             campaign = conn.execute('SELECT * FROM ai_mail_campaigns WHERE id=?', (campaign_id,)).fetchone()
             sender = conn.execute('SELECT * FROM ai_mail_senders WHERE id=?', (campaign['sender_id'],)).fetchone()
+            # 통합관리 > 메일계정 관리에서 이 메뉴의 발송 계정을 따로 정해 두었으면 그 계정으로 바꾼다.
+            sender = mail_accounts.override_sender('ai_mail', sender)
             recipients = conn.execute('SELECT * FROM ai_mail_campaign_recipients WHERE campaign_id=? ORDER BY id', (campaign_id,)).fetchall()
             attachments = conn.execute('SELECT * FROM ai_mail_campaign_attachments WHERE campaign_id=?', (campaign_id,)).fetchall()
             
@@ -2474,7 +2490,7 @@ def _send_campaign_worker(app, campaign_id, cancel_event=None):
                     except Exception:
                         server = None
                 if not server:
-                    server = _smtp_login(sender['email'], password)
+                    server = _login_for_worker_sender(sender, password)
                     with _worker_lock:
                         _worker_servers[campaign_id] = server
                 return server
