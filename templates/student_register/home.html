@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+{% include 'instructor_hub/_portal_head.html' %}
+<title>{{ link.school_name }} 학생등록</title>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1><small>새담 학생등록</small>{{ link.school_name }}</h1>
+    <form method="post" action="{{ url_for('student_register.logout', token=token) }}">
+      <button class="btn sm" type="submit">나가기</button>
+    </form>
+  </div>
+
+  {% for category, message in messages %}<div class="msg {{ category }}" style="white-space:pre-line">{{ message }}</div>{% endfor %}
+
+  {% if not classes %}
+  <section class="card"><p class="hint" style="margin:0">아직 만들어진 강의반이 없습니다. 본사 담당자가 강의반을 만든 뒤에 학생을 등록할 수 있어요.</p></section>
+  {% else %}
+  <section class="card">
+    <h2>강의반 고르기</h2>
+    <p class="hint">학생을 등록할 강의반을 고르세요. 이미 등록된 학생을 다시 넣어도 중복되지 않습니다.</p>
+    <form method="get">
+      <select name="class" onchange="this.form.submit()" aria-label="강의반">
+        {% for c in classes %}<option value="{{ c.id }}" {{ 'selected' if current and c.id == current.id }}>{{ c.class_name }}{% if c.department %} ({{ c.department }}){% endif %} · {{ c.counts.students }}명</option>{% endfor %}
+      </select>
+      <noscript><button class="btn block" type="submit" style="margin-top:8px">선택</button></noscript>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>{{ current.class_name }} · 학생 등록</h2>
+    <p class="hint">보호자 휴대폰번호는 출석 알림과 학생 본인확인(뒷 4자리)에 쓰입니다.</p>
+    <form method="post" action="{{ url_for('student_register.save_students', token=token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <input type="hidden" name="class_id" value="{{ current.id }}">
+      <input type="hidden" name="action" value="add">
+      <div class="row">
+        <div><label>학생 이름</label><input type="text" name="name" maxlength="40" required autocomplete="off"></div>
+        <div><label>학년</label><input type="text" name="grade" maxlength="10" placeholder="예) 3" autocomplete="off"></div>
+        <div><label>반</label><input type="text" name="classroom" maxlength="10" placeholder="예) 2" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div><label>보호자 이름</label><input type="text" name="guardian_name" maxlength="40" placeholder="비워 두면 ‘학생이름 보호자’" autocomplete="off"></div>
+        <div><label>보호자 휴대폰번호</label><input type="tel" name="guardian_phone" inputmode="numeric" placeholder="010-0000-0000" required autocomplete="off"></div>
+      </div>
+      <button class="btn primary block" type="submit" style="margin-top:14px">학생 등록</button>
+    </form>
+    <details style="margin-top:14px">
+      <summary style="cursor:pointer;font-weight:900;color:var(--accent)">여러 명을 한꺼번에 등록</summary>
+      <form method="post" action="{{ url_for('student_register.save_students', token=token) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="class_id" value="{{ current.id }}">
+        <input type="hidden" name="action" value="bulk">
+        <p class="hint" style="margin-top:8px">한 줄에 한 명씩: 학생명, 학년, 반, 보호자명, 보호자연락처 (엑셀에서 복사해 붙여넣어도 됩니다). 한 줄이라도 틀리면 아무도 등록하지 않고 틀린 줄을 알려 드려요.</p>
+        <textarea name="text" placeholder="김하늘, 3, 2, 김민수, 010-1234-5678"></textarea>
+        <button class="btn primary block" type="submit" style="margin-top:10px">한꺼번에 등록</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>등록된 학생 {{ students|length }}명</h2>
+    <p class="hint">잘못 넣은 학생을 고치거나 빼야 하면 본사 담당자에게 알려 주세요.</p>
+    {% for student in students %}
+    <div style="border-top:1px solid var(--line);padding:9px 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">
+      <strong>{{ student.name }}</strong>
+      <span class="muted">{{ student.grade }}{% if student.grade %}학년{% endif %} {{ student.classroom }}{% if student.classroom %}반{% endif %}</span>
+    </div>
+    {% else %}
+    <p class="hint" style="margin:0">아직 등록된 학생이 없습니다.</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+<script>
+// 같은 버튼을 두 번 눌러 학생이 중복으로 들어가는 일을 막는다.
+document.querySelectorAll('form[method=post]').forEach(form => form.addEventListener('submit', () => {
+  const button = form.querySelector('button[type=submit]');
+  if (button) setTimeout(() => { button.disabled = true; }, 0);
+}));
+</script>
+</body>
+</html>

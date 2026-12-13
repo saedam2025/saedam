@@ -6,7 +6,7 @@
 <section class="ih-section">
   <div class="ih-listhead">
     <h2>강의반 ({{ classes|length }}개)</h2>
-    <span class="ih-sub">강의반·강사·수강생은 이 화면에서만 입력합니다. 출석 확인·QR·월별 출석부는 [학생출석관리]에서 봅니다.</span>
+    <span class="ih-sub">강의반과 강사 연결은 이 화면에서, 학생 등록은 [학생등록] 탭에서 합니다. 출석 확인·QR·월별 출석부는 [학생출석관리]에서 봅니다.</span>
   </div>
   <div style="overflow-x:auto">
   <table class="ih-table">
@@ -35,7 +35,7 @@
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="6" class="ih-hint" style="padding:22px 12px">아직 과목이 없습니다. 아래 [과목 만들기]로 하나씩 만들거나, [엑셀로 한 번에 등록]에서 과목·학생을 한꺼번에 올려 주세요.</td></tr>
+    <tr><td colspan="6" class="ih-hint" style="padding:22px 12px">아직 과목이 없습니다. 아래 [과목 만들기]로 하나씩 만들거나, [학생등록] 탭의 엑셀로 과목·학생을 한꺼번에 올려 주세요.</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -125,46 +125,14 @@
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="6" class="ih-hint" style="padding:22px 12px">아직 수강생이 없습니다. 아래에서 한 명씩 또는 여러 명을 한꺼번에 등록해 주세요.</td></tr>
+    <tr><td colspan="6" class="ih-hint" style="padding:22px 12px">아직 수강생이 없습니다. [학생등록] 탭에서 한 명씩 또는 여러 명을 한꺼번에 등록해 주세요.</td></tr>
     {% endfor %}
     </tbody>
   </table>
   </div>
 
-  <details class="ih-way" open style="margin-top:16px">
-    <summary>학생 한 명 등록</summary>
-    <div class="body">
-      <form method="post" action="{{ url_for('support_hub.save_student', class_id=current.id) }}" class="ih-row">
-        <label>학생 이름 *<input class="ih-input" type="text" name="name" required maxlength="40" autocomplete="off"></label>
-        <label>학년<input class="ih-input" type="text" name="grade" maxlength="10" placeholder="3" style="width:90px" autocomplete="off"></label>
-        <label>반<input class="ih-input" type="text" name="classroom" maxlength="10" placeholder="2" style="width:90px" autocomplete="off"></label>
-        <label>보호자명<input class="ih-input" type="text" name="guardian_name" maxlength="40" placeholder="예) 김민준 어머니" autocomplete="off"></label>
-        <label>보호자 휴대폰 *<input class="ih-input" type="tel" name="guardian_phone" required placeholder="010-0000-0000" autocomplete="off"></label>
-        <button class="ih-btn primary" type="submit">등록</button>
-      </form>
-    </div>
-  </details>
-  <details class="ih-way">
-    <summary>여러 명 붙여넣기 (엑셀에서 복사해 붙여 넣어도 됩니다)</summary>
-    <div class="body">
-      <form method="post" action="{{ url_for('support_hub.bulk_students', class_id=current.id) }}">
-        <p class="ih-hint">한 줄에 한 명씩 <b>학생명, 학년, 반, 보호자명, 보호자연락처</b> 순서로 적어 주세요. 하나라도 틀리면 아무도 등록하지 않고 틀린 줄을 알려 드립니다. (한 번에 300명까지)</p>
-        <textarea name="text" placeholder="김민준, 3, 2, 김민준 어머니, 010-1234-5678&#10;이서연, 1, 4, 이서연 아버지, 01098765432"></textarea>
-        <div style="margin-top:8px"><button class="ih-btn primary" type="submit">붙여넣은 명단 등록</button></div>
-      </form>
-    </div>
-  </details>
+  <p class="ih-hint" style="margin:14px 0 0">학생을 새로 등록하는 곳은 <a href="{{ url_for('support_hub.admin_page', tab='students', school=selected.name, **{'class': current.id}) }}"><b>학생등록</b> 탭</a>입니다. 본사에서 직접 등록하거나 강사에게 학생등록 링크를 보낼 수 있어요.</p>
 </section>
 {% endif %}
 
-<details class="ih-section">
-  <summary><i class="fa-solid fa-file-excel"></i> 엑셀로 학교 전체 과목·학생을 한 번에 등록</summary>
-  <form method="post" enctype="multipart/form-data" action="{{ url_for('support_hub.import_roster_route') }}" class="ih-row mid" style="margin-top:14px">
-    <input type="hidden" name="school_name" value="{{ selected.name }}">
-    <input class="ih-input" type="file" name="file" accept=".xlsx" required>
-    <button class="ih-btn primary" type="submit"><i class="fa-solid fa-upload"></i> 올려서 등록</button>
-    <a class="ih-btn" href="{{ url_for('support_hub.roster_template') }}"><i class="fa-solid fa-download"></i> 엑셀 양식 받기</a>
-  </form>
-  <p class="ih-hint" style="margin:10px 0 0">한 줄이 학생 한 명·과목 하나입니다. 같은 이름의 과목이 이미 있으면 그 과목에 더하고 없으면 새로 만듭니다. 한 번에 {{ max_roster_rows }}줄까지, 하나라도 틀리면 아무것도 등록하지 않고 틀린 줄을 알려 드려요. (.xlsx만 가능)</p>
-</details>
 {% endif %}

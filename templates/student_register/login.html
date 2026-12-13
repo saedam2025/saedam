@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+{% include 'instructor_hub/_portal_head.html' %}
+<title>학생등록</title>
+</head>
+<body>
+<div class="wrap" style="max-width:460px;padding-top:9vh">
+  {% if invalid %}
+  <div class="card" style="text-align:center">
+    <h2>사용할 수 없는 링크입니다</h2>
+    <p class="hint">링크가 바뀌었거나 사용이 중지되었습니다. 본사 담당자에게 새 링크를 요청해 주세요.</p>
+  </div>
+  {% else %}
+  <div class="card">
+    <p class="muted" style="margin:0 0 4px;font-weight:900;color:var(--accent)">새담 학생등록</p>
+    <h2 style="font-size:1.4rem">{{ link.school_name }}</h2>
+    <p class="hint">문자로 받은 6자리 숫자 비밀번호를 입력하면 이 학교 강의반의 학생을 등록할 수 있습니다.</p>
+    {% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+    <form method="post" autocomplete="off">
+      <label for="pw">비밀번호 (숫자 6자리)</label>
+      <input id="pw" type="password" name="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required autofocus>
+      <button class="btn primary block" type="submit" style="margin-top:16px">들어가기</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

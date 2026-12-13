@@ -1,0 +1,58 @@
+{% from 'support_hub/_macros.html' import show_switch with context %}
+<section class="ih-section">
+  <div class="ih-listhead" style="margin-bottom:6px">
+    <h2>{{ selected.name }} · 담당강사안내</h2>
+    <span class="ih-hint" style="margin:0">입력 {{ filled_count }}/{{ teachers|length }}명</span>
+  </div>
+  <p class="ih-hint">학부모가 휴대폰에서 [담당강사안내]를 열면 자녀가 등록된 강의부서의 강사 사진과 소개글이 보입니다.
+    <b>강사는 이 내용에 접근하거나 고칠 수 없고, 본사가 이 화면에서 직접 올리고 고칩니다.</b> 저장하면 승인 없이 곧바로 학부모 화면에 보여요.</p>
+  {% if portal %}
+  {{ show_switch(portal, 'profile', '학부모 화면에 담당강사안내 보이기', '꺼 두면 학부모 화면의 [담당강사안내] 메뉴가 사라집니다. (사진·소개글은 지워지지 않아요)', portal.show_profile) }}
+  {% else %}
+  <p class="ih-hint" style="margin:0">이 학교에는 아직 학부모 포털이 없어요. 포털을 만들면 학부모 화면에 보이게 할 수 있습니다. <a href="{{ url_for('support_hub.admin_page', tab='portal', school=selected.name) }}">학부모 안내 탭으로</a></p>
+  {% endif %}
+</section>
+
+{% for r in teachers %}
+{% set p = r.profile %}
+<div class="ih-tc {{ 'wait' if p.waiting }}" id="t{{ r.account_id }}">
+  <div class="who">
+    <b>{{ r.name }}{% if not r.is_active %} <span class="ih-badge off">중지</span>{% endif %}</b>
+    <span>{{ r.departments|join(' · ') or '강의부서 없음' }}</span><span>{{ r.phone }}</span>
+    {% if p.waiting %}<span class="ih-st pending">공개 대기</span>{% elif p.has_content %}<span class="ih-st approved">학부모에게 보임</span>{% else %}<span class="ih-st">아직 입력 안 함</span>{% endif %}
+    {% if p.updated_at %}<span style="margin-top:4px">{{ p.updated_at }} 저장</span>{% endif %}
+  </div>
+  <div class="edit">
+    {% if p.waiting %}
+    <div class="wait-note">
+      <span>예전에 강사가 올려 공개를 기다리던 내용이에요. 아래 내용을 확인하고 고친 뒤 [저장]하면 공개됩니다.</span>
+      <form method="post" class="ih-inline" action="{{ url_for('support_hub.publish_teacher_profile', account_id=r.account_id) }}">
+        <input type="hidden" name="next" value="{{ here }}#t{{ r.account_id }}"><input type="hidden" name="school_name" value="{{ selected.name }}">
+        <button class="ih-btn sm" type="submit">그대로 공개하기</button>
+      </form>
+    </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="edit" action="{{ url_for('support_hub.save_teacher_profile', account_id=r.account_id) }}" data-busy="저장하는 중…">
+      <input type="hidden" name="next" value="{{ here }}#t{{ r.account_id }}"><input type="hidden" name="school_name" value="{{ selected.name }}">
+      <div class="photo">
+        {% if p.has_photo %}<a href="{{ url_for('instructor_hub.admin_photo', account_id=r.account_id, which=p.which) }}" target="_blank" rel="noopener"><img loading="lazy" alt="{{ r.name }} 사진" src="{{ url_for('instructor_hub.admin_photo', account_id=r.account_id, which=p.which) }}?t={{ p.updated_at }}"></a>
+        {% else %}<span class="none"><i class="fa-solid fa-user"></i></span>{% endif %}
+        <div class="pick">
+          <label class="ih-sub" for="photo{{ r.account_id }}">사진 {{ '(바꾸려면 새 사진 선택)' if p.has_photo else '(JPG·PNG, 10MB까지)' }}</label>
+          <input id="photo{{ r.account_id }}" class="ih-input" type="file" name="photo" accept="image/*">
+          {% if p.has_photo %}<label class="ih-check"><input type="checkbox" name="remove_photo" value="1"> 사진 지우기</label>{% endif %}
+        </div>
+      </div>
+      <div class="ih-field"><label for="bio{{ r.account_id }}">소개글 <span class="ih-sub">(학부모에게 보여요)</span></label>
+        <textarea id="bio{{ r.account_id }}" name="bio" maxlength="{{ bio_limit }}" data-count placeholder="예) 방과후 로봇코딩을 5년째 가르치고 있습니다. 아이들이 스스로 만들어 보는 수업을 합니다.">{{ p.bio }}</textarea>
+      </div>
+      <div class="foot">
+        <button class="ih-btn primary" type="submit"><i class="fa-solid fa-check"></i> 저장</button>
+        <span class="count"><span data-counter>0</span>/{{ bio_limit }}자</span>
+      </div>
+    </form>
+  </div>
+</div>
+{% else %}
+<section class="ih-section"><p class="ih-hint" style="margin:0">이 학교에 등록된 강사가 아직 없습니다. <a href="{{ url_for('support_hub.admin_page', tab='instructors', school=selected.name) }}">강사 등록·관리</a> 탭에서 강사를 등록해 주세요.</p></section>
+{% endfor %}

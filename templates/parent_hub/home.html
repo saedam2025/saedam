@@ -15,14 +15,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="새담학부모">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/parent_hub.css') }}?v=20261012">
-    {% if design_css %}<link rel="stylesheet" href="{{ url_for('static', filename=design_css) }}?v=20261012">{% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/parent_hub.css') }}?v=20261020">
+    {% if design_css %}<link rel="stylesheet" href="{{ url_for('static', filename=design_css) }}?v=20261020">{% endif %}
 </head>
 <body class="ph-d-{{ design|default('classic') }}">
 {% set status_class = {'출석': 'ok', '지각': 'late', '결석': 'absent'} %}
 {# 미리보기(demo)에서는 링크가 예시 화면 안에서만 이동한다. #}
-{% macro home_link(tab, child=none, month=none) %}{% if demo %}{{ url_for('parent_hub.admin_design_preview', portal_id=demo_portal_id, design=design, tab=tab, child=child, month=month) }}{% else %}{{ url_for('parent_hub.parent_home', token=token, tab=tab, child=child, month=month) }}{% endif %}{% endmacro %}
+{% macro home_link(tab, child=none, month=none, cat=none) %}{% if demo %}{{ url_for('parent_hub.admin_design_preview', portal_id=demo_portal_id, design=design, tab=tab, child=child, month=month, cat=cat) }}{% else %}{{ url_for('parent_hub.parent_home', token=token, tab=tab, child=child, month=month, cat=cat) }}{% endif %}{% endmacro %}
 {% macro tab_url(key) %}{{ home_link(key) }}{% endmacro %}
+{# 수업안내 파일: 학부모는 개인 주소 아래로, 미리보기(직원)는 직원용 주소로 연다. #}
+{% macro lesson_url(file, page=none) %}{% if demo %}{{ url_for('lesson_info.admin_file', file_id=file.id, page=page) }}{% else %}{{ url_for('lesson_info.parent_file', token=token, file_id=file.id, page=page) }}{% endif %}{% endmacro %}
 
 {% macro ring(rate) %}
   {% if rate is none %}<div class="ph-ring none" style="--p:0" aria-label="출석률 기록 없음"><span>기록<br>없음</span></div>
@@ -53,7 +55,7 @@
     <a class="ph-brand" href="{{ tab_url('home') }}"><span class="ph-mark">S</span><span><b>새담 방과후학교</b><small>학부모 홈</small></span></a>
     <nav class="ph-nav" aria-label="학부모 메뉴">
         {% for key, label, icon in tabs %}
-        <a class="{{ 'on' if tab == key }}" href="{{ tab_url(key) }}"{% if tab == key %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}"></i><span>{{ label }}</span></a>
+        <a class="{{ 'on' if tab == key }}" href="{{ tab_url(key) }}"{% if tab == key %} aria-current="page"{% endif %}><i class="fa-solid {{ icon }}"></i><span{% if label|length > 4 %} class="long"{% endif %}>{{ label }}</span></a>
         {% endfor %}
     </nav>
     <div class="ph-who"><b style="color:var(--ph-ink)">{{ guardian_name }} 학부모님</b><span>다른 사람이 쓰는 기기라면 이 주소를 공유하지 마세요.</span></div>
@@ -117,15 +119,58 @@
     {% endif %}
 
     <div class="ph-cols">
-        {% if push.registered %}{{ push_card() }}{% endif %}
         <section class="ph-card">
-            <h2>최근 알림</h2>
-            {% for item in notices %}
-            <article class="ph-notice"><div class="head"><span>{{ item.kind }}</span><time>{{ item.created_at[:16] }}</time></div><h3>{{ item.title }}</h3><p>{{ item.body }}</p></article>
-            {% else %}<p class="ph-empty">아직 받은 알림이 없습니다.</p>{% endfor %}
-            {% if notices %}<a class="ph-btn ghost sm" href="{{ tab_url('notices') }}">알림 모두 보기</a>{% endif %}
+            <h2><i class="fa-solid fa-clipboard-list" style="color:var(--ph-orange)"></i> 수업안내</h2>
+            {% for post in lessons %}
+            <a class="ph-lesson-row" href="{{ tab_url('lessons') }}#lesson{{ post.id }}">
+                <span class="ph-chip info">{{ post.category_label }}</span><b>{{ post.title }}</b>{% if post.is_new %}<span class="ph-new">N</span>{% endif %}<time>{{ post.date[5:]|replace('-', '.') }}</time></a>
+            {% else %}<p class="ph-empty">아직 올라온 수업안내가 없어요.</p>{% endfor %}
+            {% if lessons %}<a class="ph-btn ghost sm" href="{{ tab_url('lessons') }}" style="margin-top:12px">수업안내 모두 보기</a>{% endif %}
         </section>
+        {% if push.registered %}{{ push_card() }}{% endif %}
     </div>
+
+{# ================================================================ 수업안내 #}
+{% elif tab == 'lessons' %}
+    <section class="ph-greet" style="margin-bottom:14px"><h1>수업안내</h1><p>학교 방과후 시간표 · 안내장 · 소식지를 확인하세요.</p></section>
+    {% if lesson_categories|length > 1 %}
+    <nav class="ph-pills" aria-label="종류 선택">
+        <a class="{{ 'on' if not lesson_category }}" href="{{ tab_url('lessons') }}">전체</a>
+        {% for key, label, icon in lesson_categories %}<a class="{{ 'on' if lesson_category == key }}" href="{{ home_link('lessons', cat=key) }}"><i class="fa-solid {{ icon }}"></i> {{ label }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    {% for post in lessons %}
+    <article class="ph-card ph-lesson" id="lesson{{ post.id }}">
+        <div class="ph-lesson-head">
+            <span class="ph-chip info"><i class="fa-solid {{ post.icon }}"></i> {{ post.category_label }}</span>
+            {% if post.pinned %}<span class="ph-chip"><i class="fa-solid fa-thumbtack"></i> 고정</span>{% endif %}
+            {% if post.is_new %}<span class="ph-new">NEW</span>{% endif %}
+            <time>{{ post.date|replace('-', '.') }}</time>
+        </div>
+        <h2>{{ post.title }}</h2>
+        {% if multi_school %}<p class="ph-lesson-school">{{ post.school_name }}</p>{% endif %}
+        {% if post.body %}<div class="ph-lesson-body">{{ post.body|urlize(target='_blank', rel='noopener') }}</div>{% endif %}
+        {% for file in post.files %}
+        {% if file.kind == 'image' %}
+        <a class="ph-lesson-img" href="{{ lesson_url(file) }}" target="_blank" rel="noopener"><img src="{{ lesson_url(file) }}" alt="{{ post.title }} 그림 {{ loop.index }}" width="{{ file.width }}" height="{{ file.height }}" loading="lazy"></a>
+        {% else %}
+        <div class="ph-lesson-pdf">
+            {% if file.pages %}
+            {% set first = file.pages[0] %}
+            <a class="ph-lesson-img" href="{{ lesson_url(file, 1) }}" target="_blank" rel="noopener"><img src="{{ lesson_url(file, 1) }}" alt="{{ file.name }} 1쪽" width="{{ first.width }}" height="{{ first.height }}" loading="lazy"></a>
+            {% if file.pages|length > 1 %}
+            <details>
+                <summary>나머지 {{ file.pages|length - 1 }}쪽 더 보기</summary>
+                {% for page in file.pages[1:] %}<a class="ph-lesson-img" href="{{ lesson_url(file, page.no) }}" target="_blank" rel="noopener"><img src="{{ lesson_url(file, page.no) }}" alt="{{ file.name }} {{ page.no }}쪽" width="{{ page.width }}" height="{{ page.height }}" loading="lazy"></a>{% endfor %}
+            </details>
+            {% endif %}
+            {% endif %}
+            <a class="ph-btn ghost sm" href="{{ lesson_url(file) }}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> PDF 파일 열기 <small>{{ file.name }}</small></a>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </article>
+    {% else %}<section class="ph-card"><p class="ph-empty">아직 올라온 수업안내가 없어요.<br>학교 시간표나 안내장이 올라오면 여기에서 볼 수 있어요.</p></section>{% endfor %}
 
 {# ================================================================ 출석 #}
 {% elif tab == 'attendance' %}
@@ -194,7 +239,7 @@
 
 {# ================================================================ 강사 #}
 {% elif tab == 'teachers' %}
-    <section class="ph-greet" style="margin-bottom:14px"><h1>우리 아이 강사님</h1><p>자녀가 등록된 강의부서의 강사님을 소개해요.</p></section>
+    <section class="ph-greet" style="margin-bottom:14px"><h1>담당강사</h1><p>자녀가 등록된 강의부서의 강사님을 소개해요.</p></section>
     {% for group in teachers %}
     <section class="ph-card">
         <div class="ph-child-head">
@@ -237,7 +282,7 @@
 
 {# ================================================================ 교실안내 #}
 {% elif tab == 'guide' %}
-    <section class="ph-greet" style="margin-bottom:14px"><h1>3D 교실 안내</h1><p>정문에서 교실까지 가는 길을 3D 안내도로 확인하세요. 화면을 끌어 돌리고 두 손가락으로 확대할 수 있어요.</p></section>
+    <section class="ph-greet" style="margin-bottom:14px"><h1>교실안내</h1><p>정문에서 교실까지 가는 길을 3D 안내도로 확인하세요. 화면을 끌어 돌리고 두 손가락으로 확대할 수 있어요.</p></section>
     {% for guide in guides %}
     <section class="ph-card">
         <h2>{{ guide.school }}</h2>
@@ -254,15 +299,6 @@
     </section>
     {% else %}<section class="ph-card"><p class="ph-empty">공개 중인 교실 안내가 아직 없어요.</p></section>{% endfor %}
 
-{# ================================================================ 알림 #}
-{% else %}
-    {{ push_card() }}
-    <section class="ph-card">
-        <h2>받은 알림</h2>
-        {% for item in notices %}
-        <article class="ph-notice"><div class="head"><span>{{ item.kind }}</span><time>{{ item.created_at[:16] }}</time></div><h3>{{ item.title }}</h3><p>{{ item.body }}</p></article>
-        {% else %}<p class="ph-empty">아직 받은 알림이 없습니다.</p>{% endfor %}
-    </section>
 {% endif %}
 
     <p class="ph-privacy">이 페이지는 확인된 보호자 전용이에요. 주소를 다른 사람에게 전달하지 마세요.</p>

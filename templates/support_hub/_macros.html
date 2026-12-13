@@ -14,3 +14,24 @@
   <button class="ih-btn sm {{ cls }}" type="submit">{{ label }}</button>
 </form>
 {% endmacro %}
+
+{# 학부모 화면에 보일지(켬/끔)만 바꾸는 한 줄 스위치: 담당강사안내·e리플렛·3D 교실안내 화면에서 쓴다 #}
+{% macro show_switch(portal, item, title, desc, on) %}
+<div class="ih-switch">
+  <div class="txt"><b>{{ title }} <span class="ih-badge {{ 'ok' if on else 'off' }}">{{ '보임' if on else '숨김' }}</span></b><span>{{ desc }}</span></div>
+  <form method="post" class="ih-inline" action="{{ url_for('parent_hub.admin_set_show', portal_id=portal.id) }}">
+    <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="item" value="{{ item }}"><input type="hidden" name="value" value="{{ 0 if on else 1 }}">
+    <button class="ih-btn sm {{ '' if on else 'primary' }}" type="submit">{{ '숨기기' if on else '보이게 하기' }}</button>
+  </form>
+</div>
+{% endmacro %}
+
+{# 학교 포털이 없을 때 만드는 단추 #}
+{% macro create_portal_button() %}
+{% if selected.matched %}
+<form method="post" action="{{ url_for('parent_hub.admin_create_portals') }}">
+  <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="school_name" value="{{ selected.name }}">
+  <button class="ih-btn primary" type="submit"><i class="fa-solid fa-plus"></i> {{ selected.name }} 학부모 포털 만들기</button>
+</form>
+{% else %}<p class="ih-hint" style="margin:0">[학교업무공간]에 등록된 학교만 포털을 만들 수 있습니다.</p>{% endif %}
+{% endmacro %}

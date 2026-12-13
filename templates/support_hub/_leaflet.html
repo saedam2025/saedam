@@ -1,0 +1,117 @@
+{% from 'support_hub/_macros.html' import show_switch, create_portal_button with context %}
+{% if not portal %}
+<section class="ih-section">
+  <h2>학교 e리플렛</h2>
+  <p class="ih-hint">e리플렛은 학부모 포털에 실립니다. 먼저 이 학교의 학부모 포털을 만들어 주세요.</p>
+  {{ create_portal_button() }}
+</section>
+{% else %}
+
+<section class="ih-section">
+  <div class="ih-listhead" style="margin-bottom:6px">
+    <h2>학교 e리플렛 <span class="ih-badge {{ 'ok' if portal.show_leaflet else 'off' }}">{{ '학부모에게 보임' if portal.show_leaflet else '학부모 화면에서 숨김' }}</span></h2>
+    <span class="ih-hint" style="margin:0">총 {{ total_pages }}쪽</span>
+  </div>
+  <p class="ih-hint">학부모에게는 <b>본사 앞쪽 → 강사별 홍보 쪽 → 본사 뒤쪽</b> 순서로 한 권으로 보입니다. 앞·뒤쪽과 강사별 홍보 쪽은 모두 <b>본사가 이 화면에서 올리고 고칩니다.</b> 강사는 올리거나 고칠 수 없어요.</p>
+
+  <div class="ih-linkbox">
+    <div class="ih-hint" style="margin:0"><a href="{{ preview_url }}" target="_blank" rel="noopener" title="새 창에서 펼쳐 보기"><i class="fa-solid fa-book-open" style="font-size:3.2rem;display:block;width:120px;height:120px;line-height:120px;text-align:center;border:1px solid var(--ih-border);border-radius:12px;background:var(--ih-surface)"></i></a></div>
+    <div>
+      <b style="font-weight:500">e리플렛 링크</b>
+      <div class="url">{{ leaflet_url }}</div>
+      <div class="ih-row mid">
+        <button class="ih-btn sm primary" type="button" data-copy="{{ leaflet_url }}">링크 복사</button>
+        <a class="ih-btn sm" href="{{ preview_url }}" target="_blank" rel="noopener"><i class="fa-solid fa-book-open"></i> 합쳐진 리플렛 미리보기</a>
+      </div>
+      <p class="ih-hint" style="margin:8px 0 0">이 링크는 학부모 포털의 주소 아래에 있어서, 아래 [보이기] 설정이 <b>숨김</b>이거나 포털을 <b>비공개</b>로 하거나 포털 링크를 재발급하면 열리지 않아요(미리보기도 같습니다). 학부모에게는 [학부모 안내] 탭의 포털 링크 하나만 나눠 주면 됩니다.</p>
+    </div>
+  </div>
+  <div style="margin-top:14px">
+    {{ show_switch(portal, 'leaflet', '학부모 화면에 e리플렛 보이기', '꺼 두면 학부모 화면의 [리플렛] 메뉴가 사라집니다. (올린 쪽은 지워지지 않아요)', portal.show_leaflet) }}
+  </div>
+  <div class="ih-toc" style="margin-top:14px">
+    {% for item in toc %}<span>{{ loop.index }}. {{ item.title }} · {{ item.count }}쪽</span>{% else %}<span>아직 올라온 쪽이 없어요</span>{% endfor %}
+  </div>
+</section>
+
+{% macro hq_section(section) %}
+<section class="ih-section">
+  <h2>{{ '본사 ' ~ sections[section] }}</h2>
+  <p class="ih-hint">{{ '강사 홍보 앞에 붙는 쪽입니다. 표지, 학교·새담 소개, 운영 안내 등을 올려 주세요.' if section == 'front' else '강사 홍보 뒤에 붙는 쪽입니다. 신청 방법, 문의처, 마무리 안내 등을 올려 주세요.' }} (최대 {{ max_pages }}쪽)</p>
+  {% if hq[section] %}
+  <div class="ih-thumbs">
+    {% for page in hq[section] %}
+    <div class="ih-thumb">
+      <img loading="lazy" src="{{ url_for('parent_hub.admin_leaflet_image', page_id=page.id) }}" alt="{{ page.name }}">
+      <small title="{{ page.name }}">{{ loop.index }}. {{ page.name }}</small>
+      <div class="acts">
+        <form method="post" action="{{ url_for('parent_hub.admin_leaflet_page', page_id=page.id, action='up') }}"><input type="hidden" name="next" value="{{ here }}"><button class="ih-btn sm" type="submit" title="앞으로" {{ 'disabled' if loop.first }}>◀</button></form>
+        <form method="post" action="{{ url_for('parent_hub.admin_leaflet_page', page_id=page.id, action='down') }}"><input type="hidden" name="next" value="{{ here }}"><button class="ih-btn sm" type="submit" title="뒤로" {{ 'disabled' if loop.last }}>▶</button></form>
+        <form method="post" action="{{ url_for('parent_hub.admin_leaflet_page', page_id=page.id, action='delete') }}" data-confirm="이 쪽을 삭제할까요?"><input type="hidden" name="next" value="{{ here }}"><button class="ih-btn sm danger" type="submit" title="삭제">✕</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="ih-hint">아직 올린 쪽이 없습니다.</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="ih-row mid" data-busy="올리는 중입니다…" action="{{ url_for('parent_hub.admin_leaflet_upload', portal_id=portal.id) }}">
+    <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="section" value="{{ section }}">
+    <input class="ih-input" type="file" name="files" multiple required accept=".jpg,.jpeg,.png,.webp,.gif,.pdf">
+    <button class="ih-btn primary" type="submit"><i class="fa-solid fa-upload"></i> 쪽 올리기</button>
+  </form>
+  <p class="ih-hint" style="margin:8px 0 0">그림(JPG·PNG 등)이나 PDF를 올리면 파일 이름 순서대로 뒤에 덧붙습니다. PDF는 쪽마다 그림으로 바뀌어요. 한 번에 파일 20개·30쪽까지.</p>
+</section>
+{% endmacro %}
+
+{{ hq_section('front') }}
+
+<section class="ih-section">
+  <h2>강사별 홍보 쪽 <span class="ih-badge">본사가 올림</span></h2>
+  <p class="ih-hint">강사마다 홍보 그림·PDF를 올립니다. 올린 쪽은 강의부서·이름순으로 학교 e리플렛에 자동으로 합쳐지고, 새로 올리면 그 강사의 이전 홍보 쪽을 통째로 바꿉니다. (그림 JPG·PNG 또는 PDF, 최대 20개 / 30쪽)</p>
+  {% for r in teachers %}
+  {% set m = r.promo %}
+  <div class="ih-tc {{ 'wait' if m.waiting }}" id="p{{ r.account_id }}">
+    <div class="who">
+      <b>{{ r.name }}{% if not r.is_active %} <span class="ih-badge off">중지</span>{% endif %}</b>
+      <span>{{ r.departments|join(' · ') or '강의부서 없음' }}</span>
+      {% if m.waiting %}<span class="ih-st pending">공개 대기</span>{% elif m.total %}<span class="ih-st approved">리플렛에 실림 · {{ m.total }}쪽</span>{% else %}<span class="ih-st">아직 안 올림</span>{% endif %}
+      {% if m.updated_at %}<span style="margin-top:4px">{{ m.updated_at }} 저장</span>{% endif %}
+    </div>
+    <div class="edit">
+      {% if m.total %}
+      <div class="thumbs">
+        {% for page_id in m.pages %}
+          {% set src = url_for('ebook.serve_page_image', ebook_id=m.ebook_id, page_id=page_id) if m.from_ebook else url_for('instructor_hub.admin_promo_page', page_id=page_id) %}
+          <a href="{{ src }}" target="_blank" rel="noopener"><img loading="lazy" alt="홍보 {{ loop.index }}쪽" src="{{ src }}"></a>
+        {% endfor %}
+        {% if m.total > m.pages|length %}<span>+{{ m.total - m.pages|length }}쪽</span>{% endif %}
+      </div>
+      {% endif %}
+      {% if m.waiting %}
+      <div class="wait-note">
+        <span>예전에 강사가 올려 공개를 기다리던 홍보 쪽이에요. 확인한 뒤 공개하거나, 새 파일을 올려 바꿔 주세요.</span>
+        <form method="post" class="ih-inline" action="{{ url_for('support_hub.publish_teacher_promo', promo_id=m.id) }}">
+          <input type="hidden" name="next" value="{{ here }}#p{{ r.account_id }}"><input type="hidden" name="school_name" value="{{ selected.name }}">
+          <button class="ih-btn sm" type="submit">그대로 공개하기</button>
+        </form>
+      </div>
+      {% endif %}
+      <form method="post" enctype="multipart/form-data" class="ih-row mid" data-busy="올리는 중입니다…" action="{{ url_for('support_hub.save_teacher_promo', account_id=r.account_id) }}">
+        <input type="hidden" name="next" value="{{ here }}#p{{ r.account_id }}"><input type="hidden" name="school_name" value="{{ selected.name }}">
+        <input class="ih-input" type="file" name="files" multiple required accept=".jpg,.jpeg,.png,.webp,.gif,.pdf" style="flex:1 1 240px">
+        <button class="ih-btn primary" type="submit"><i class="fa-solid fa-upload"></i> {{ '새로 올려 바꾸기' if m.total else '홍보 쪽 올리기' }}</button>
+      </form>
+      {% if m.total %}
+      <form method="post" class="ih-inline" data-confirm="{{ r.name }} 강사의 홍보 쪽을 모두 지울까요? 학교 e리플렛에서도 빠집니다." action="{{ url_for('support_hub.remove_teacher_promo', account_id=r.account_id) }}">
+        <input type="hidden" name="next" value="{{ here }}#p{{ r.account_id }}"><input type="hidden" name="school_name" value="{{ selected.name }}">
+        <button class="ih-btn sm danger" type="submit">홍보 쪽 모두 지우기</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="ih-hint" style="margin:0">이 학교에 등록된 강사가 아직 없습니다. <a href="{{ url_for('support_hub.admin_page', tab='instructors', school=selected.name) }}">강사 등록·관리</a> 탭에서 강사를 등록해 주세요.</p>
+  {% endfor %}
+</section>
+
+{{ hq_section('back') }}
+{% endif %}

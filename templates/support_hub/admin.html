@@ -9,18 +9,18 @@
   <header class="ih-hero">
     <div class="ih-hero-copy">
       <div class="ih-hero-icon"><i class="fa-solid fa-people-roof"></i></div>
-      <div><h1>학부모·강사 통합지원</h1><p>학교를 고르고 강사 · 과목 · 학생을 <b>이 화면에서 한 번만</b> 입력하세요. 학부모는 안내 링크 하나로 자녀 출석·강사 소개·e리플렛·교실 안내를 봅니다.</p></div>
+      <div><h1>학부모·강사 통합지원</h1><p>학교를 고르고 강사 · 과목 · 학생을 <b>이 화면에서 한 번만</b> 입력하세요. 담당강사안내·e리플렛·3D 교실안내는 본사가 직접 올리고, 학부모는 안내 링크 하나로 자녀 출석과 이 자료를 봅니다.</p></div>
     </div>
     <div class="ih-pick">
       <label for="schoolSelect"><i class="fa-solid fa-school"></i> 학교</label>
       <select class="ih-input" id="schoolSelect" data-tab="{{ tab }}">
         <option value="">학교를 선택하세요 (전체 현황)</option>
         {% for item in schools %}
-        <option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }}{% if item.instructors %} · 강사 {{ item.instructors }}명{% endif %}{% if item.pending %} · 승인대기 {{ item.pending }}{% endif %}</option>
+        <option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }}{% if item.instructors %} · 강사 {{ item.instructors }}명{% endif %}{% if item.pending %} · 공개 대기 {{ item.pending }}{% endif %}</option>
         {% endfor %}
         {% if legacy %}
         <optgroup label="학교업무공간에 없는 학교 (예전 등록 자료)">
-          {% for item in legacy %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }} · 강사 {{ item.instructors }}명{% if item.pending %} · 승인대기 {{ item.pending }}{% endif %}</option>{% endfor %}
+          {% for item in legacy %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }} · 강사 {{ item.instructors }}명{% if item.pending %} · 공개 대기 {{ item.pending }}{% endif %}</option>{% endfor %}
         </optgroup>
         {% endif %}
       </select>
@@ -34,7 +34,7 @@
   <div class="ih-card ih-main">
   <nav class="ih-tabs">
     {% for key, label, icon in tabs %}
-    <a class="{{ 'on' if tab == key }}" href="{{ url_for('support_hub.admin_page', tab=key, school=selected.name if selected else None) }}"><i class="fa-solid {{ icon }}"></i> {{ label }}{% if key == 'review' and pending_total %}<b>{{ pending_total }}</b>{% endif %}</a>
+    <a class="{{ 'on' if tab == key }}" href="{{ url_for('support_hub.admin_page', tab=key, school=selected.name if selected else None) }}"><i class="fa-solid {{ icon }}"></i> {{ label }}{% if key == 'teachers' and pending_total %}<b title="예전에 강사가 올려 공개를 기다리는 자료">{{ pending_total }}</b>{% endif %}</a>
     {% endfor %}
   </nav>
   <div class="ih-panel">
@@ -46,30 +46,18 @@
     <span>과목 <b>{{ selected.classes }}</b>개</span><span>학생 <b>{{ selected.students }}</b>명</span>
     <span>알림 켠 보호자 <b>{{ selected.push }}</b>/{{ selected.guardians }}명</span>
     {% if selected.unused %}<span>접속 안 한 강사 <b>{{ selected.unused }}</b>명</span>{% endif %}
-    {% if selected.pending %}<a class="ih-pend" href="{{ url_for('support_hub.admin_page', tab='review', school=selected.name) }}">승인 대기 {{ selected.pending }}건 보기</a>{% endif %}
+    {% if selected.pending %}<a class="ih-pend" href="{{ url_for('support_hub.admin_page', tab='teachers', school=selected.name) }}" title="예전에 강사가 올려 공개를 기다리는 자료">공개 대기 {{ selected.pending }}건 보기</a>{% endif %}
     {% if selected.portal %}<span>학부모 포털 <b>{{ '공개 중' if selected.portal.active else '비공개' }}</b></span>{% endif %}
     {% if not selected.matched %}<span class="ih-badge" title="[학교업무공간]에 같은 이름의 학교가 없습니다.">학교업무공간에 없는 학교</span>{% endif %}
   </div>
 
   {% if tab == 'instructors' %}{% include 'support_hub/_instructors.html' %}
   {% elif tab == 'roster' %}{% include 'support_hub/_roster.html' %}
-  {% elif tab == 'review' %}{% include 'support_hub/_review.html' %}
+  {% elif tab == 'students' %}{% include 'support_hub/_students.html' %}
+  {% elif tab == 'teachers' %}{% include 'support_hub/_teachers.html' %}
+  {% elif tab == 'leaflet' %}{% include 'support_hub/_leaflet.html' %}
+  {% elif tab == 'guide' %}{% include 'support_hub/_guide.html' %}
   {% else %}{% include 'support_hub/_portal.html' %}{% endif %}
-
-{% elif tab == 'review' %}
-  <div class="ih-section">
-    <h2>승인 대기 중인 학교</h2>
-    {% if pending_schools %}
-    <p class="ih-hint">학교를 누르면 그 학교 강사들의 프로필·홍보 자료를 한 줄씩 볼 수 있어요.</p>
-    <div class="ih-row mid">
-      {% for item in pending_schools %}
-      <a class="ih-btn" href="{{ url_for('support_hub.admin_page', tab='review', school=item.name) }}">{{ item.name }} <span class="ih-pend">{{ item.pending }}</span></a>
-      {% endfor %}
-    </div>
-    {% else %}
-    <p class="ih-hint">승인을 기다리는 프로필·홍보 자료가 없습니다. 위 상자에서 학교를 고르면 그 학교 강사들의 자료를 모두 볼 수 있어요.</p>
-    {% endif %}
-  </div>
 
 {% else %}
   {# ---- 학교를 고르지 않았을 때: 전체 현황 #}
@@ -87,7 +75,7 @@
     <p class="ih-hint">위 상자에서 학교를 고르거나, 아래 학교 이름을 눌러 이동하세요. 학교는 [학교업무공간]에 등록된 학교입니다.</p>
     <div style="overflow-x:auto">
     <table class="ih-table" id="schoolTable">
-      <thead><tr><th>학교</th><th>강사</th><th>과목</th><th>학생</th><th>알림 켠 보호자</th><th>학부모 안내</th><th>승인 대기</th></tr></thead>
+      <thead><tr><th>학교</th><th>강사</th><th>과목</th><th>학생</th><th>알림 켠 보호자</th><th>학부모 안내</th><th>공개 대기</th></tr></thead>
       <tbody>
       {% for item in overview %}
       <tr data-name="{{ item.name }}">
@@ -99,7 +87,7 @@
         <td>{% if item.portal %}<span class="ih-badge {{ 'ok' if item.portal.active else 'off' }}">{{ '공개 중' if item.portal.active else '비공개' }}</span>
               <span class="ih-sub">리플렛 {{ item.portal.leaflet_pages }}쪽{% if item.portal.last_sent_at %} · 문자 {{ item.portal.last_sent_at[5:10] }}{% endif %}</span>
             {% else %}<span class="ih-badge off">미개설</span>{% endif %}</td>
-        <td>{% if item.pending %}<a class="ih-pend" href="{{ url_for('support_hub.admin_page', tab='review', school=item.name) }}">{{ item.pending }}건</a>{% else %}-{% endif %}</td>
+        <td>{% if item.pending %}<a class="ih-pend" href="{{ url_for('support_hub.admin_page', tab='teachers', school=item.name) }}">{{ item.pending }}건</a>{% else %}-{% endif %}</td>
       </tr>
       {% else %}
       <tr><td colspan="7" class="ih-hint">[학교업무공간]에 등록된 학교가 없습니다.</td></tr>
@@ -116,7 +104,7 @@
     <input class="ih-input" id="everyoneFilter" type="search" placeholder="예) 김강사, 010-1234, 로봇" autocomplete="off" style="max-width:380px">
     <div style="overflow-x:auto;margin-top:10px">
     <table class="ih-table" id="everyoneTable" hidden>
-      <thead><tr><th>강사</th><th>학교 · 강의부서</th><th>프로필 · 홍보</th><th>최근 접속</th></tr></thead>
+      <thead><tr><th>강사</th><th>학교 · 강의부서</th><th>담당강사안내 · 홍보</th><th>최근 접속</th></tr></thead>
       <tbody>
       {% for p in everyone %}
       <tr hidden data-search="{{ p.name }} {{ p.phone }} {{ p.school }} {{ p.department }}">
@@ -135,7 +123,7 @@
   {% if orphans %}
   <div class="ih-section">
     <h2>학교에 배정되지 않은 강사 계정 ({{ orphans|length }})</h2>
-    <p class="ih-hint">학교에서 뺀 뒤 남은 계정이거나 잘못 만든 계정입니다. 다시 쓰려면 같은 휴대폰번호로 학교에 등록하면 이 계정이 되살아나고, 필요 없으면 삭제하세요. 삭제하면 올린 프로필·홍보 자료도 함께 지워집니다.</p>
+    <p class="ih-hint">학교에서 뺀 뒤 남은 계정이거나 잘못 만든 계정입니다. 다시 쓰려면 같은 휴대폰번호로 학교에 등록하면 이 계정이 되살아나고, 필요 없으면 삭제하세요. 삭제하면 본사가 올린 담당강사안내·홍보 자료도 함께 지워집니다.</p>
     {% for item in orphans %}
     <div class="ih-plain">
       <strong>{{ item.name }}</strong><span class="ih-hint" style="margin:0">{{ item.phone }}</span>
@@ -348,30 +336,32 @@ bindFilter('schoolFilter', '#schoolTable tbody tr[data-name]');
     table.hidden = !shown; none.hidden = !q || shown > 0;
   });
 })();
-// 승인관리: 승인 대기만 보기 / 반려 사유 묻기 / 소개글 전체 보기
-document.addEventListener('click', event => {
-  const more = event.target.closest('[data-more]');
-  if (!more) return;
-  const bio = more.previousElementSibling;
-  const open = bio.classList.toggle('open');
-  more.textContent = open ? '접기' : '전체 보기';
+// 소개글 글자 수 세기
+document.querySelectorAll('textarea[data-count]').forEach(area => {
+  const counter = area.closest('form').querySelector('[data-counter]');
+  const draw = () => { if (counter) counter.textContent = area.value.length; };
+  area.addEventListener('input', draw); draw();
 });
+// 파일을 올리는 동안 단추가 눌린 것이 보이게 하고 같은 양식을 두 번 올리지 않게 한다
+document.addEventListener('submit', event => {
+  const form = event.target.closest('form[data-busy]');
+  if (!form || event.defaultPrevented) return;
+  const button = form.querySelector('button[type=submit]');
+  if (!button) return;
+  const label = form.dataset.busy;
+  setTimeout(() => { button.disabled = true; button.textContent = label; }, 0);
+});
+// 학생등록 링크 문자: 몇 명에게 가는지 보여 주고 확인
 (() => {
-  const only = document.getElementById('onlyPending');
-  const rows = [...document.querySelectorAll('.ih-rv')];
-  const apply = () => rows.forEach(row => { row.hidden = !!(only && only.checked && row.dataset.need !== '1'); });
-  if (only) { only.addEventListener('change', apply); apply(); }
-  document.querySelectorAll('[data-reject]').forEach(button => {
-    button.addEventListener('click', () => {
-      const form = button.closest('form');
-      const reason = window.prompt('반려 사유를 적어 주세요. (강사 화면에 보입니다. 비워도 됩니다)', '');
-      if (reason === null) return;
-      form.elements.reason.value = reason;
-      const decision = document.createElement('input');
-      decision.type = 'hidden'; decision.name = 'decision'; decision.value = 'reject';
-      form.appendChild(decision);
-      form.submit();
-    });
+  const form = document.getElementById('regSms');
+  if (!form) return;
+  const boxes = [...form.querySelectorAll('input[name=account_ids]:not(:disabled)')];
+  document.getElementById('regAll').addEventListener('click', () => boxes.forEach(box => { box.checked = true; }));
+  document.getElementById('regNone').addEventListener('click', () => boxes.forEach(box => { box.checked = false; }));
+  form.addEventListener('submit', event => {
+    const count = boxes.filter(box => box.checked).length;
+    if (!count) { event.preventDefault(); window.alert('문자를 보낼 강사를 한 명 이상 골라 주세요.'); return; }
+    if (!window.confirm(`${form.dataset.school} 강사 ${count}명에게 학생등록 링크와 비밀번호를 문자로 보냅니다. 문자 요금이 발생합니다. 계속할까요?`)) event.preventDefault();
   });
 })();
 </script>

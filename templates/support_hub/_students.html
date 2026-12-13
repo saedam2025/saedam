@@ -1,0 +1,135 @@
+{% from 'support_hub/_macros.html' import post_button with context %}
+{% if not can_edit %}
+<div class="ih-warn">이 학교는 [학교업무공간]에 등록되어 있지 않아 학생을 등록할 수 없습니다. 학교업무공간에 같은 이름의 학교를 등록한 뒤 이용해 주세요.</div>
+{% else %}
+
+<section class="ih-section">
+  <div class="ih-listhead" style="margin-bottom:6px">
+    <h2>① 본사에서 학생 등록</h2>
+    <span class="ih-sub">학생 등록은 본사와 강사가 모두 할 수 있어요. 명단 확인·수정은 [과목·학생] 탭에서 합니다.</span>
+  </div>
+
+  {% if classes %}
+  <p class="ih-hint">학생을 등록할 강의반을 고르세요.</p>
+  <div class="ih-pickers">
+    {% for c in classes %}
+    <a class="{{ 'on' if current and c.id == current.id }}" href="{{ url_for('support_hub.admin_page', tab='students', school=selected.name, **{'class': c.id}) }}">{{ c.class_name }} · {{ c.counts.students }}명</a>
+    {% endfor %}
+  </div>
+
+  <details class="ih-way" open>
+    <summary>{{ current.class_name }} · 학생 한 명 등록</summary>
+    <div class="body">
+      <form method="post" action="{{ url_for('support_hub.save_student', class_id=current.id) }}" class="ih-row">
+        <input type="hidden" name="next" value="{{ here }}">
+        <label>학생 이름 *<input class="ih-input" type="text" name="name" required maxlength="40" autocomplete="off"></label>
+        <label>학년<input class="ih-input" type="text" name="grade" maxlength="10" placeholder="3" style="width:90px" autocomplete="off"></label>
+        <label>반<input class="ih-input" type="text" name="classroom" maxlength="10" placeholder="2" style="width:90px" autocomplete="off"></label>
+        <label>보호자명<input class="ih-input" type="text" name="guardian_name" maxlength="40" placeholder="예) 김민준 어머니" autocomplete="off"></label>
+        <label>보호자 휴대폰 *<input class="ih-input" type="tel" name="guardian_phone" required placeholder="010-0000-0000" autocomplete="off"></label>
+        <button class="ih-btn primary" type="submit">등록</button>
+      </form>
+      <p class="ih-hint" style="margin:10px 0 0">보호자 휴대폰번호는 출석 알림과 학생 본인 확인(뒷 4자리)에 쓰입니다. 지금 {{ current.class_name }}에는 학생 {{ student_count }}명이 있어요.</p>
+    </div>
+  </details>
+  <details class="ih-way">
+    <summary>{{ current.class_name }} · 여러 명 붙여넣기 (엑셀에서 복사해 붙여 넣어도 됩니다)</summary>
+    <div class="body">
+      <form method="post" action="{{ url_for('support_hub.bulk_students', class_id=current.id) }}">
+        <input type="hidden" name="next" value="{{ here }}">
+        <p class="ih-hint">한 줄에 한 명씩 <b>학생명, 학년, 반, 보호자명, 보호자연락처</b> 순서로 적어 주세요. 하나라도 틀리면 아무도 등록하지 않고 틀린 줄을 알려 드립니다. (한 번에 300명까지)</p>
+        <textarea name="text" placeholder="김민준, 3, 2, 김민준 어머니, 010-1234-5678&#10;이서연, 1, 4, 이서연 아버지, 01098765432"></textarea>
+        <div style="margin-top:8px"><button class="ih-btn primary" type="submit">붙여넣은 명단 등록</button></div>
+      </form>
+    </div>
+  </details>
+  {% else %}
+  <div class="ih-warn" style="margin-bottom:12px">이 학교에는 아직 강의반이 없어 학생을 등록할 수 없습니다. <a href="{{ url_for('support_hub.admin_page', tab='roster', school=selected.name) }}">과목·학생</a> 탭에서 강의반을 먼저 만들거나, 아래 엑셀로 과목과 학생을 한꺼번에 올려 주세요.</div>
+  {% endif %}
+
+  <details class="ih-way">
+    <summary><i class="fa-solid fa-file-excel"></i> 엑셀로 학교 전체 과목·학생을 한 번에 등록</summary>
+    <div class="body">
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('support_hub.import_roster_route') }}" class="ih-row mid">
+        <input type="hidden" name="school_name" value="{{ selected.name }}"><input type="hidden" name="next" value="{{ here }}">
+        <input class="ih-input" type="file" name="file" accept=".xlsx" required>
+        <button class="ih-btn primary" type="submit"><i class="fa-solid fa-upload"></i> 올려서 등록</button>
+        <a class="ih-btn" href="{{ url_for('support_hub.roster_template') }}"><i class="fa-solid fa-download"></i> 엑셀 양식 받기</a>
+      </form>
+      <p class="ih-hint" style="margin:10px 0 0">한 줄이 학생 한 명·과목 하나입니다. 같은 이름의 과목이 이미 있으면 그 과목에 더하고 없으면 새로 만듭니다. 한 번에 {{ max_roster_rows }}줄까지, 하나라도 틀리면 아무것도 등록하지 않고 틀린 줄을 알려 드려요. (.xlsx만 가능)</p>
+    </div>
+  </details>
+</section>
+
+<section class="ih-section" id="reglink">
+  <div class="ih-listhead" style="margin-bottom:6px">
+    <h2>② 강사가 등록하도록 링크 보내기</h2>
+    {% if reg_link %}<span class="ih-badge {{ 'ok' if reg_link.is_active else 'off' }}">{{ '사용 중' if reg_link.is_active else '사용 중지' }}</span>{% endif %}
+  </div>
+  <p class="ih-hint">학교마다 <b>학생등록 링크 하나와 임의로 만든 6자리 숫자 비밀번호</b>가 생깁니다. 링크를 문자로 받은 강사는 비밀번호를 넣고 이 학교의 강의반을 골라 학생을 등록해요.
+    강사에게는 학생 이름·학년·반만 보이고(보호자 번호는 다시 보이지 않음), 잘못 넣은 학생의 수정·삭제는 본사가 [과목·학생] 탭에서 합니다.</p>
+
+  {% if not reg_link %}
+  <form method="post" action="{{ url_for('support_hub.create_student_link') }}">
+    <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="school_name" value="{{ selected.name }}">
+    <button class="ih-btn primary" type="submit"><i class="fa-solid fa-link"></i> {{ selected.name }} 학생등록 링크 만들기</button>
+  </form>
+  {% else %}
+  <div class="ih-linkbox">
+    <div><img class="qr" src="{{ url_for('support_hub.student_link_qr', link_id=reg_link.id) }}" alt="{{ selected.name }} 학생등록 QR"></div>
+    <div>
+      <b style="font-weight:500">학생등록 링크</b>
+      <div class="url">{{ reg_link.url }}</div>
+      <div class="ih-row mid" style="margin-bottom:12px">
+        <button class="ih-btn sm primary" type="button" data-copy="{{ reg_link.url }}&#10;비밀번호: {{ reg_link.password }}">링크·비밀번호 복사</button>
+        <a class="ih-btn sm" href="{{ reg_link.url }}" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i> 강사 화면 열어 보기</a>
+      </div>
+      <div class="ih-pin" title="강사가 링크를 열고 입력하는 비밀번호"><span>비밀번호</span><b>{{ reg_link.password }}</b></div>
+      <p class="ih-hint" style="margin:8px 0 0">
+        {% if reg_link.last_sent_at %}마지막 문자 발송 {{ reg_link.last_sent_at[:16] }} · {{ reg_link.last_sent_count }}명{% else %}아직 문자를 보낸 적이 없습니다.{% endif %}
+        · {% if reg_link.last_used_at %}강사 마지막 접속 {{ reg_link.last_used_at[:16] }}{% else %}아직 아무도 접속하지 않았습니다.{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="ih-step" style="margin-top:18px;border-bottom:0;padding-bottom:0">
+    <h3><span class="ih-no">1</span> 문자를 받을 강사</h3>
+    {% if contacts %}
+    <form method="post" id="regSms" action="{{ url_for('support_hub.send_student_link', link_id=reg_link.id) }}" data-school="{{ selected.name }}">
+      <input type="hidden" name="next" value="{{ here }}">
+      <div class="ih-row mid">
+        <button type="button" class="ih-btn sm" id="regAll">모두 선택</button>
+        <button type="button" class="ih-btn sm" id="regNone">모두 해제</button>
+      </div>
+      <div class="ih-sendlist">
+        {% for c in contacts %}
+        <label class="{{ 'bad' if not c.ok }}">
+          <input type="checkbox" name="account_ids" value="{{ c.id }}" {{ 'checked' if c.ok else 'disabled' }}>
+          <span><b style="font-weight:500">{{ c.name }}</b> <small style="display:inline">{{ c.phone_label }}</small>
+            <small>{{ c.departments|join(' · ') or '강의부서 없음' }}{% if not c.ok %} · 휴대폰번호 확인 필요(발송 제외){% endif %}</small></span>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="ih-step" style="margin:0;padding:0;border:0">
+        <h3><span class="ih-no">2</span> 보낼 문자</h3>
+        <div class="ih-bubble" style="margin-bottom:12px">{{ reg_link.sms_preview }}</div>
+        <button class="ih-btn primary" type="submit" {{ 'disabled' if not reg_link.is_active }}><i class="fa-solid fa-comment-sms"></i> 선택한 강사에게 문자 발송</button>
+        {% if not reg_link.is_active %}<span class="ih-sub">사용이 중지된 링크는 보낼 수 없어요. 아래에서 [다시 사용]을 눌러 주세요.</span>{% endif %}
+      </div>
+    </form>
+    {% else %}
+    <p class="ih-hint" style="margin:0">이 학교에 등록된 강사가 없어 문자를 보낼 곳이 없어요. <a href="{{ url_for('support_hub.admin_page', tab='instructors', school=selected.name) }}">강사 등록·관리</a> 탭에서 강사를 등록해 주세요. 링크와 비밀번호는 위에서 복사해 직접 전달할 수도 있습니다.</p>
+    {% endif %}
+  </div>
+
+  <details class="ih-more">
+    <summary>비밀번호·링크 관리</summary>
+    <div class="ih-row mid" style="margin-top:10px">
+      {{ post_button(url_for('support_hub.student_link_action', link_id=reg_link.id, action='reset-password'), '비밀번호 재발급', '비밀번호를 새로 만들까요? 예전 비밀번호는 바로 쓸 수 없게 되고, 강사에게 새 비밀번호를 다시 보내야 합니다.') }}
+      {{ post_button(url_for('support_hub.student_link_action', link_id=reg_link.id, action='reissue'), '링크 재발급', '링크를 새로 만들까요? 이미 나눠 준 링크·QR은 열리지 않게 되고, 강사에게 새 링크를 다시 보내야 합니다.') }}
+      {{ post_button(url_for('support_hub.student_link_action', link_id=reg_link.id, action='toggle'), '사용 중지' if reg_link.is_active else '다시 사용', '링크 사용을 중지할까요? 다시 켤 때까지 강사가 학생을 등록할 수 없습니다.' if reg_link.is_active else '', 'danger' if reg_link.is_active else 'primary') }}
+    </div>
+  </details>
+  {% endif %}
+</section>
+{% endif %}

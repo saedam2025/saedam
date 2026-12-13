@@ -108,7 +108,7 @@
 .ih-way>summary::before{content:'';width:7px;height:7px;border-right:1.5px solid var(--ih-muted);border-bottom:1.5px solid var(--ih-muted);transform:rotate(-45deg);transition:.15s ease}
 .ih-way[open]>summary::before{transform:rotate(45deg)}
 .ih-way .body{padding:2px 18px 18px}
-/* ---- 강사 · 승인 화면 ---- */
+/* ---- 강사 · 담당강사안내 화면 ---- */
 .ih-listhead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .ih-listhead h2{margin:0 auto 0 0;font-size:1.04rem}
 .ih-listhead .ih-input{width:240px}
@@ -127,29 +127,46 @@ details.ih-section>summary::-webkit-details-marker{display:none}
 details.ih-section>summary::before{content:'';width:7px;height:7px;border-right:1.5px solid var(--ih-muted);border-bottom:1.5px solid var(--ih-muted);transform:rotate(-45deg);transition:.15s ease}
 details.ih-section[open]>summary::before{transform:rotate(45deg)}
 .ih-plain{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--ih-line)}
-/* 승인관리: 강사 한 명이 한 줄 */
-.ih-rv-head,.ih-rv{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:14px}
-.ih-rv-head{padding:0 18px 8px;color:var(--ih-muted);font-size:.74rem;font-weight:500}
-.ih-rv{align-items:stretch;padding:14px 18px;margin-bottom:10px;border:1px solid var(--ih-border);border-radius:16px;background:var(--ih-card);transition:.15s ease}
-.ih-rv:hover{box-shadow:0 8px 22px rgba(15,23,42,.05)}
-.ih-rv.need{border-color:#fcd34d;box-shadow:inset 4px 0 0 #f59e0b}
-.ih-rv .who b{display:block;font-size:1rem;font-weight:500}
-.ih-rv .who span{display:block;color:var(--ih-muted);font-size:.8rem}
-.ih-rv .cell{min-width:0;padding:12px 14px;border:1px solid var(--ih-line);border-radius:13px;background:var(--ih-surface)}
-.ih-rv .cell.pending{border-color:#fde68a;background:#fffbeb}
-.ih-rv .cell.empty{border-style:dashed;background:none;color:var(--ih-muted);font-size:.82rem}
-.ih-rv .cellhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;color:var(--ih-muted);font-size:.74rem}
-.ih-rv .prof{display:flex;gap:12px;align-items:flex-start}
-.ih-rv .prof img{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:1px solid var(--ih-border);background:#fff}
-.ih-rv .bio{margin:0;font-size:.84rem;font-weight:400;line-height:1.6;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ih-rv .bio.open{display:block;-webkit-line-clamp:unset}
-.ih-rv .more-btn{border:0;background:none;padding:2px 0;color:var(--ih-primary);font-size:.76rem;font-weight:500;cursor:pointer}
-.ih-rv .thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.ih-rv .thumbs img{width:54px;aspect-ratio:3/4;object-fit:cover;border-radius:7px;border:1px solid var(--ih-border);background:#fff}
-.ih-rv .thumbs span{color:var(--ih-muted);font-size:.78rem}
-.ih-rv .decide{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.ih-rv .why{margin:8px 0 0;color:#b91c1c;font-size:.78rem}
-@media (max-width:760px){.ih-pick,.ih-pick select{width:100%}.ih-pick{flex-direction:column;align-items:stretch;gap:6px}.ih-listhead .ih-input{width:100%}.ih-rv-head{display:none}.ih-rv{grid-template-columns:1fr}.ih-panel{padding:16px}}
+/* 담당강사안내 · e리플렛: 강사 한 명이 한 칸(본사가 직접 올리고 고친다) */
+.ih-tc{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;padding:16px 18px;margin-bottom:12px;border:1px solid var(--ih-border);border-radius:16px;background:var(--ih-card);transition:.15s ease}
+.ih-tc:hover{box-shadow:0 8px 22px rgba(15,23,42,.05)}
+.ih-tc.wait{border-color:#fcd34d;box-shadow:inset 4px 0 0 #f59e0b}
+.ih-tc .who b{display:block;font-size:1rem;font-weight:500}
+.ih-tc .who span{display:block;color:var(--ih-muted);font-size:.8rem}
+.ih-tc .who .ih-st{display:inline-flex;margin-top:8px}
+.ih-tc .edit{display:grid;gap:10px;min-width:0}
+.ih-tc .photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ih-tc .photo img,.ih-tc .photo .none{width:72px;height:72px;flex:none;border-radius:50%;object-fit:cover;border:1px solid var(--ih-border);background:#fff}
+.ih-tc .photo .none{display:grid;place-items:center;background:var(--ih-surface);color:var(--ih-muted);font-size:1.4rem}
+.ih-tc .photo .pick{display:grid;gap:5px;min-width:0;flex:1 1 220px}
+.ih-tc textarea{min-height:110px}
+.ih-tc .foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ih-tc .foot .count{margin-left:auto;color:var(--ih-muted);font-size:.76rem}
+.ih-tc .wait-note{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:9px 12px;border:1px solid #fde68a;border-radius:11px;background:#fffbeb;color:#92400e;font-size:.82rem}
+.ih-tc .thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ih-tc .thumbs img{width:54px;aspect-ratio:3/4;object-fit:cover;border-radius:7px;border:1px solid var(--ih-border);background:#fff}
+.ih-tc .thumbs span{color:var(--ih-muted);font-size:.78rem}
+.ih-tc .empty{color:var(--ih-muted);font-size:.82rem}
+/* 링크 상자(e리플렛·3D 교실안내·학생등록 링크 화면에서 같이 쓴다) */
+.ih-linkbox{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:start}
+.ih-linkbox img.qr{width:120px;height:120px;padding:4px;border:1px solid var(--ih-border);border-radius:12px;background:#fff}
+.ih-linkbox .url{margin:6px 0 10px;padding:9px 12px;border:1px solid var(--ih-border);border-radius:10px;background:var(--ih-surface);font-family:Consolas,"D2Coding",monospace;font-size:.82rem;word-break:break-all}
+.ih-pin{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px dashed var(--ih-primary);border-radius:11px;background:var(--ih-primary-soft);color:var(--ih-text);font-size:.86rem}
+.ih-pin b{font-family:Consolas,"D2Coding",monospace;font-size:1.25rem;font-weight:600;letter-spacing:.18em;color:var(--ih-primary)}
+.ih-switch{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;border:1px solid var(--ih-border);border-radius:13px;background:var(--ih-surface)}
+.ih-switch .txt{flex:1 1 260px;min-width:0}
+.ih-switch .txt b{display:block;font-size:.9rem}
+.ih-switch .txt span{color:var(--ih-muted);font-size:.78rem}
+.ih-pickers{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.ih-pickers a{padding:6px 14px;border:1px solid var(--ih-border);border-radius:99px;background:var(--ih-card);color:var(--ih-muted);font-size:.82rem;text-decoration:none!important}
+.ih-pickers a:hover{border-color:var(--ih-primary);color:var(--ih-primary)}
+.ih-pickers a.on{border-color:var(--ih-primary);background:var(--ih-primary-soft);color:var(--ih-primary);font-weight:500}
+.ih-sendlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0 12px}
+.ih-sendlist label{display:flex;gap:9px;align-items:flex-start;padding:9px 12px;border:1px solid var(--ih-border);border-radius:11px;background:#fff;color:var(--ih-text);font-size:.84rem;cursor:pointer}
+.ih-sendlist label:has(input:checked){border-color:var(--ih-primary);background:var(--ih-primary-soft)}
+.ih-sendlist label.bad{opacity:.6;cursor:default}
+.ih-sendlist small{display:block;color:var(--ih-muted);font-size:.74rem}
+@media (max-width:760px){.ih-pick,.ih-pick select{width:100%}.ih-pick{flex-direction:column;align-items:stretch;gap:6px}.ih-listhead .ih-input{width:100%}.ih-tc{grid-template-columns:1fr}.ih-linkbox{grid-template-columns:1fr}.ih-panel{padding:16px}}
 /* ---- 학부모 안내 화면 ---- */
 .ih-row.mid{align-items:center}
 .ih-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0 0 18px}

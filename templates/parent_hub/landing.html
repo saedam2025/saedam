@@ -10,8 +10,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/parent_app/icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/parent_app/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/parent_hub.css') }}?v=20261012">
-    {% if design_css %}<link rel="stylesheet" href="{{ url_for('static', filename=design_css) }}?v=20261012">{% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/parent_hub.css') }}?v=20261020">
+    {% if design_css %}<link rel="stylesheet" href="{{ url_for('static', filename=design_css) }}?v=20261020">{% endif %}
 </head>
 <body class="ph-d-{{ design|default('classic') }}">
 <main class="ph-landing">
@@ -26,7 +26,7 @@
     <header class="ph-hero">
         <p class="school">{{ portal.school_name }}</p>
         <h1>{{ portal.title or '방과후 학부모 안내' }}</h1>
-        <p class="ph-hint" style="margin:0">자녀의 출석, 강사 소개, 방과후 e리플렛, 교실 안내를 한곳에서 확인하세요. 휴대폰과 PC 모두 같은 주소로 열립니다.</p>
+        <p class="ph-hint" style="margin:0">자녀의 출석, 수업안내, 담당강사, 교실안내, 리플렛을 한곳에서 확인하세요. 휴대폰과 PC 모두 같은 주소로 열립니다.</p>
         {% if portal.notice %}<div class="notice">{{ portal.notice }}</div>{% endif %}
     </header>
 
@@ -44,10 +44,11 @@
             <button class="ph-btn block" type="submit" style="margin-top:18px"><i class="fa-solid fa-circle-check"></i> 확인하고 들어가기</button>
         </form>
         <div class="ph-feature">
-            {% if show.attendance %}<div><i class="fa-solid fa-bell"></i><span><b>출석 알림·출석률</b>도착하면 바로 알림</span></div>{% endif %}
-            {% if show.profile %}<div><i class="fa-solid fa-chalkboard-user"></i><span><b>강사 프로필</b>우리 아이 강사님 소개</span></div>{% endif %}
-            {% if show.leaflet %}<div><i class="fa-solid fa-book-open-reader"></i><span><b>방과후 e리플렛</b>학교 강좌를 한 권으로</span></div>{% endif %}
-            {% if show.guide %}<div><i class="fa-solid fa-map-location-dot"></i><span><b>3D 교실 안내</b>교실 위치와 가는 길</span></div>{% endif %}
+            {% if show.attendance %}<div><i class="fa-solid fa-bell"></i><span><b>출석</b>도착하면 바로 알림</span></div>{% endif %}
+            <div><i class="fa-solid fa-clipboard-list"></i><span><b>수업안내</b>시간표·안내장·소식지</span></div>
+            {% if show.profile %}<div><i class="fa-solid fa-chalkboard-user"></i><span><b>담당강사</b>우리 아이 강사님 소개</span></div>{% endif %}
+            {% if show.guide %}<div><i class="fa-solid fa-map-location-dot"></i><span><b>교실안내</b>교실 위치와 가는 길</span></div>{% endif %}
+            {% if show.leaflet %}<div><i class="fa-solid fa-book-open-reader"></i><span><b>리플렛</b>학교 강좌를 한 권으로</span></div>{% endif %}
         </div>
     </section>
 
@@ -61,13 +62,13 @@
             {% if has_leaflet %}
             <a class="ph-link" href="{{ url_for('parent_hub.hub_leaflet', token=token) }}">
                 <i class="fa-solid fa-book-open-reader"></i>
-                <div><strong>방과후 e리플렛</strong><span>{{ leaflet_pages }}쪽 · {{ leaflet_toc|length }}개 구성</span></div><b class="go">보기 ›</b>
+                <div><strong>리플렛</strong><span>{{ leaflet_pages }}쪽 · {{ leaflet_toc|length }}개 구성</span></div><b class="go">보기 ›</b>
             </a>
             {% endif %}
             {% if has_guide %}
             <a class="ph-link" href="{{ guide_path }}">
                 <i class="fa-solid fa-map-location-dot"></i>
-                <div><strong>3D 교실 안내도</strong><span>정문에서 교실까지 가는 길</span></div><b class="go">보기 ›</b>
+                <div><strong>교실안내</strong><span>정문에서 교실까지 가는 길</span></div><b class="go">보기 ›</b>
             </a>
             {% endif %}
         </div>

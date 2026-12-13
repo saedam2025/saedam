@@ -306,6 +306,10 @@
         border: 1px solid var(--border-color); border-radius: 12px; padding: 14px;
         background: var(--widget-bg, #f8fafc); margin-bottom: 18px;
     }
+    .tpl-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-color); }
+    .tpl-pick label { margin: 0; font-weight: 800; font-size: .86rem; white-space: nowrap; }
+    .tpl-pick select { flex: 1 1 260px; max-width: 460px; width: auto; padding: 8px 10px; font-size: .86rem; }
+    .tpl-pick .hint { flex-basis: 100%; margin: 0; }
     .kakao-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .86rem; margin-bottom: 10px; }
     .kakao-head .tpl-id { font-size: .72rem; color: var(--text-gray); word-break: break-all; }
     .kakao-head .btn { margin-left: auto; }
@@ -502,6 +506,11 @@
 
                 <div id="detailPanel" class="detail-panel" hidden>
                     <div id="kakaoBox" class="kakao-box">
+                        <div class="tpl-pick">
+                            <label for="kakaoTplSelect">보낼 알림톡 템플릿</label>
+                            <select id="kakaoTplSelect"><option value="">기본 · 설문조사 템플릿</option></select>
+                            <span class="hint" id="kakaoTplHint"></span>
+                        </div>
                         <div class="kakao-head">
                             <span>알림톡 템플릿 <b id="kakaoTplName">-</b></span>
                             <span class="chip" id="kakaoTplStatus" style="display:none"></span>
@@ -654,6 +663,9 @@ let kakaoOverrides = {};           // 알림톡 변수 직접입력값 {변수�
 let kakaoReady = false;
 let smsReady = false;
 let kakaoLoadedFor = null;
+let kakaoLoadedKey = null;         // 변수표를 마지막으로 불러온 템플릿 이름
+let kakaoTemplates = [];           // 고를 수 있는 알림톡 템플릿 [{key, label, memo, default, usable}]
+let kakaoTemplate = '';            // 고른 템플릿 이름 ('' = 기본 설문조사 템플릿)
 const SMS_BYTE_LIMIT = 90;
 const LMS_BYTE_LIMIT = 2000;
 
@@ -893,6 +905,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
                 sms_template: document.getElementById('smsTemplate').value.trim() || defaultTemplate,
                 send_method: sendMethod,
                 kakao_variables: collectOverrides(),
+                kakao_template: kakaoTemplate,
                 questions: questions.map(question => ({
                     qtype: question.qtype,
                     title: question.title,
@@ -941,6 +954,9 @@ async function loadSurvey() {
     kakaoOverrides = Object.assign({}, survey.kakao_variables || {});
     kakaoReady = !!data.kakao_ready;
     smsReady = !!data.sms_ready;
+    kakaoTemplates = data.kakao_templates || [];
+    kakaoTemplate = survey.kakao_template || '';
+    renderTemplateChoices();
 
     const resultBtn = document.getElementById('resultBtn');
     resultBtn.style.display = '';
@@ -1158,6 +1174,7 @@ document.getElementById('previewBtn').addEventListener('click', async () => {
                 sms_template: document.getElementById('smsTemplate').value.trim(),
                 send_method: sendMethod,
                 kakao_variables: collectOverrides(),
+                kakao_template: kakaoTemplate,
             }),
         });
         let text;
@@ -1196,6 +1213,7 @@ async function sendSurvey(options) {
             body: JSON.stringify(Object.assign({
                 send_method: sendMethod,
                 kakao_variables: collectOverrides(),
+                kakao_template: kakaoTemplate,
                 sms_template: document.getElementById('smsTemplate').value.trim() || defaultTemplate,
                 fallback: document.getElementById('kakaoFallback').checked,
             }, options)),
@@ -1323,7 +1341,8 @@ function collectOverrides() {
 async function loadKakaoTemplate(refresh) {
     if (!surveyId) return;
     const body = document.getElementById('kakaoVarBody');
-    if (!refresh && kakaoLoadedFor === surveyId && body.querySelector('input[data-var]')) return;
+    if (!refresh && kakaoLoadedFor === surveyId && kakaoLoadedKey === kakaoTemplate
+        && body.querySelector('input[data-var]')) return;
     const msg = document.getElementById('kakaoMsg');
     msg.className = 'msg';
     msg.textContent = '';
@@ -1336,9 +1355,12 @@ async function loadKakaoTemplate(refresh) {
     try {
         const data = await api(`/survey/api/${surveyId}/kakao-template`, {
             method: 'POST',
-            body: JSON.stringify({ refresh: !!refresh, kakao_variables: collectOverrides() }),
+            body: JSON.stringify({
+                refresh: !!refresh, kakao_variables: collectOverrides(), kakao_template: kakaoTemplate,
+            }),
         });
         kakaoLoadedFor = surveyId;
+        kakaoLoadedKey = kakaoTemplate;
         const tpl = data.template || {};
         document.getElementById('kakaoTplName').textContent = tpl.name || '(이름 없음)';
         document.getElementById('kakaoTplId').textContent = tpl.template_id || '';
@@ -1396,6 +1418,41 @@ function renderKakaoVariables(rows) {
 }
 
 document.getElementById('kakaoReloadBtn').addEventListener('click', () => loadKakaoTemplate(true));
+
+/* 보낼 알림톡 템플릿 선택: 기본(설문조사) + 솔라피설정에 추가해 둔 템플릿 */
+function renderTemplateChoices() {
+    const select = document.getElementById('kakaoTplSelect');
+    const hint = document.getElementById('kakaoTplHint');
+    const list = kakaoTemplates.length
+        ? kakaoTemplates
+        : [{ key: '', label: '기본 · 설문조사 템플릿', memo: '', usable: true }];
+    let notice = '';
+    if (!list.some(item => item.key === kakaoTemplate)) {
+        notice = `이전에 고른 템플릿 「${kakaoTemplate}」이(가) 솔라피설정에 없어 기본 템플릿으로 표시합니다.`;
+        kakaoTemplate = '';
+    }
+    select.innerHTML = '';
+    list.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.key;
+        option.textContent = item.label + (item.memo ? ` — ${item.memo}` : '')
+            + (item.usable ? '' : ' (채널·템플릿 ID 확인 필요)');
+        select.appendChild(option);
+    });
+    select.value = kakaoTemplate;
+    select.disabled = list.length < 2;
+    hint.textContent = notice || (list.length < 2
+        ? '통합관리 > 솔라피설정에서 [+ 템플릿 추가]로 등록하면 여기서 골라 보낼 수 있습니다.'
+        : '고른 템플릿은 이 설문에 기억되고, 아래 변수표와 미리보기도 그 템플릿 기준으로 바뀝니다.');
+}
+
+document.getElementById('kakaoTplSelect').addEventListener('change', event => {
+    kakaoTemplate = event.target.value;
+    kakaoState = { loaded: false, name: '', approved: false, problem: '', error: '', missing: 0 };
+    document.getElementById('previewBox').textContent = '';
+    updateMethodSummary();
+    loadKakaoTemplate(true);
+});
 
 document.addEventListener('DOMContentLoaded', () => {
     loadSurvey().catch(error => showMessage('globalMsg', error.message, 'error'));

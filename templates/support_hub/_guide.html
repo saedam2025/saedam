@@ -1,0 +1,81 @@
+{% from 'support_hub/_macros.html' import show_switch, post_button, create_portal_button with context %}
+<section class="ih-section">
+  <div class="ih-listhead" style="margin-bottom:6px">
+    <h2>{{ selected.name }} · 3D 교실안내 <span class="ih-badge {{ 'ok' if share.enabled else 'off' }}">{{ '공유 중' if share.enabled else ('공유 꺼짐' if has_layout else '배치도 없음') }}</span></h2>
+    {% if editor_url %}<a class="ih-btn sm" href="{{ editor_url }}"><i class="fa-solid fa-map-location-dot"></i> {{ '배치도 보기·고치기' if has_layout else '배치도 만들기' }}</a>{% endif %}
+  </div>
+  <p class="ih-hint">학부모가 자녀 교실 위치와 가는 길을 3D 배치도로 봅니다. 배치도는 [교실안내] 메뉴에서 만들고, 여기서는 <b>공유 링크와 학부모 화면 보임 설정</b>을 관리해요.
+    {% if updated_at %}(배치도 마지막 저장 {{ updated_at }}){% endif %}</p>
+
+  {% if not selected.school_id %}
+  <div class="ih-warn" style="margin-bottom:0">[학교업무공간]에 등록되지 않은 학교라 교실안내를 연결할 수 없어요.</div>
+  {% elif not has_layout %}
+  <div class="ih-warn" style="margin-bottom:0">이 학교의 교실 배치도가 아직 저장되지 않았어요. <a href="{{ editor_url }}">교실안내</a>에서 배치도를 만들고 저장하면 여기서 공유를 켤 수 있습니다.</div>
+  {% else %}
+  <div class="ih-linkbox">
+    <div>{% if share.enabled %}<img class="qr" src="{{ url_for('support_hub.guide_qr', school_id=selected.school_id) }}" alt="{{ selected.name }} 교실안내 QR">{% else %}<span class="ih-badge off" style="width:120px;height:120px;justify-content:center;border-radius:12px">QR 없음</span>{% endif %}</div>
+    <div>
+      <b style="font-weight:500">교실안내 공유 링크</b>
+      {% if share.link %}
+      <div class="url">{{ share.link }}</div>
+      <div class="ih-row mid">
+        {% if share.enabled %}
+        <button class="ih-btn sm primary" type="button" data-copy="{{ share.link }}">링크 복사</button>
+        <a class="ih-btn sm" href="{{ share.link }}" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i> 열어 보기</a>
+        {% endif %}
+        <form method="post" class="ih-inline" action="{{ url_for('support_hub.guide_share', school_id=selected.school_id) }}"{% if share.enabled %} data-confirm="공유를 끄면 이 링크로는 교실안내가 열리지 않고, 학부모 화면의 교실안내도 비게 됩니다. 끌까요?"{% endif %}>
+          <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="action" value="{{ 'disable' if share.enabled else 'enable' }}">
+          <button class="ih-btn sm {{ 'danger' if share.enabled else 'primary' }}" type="submit">{{ '공유 끄기' if share.enabled else '공유 켜기' }}</button>
+        </form>
+        <form method="post" class="ih-inline" action="{{ url_for('support_hub.guide_share', school_id=selected.school_id) }}" data-confirm="링크를 새로 만들면 이미 나눠 준 링크·QR은 열리지 않습니다. 계속할까요?">
+          <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="action" value="regenerate">
+          <button class="ih-btn sm" type="submit">링크 재발급</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="ih-hint" style="margin:6px 0 10px">아직 공유 링크가 없어요. 공유를 켜면 링크와 QR이 만들어집니다.</p>
+      <form method="post" class="ih-inline" action="{{ url_for('support_hub.guide_share', school_id=selected.school_id) }}">
+        <input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="action" value="enable">
+        <button class="ih-btn sm primary" type="submit">공유 켜기</button>
+      </form>
+      {% endif %}
+      <p class="ih-hint" style="margin:8px 0 0">공유를 켜면 링크를 아는 사람은 누구나 배치도를 볼 수 있어요(학생·학부모 개인정보는 들어 있지 않습니다).</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="ih-section">
+  <h2>학부모 화면 설정</h2>
+  <p class="ih-hint">학부모가 휴대폰에서 [교실안내]를 열면 자녀의 강의반 교실로 바로 안내합니다. 학부모 화면에서 보일지 여부를 여기서 정합니다.</p>
+  {% if portal %}
+  {{ show_switch(portal, 'guide', '학부모 화면에 3D 교실안내 보이기', '꺼 두면 학부모 화면의 [교실안내] 메뉴가 사라집니다. (배치도와 공유 링크는 그대로예요)', portal.show_guide) }}
+  {% if portal.show_guide and not share.enabled %}<p class="ih-hint" style="margin:10px 0 0;color:#b45309">학부모 화면에는 보이게 되어 있지만 공유가 꺼져 있어서 학부모는 교실안내를 볼 수 없어요. 위에서 [공유 켜기]를 눌러 주세요.</p>{% endif %}
+  {% else %}
+  <p class="ih-hint" style="margin:0 0 10px">이 학교에는 아직 학부모 포털이 없어요. 포털을 만들면 학부모 화면에 보이게 할 수 있습니다.</p>
+  {{ create_portal_button() }}
+  {% endif %}
+</section>
+
+{% if has_layout %}
+<section class="ih-section">
+  <div class="ih-listhead" style="margin-bottom:6px">
+    <h2>강의반과 교실 연결</h2>
+    <span class="ih-hint" style="margin:0">연결 {{ linked_rooms }}/{{ rooms|length }}개 · 배치도 강좌 {{ course_count }}개</span>
+  </div>
+  <p class="ih-hint">학부모가 자녀 강의반을 누르면 배치도에서 강좌 이름이 <b>강의반 이름 또는 과목명(강의부서)</b>과 같거나 서로 포함되는 교실로 안내합니다. 연결이 안 된 강의반은 [교실안내]에서 그 교실의 강좌 이름을 맞춰 주세요.</p>
+  <div style="overflow-x:auto">
+  <table class="ih-table">
+    <thead><tr><th>강의반</th><th>과목명(강의부서)</th><th>연결된 교실</th></tr></thead>
+    <tbody>
+    {% for item in rooms %}
+      <tr>
+        <td>{{ item.class_name }}</td><td>{{ item.department or '-' }}</td>
+        <td>{% if item.room %}<span class="ih-badge ok">{{ item.room }}</span>{% else %}<span class="ih-badge pend">연결 안 됨</span>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="3" class="ih-hint">이 학교에 만들어진 강의반이 없습니다. <a href="{{ url_for('support_hub.admin_page', tab='roster', school=selected.name) }}">과목·학생</a> 탭에서 강의반을 만들어 주세요.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
