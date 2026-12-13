@@ -42,6 +42,7 @@ from routes.contacts import contacts_bp
 from routes.event_admin import ensure_event_schema, event_bp
 from routes.school_billing import billing_bp, ensure_billing_schema, portal_bp
 from routes.admin_management import admin_bp, get_active_theme
+from routes.mail_accounts import init_app as init_mail_accounts_app, init_mail_accounts_schema, mail_accounts_bp
 from routes.ebook import ebook_bp, init_ebook_schema
 from routes.photobook import init_photobook_schema, photobook_bp
 from routes.multi_tts import init_multi_tts_schema, multi_tts_bp
@@ -137,6 +138,7 @@ with app.app_context():
         init_parent_hub_schema()
         init_lesson_info_schema()
         init_instructor_notify_schema()
+        init_mail_accounts_schema()
         event_conn = get_db()
         try:
             ensure_event_schema(event_conn)
@@ -1174,6 +1176,8 @@ app.register_blueprint(event_bp, url_prefix='/event-admin')
 app.register_blueprint(billing_bp, url_prefix='/billing')
 app.register_blueprint(portal_bp, url_prefix='/portal')
 app.register_blueprint(gall2_bp)
+app.register_blueprint(mail_accounts_bp, url_prefix='/admin/mail-accounts')
+init_mail_accounts_app(app)
 app.register_blueprint(admin_bp, url_prefix='/admin')
 app.register_blueprint(ebook_bp, url_prefix='/ebook')
 app.register_blueprint(webtoon_bp, url_prefix='/webtoon')
