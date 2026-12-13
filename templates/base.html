@@ -10,21 +10,35 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/unified_search.css', v='20260905-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sitemap.css', v='20260908-4') }}">
-    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/saedam_ui.css', v='20261212-6') }}">
+
     <!-- === 로그인 테마 적용 스크립트 === -->
     <script>
         (function() {
             try {
-                const disableGlobalTheme = {{ (request.endpoint == 'admin.theme_gallery')|tojson }};
+                // 2026-12 디자인 통일: 모든 화면이 흰 바탕·고정 색(새담 파랑)을 쓰므로 로그인 테마는 적용하지 않는다.
+                // (테마 코드·저장값은 그대로 두어 나중에 다시 켤 수 있다: 아래 값을 false 로 바꾸면 된다)
+                const disableGlobalTheme = true;
                 window.SAEDAM_DISABLE_GLOBAL_THEME = disableGlobalTheme;
                 if (disableGlobalTheme) return;
 
-                const savedTheme = localStorage.getItem('saedam_theme');
-                const savedThemeName = localStorage.getItem('saedam_theme_name');
+                // 테마 카탈로그가 새로 바뀌었으므로(2판) 예전 방식으로 저장된 테마는 쓰지 않는다.
+                // 다음 로그인 때 새 테마 100개 중 하나가 다시 적용된다.
+                const CATALOG_VERSION = '2';
+                let savedTheme = localStorage.getItem('saedam_theme');
+                let savedThemeName = localStorage.getItem('saedam_theme_name');
+                if (localStorage.getItem('saedam_theme_catalog') !== CATALOG_VERSION) {
+                    savedTheme = null;
+                    savedThemeName = null;
+                    localStorage.removeItem('saedam_theme');
+                    localStorage.removeItem('saedam_theme_name');
+                    localStorage.removeItem('saedam_theme_key');
+                }
+                localStorage.removeItem('saedam_theme_effect');
                 const managedTheme = {{ global_theme|tojson }};
                 const managedThemeVars = managedTheme && managedTheme.vars ? managedTheme.vars : null;
                 const themeVars = managedThemeVars || (savedTheme ? JSON.parse(savedTheme) : null);
-                const managedEffect = managedTheme && managedTheme.effect ? managedTheme.effect : null;
                 const isDefaultTheme = Boolean(
                     (managedTheme && (
                         managedTheme.catalog === 'default'
@@ -40,9 +54,6 @@
                     if (savedTheme) {
                         localStorage.setItem('saedam_theme', JSON.stringify(themeVars));
                     }
-                }
-                if (managedEffect) {
-                    localStorage.setItem('saedam_theme_effect', managedEffect);
                 }
                 if (themeVars) {
                     for (const [key, value] of Object.entries(themeVars)) {
@@ -103,13 +114,13 @@
         /* === 깔끔한 고정 테마 변수 === */
         :root {
             /* 기본(테마 없음): 흰색 그리드 카드를 제외한 전체 페이지 바탕 */
-            --body-bg: #f5f6f8;
-            --app-bg: #f5f6f8;
-            --main-bg: #f5f6f8;
-            
-            --primary-color: #2563eb; 
-            --primary-light: #eff6ff; 
-            --primary-dark: #1d4ed8;
+            --body-bg: #ffffff;
+            --app-bg: #ffffff;
+            --main-bg: #ffffff;
+
+            --primary-color: #1b6ec2;
+            --primary-light: #eaf2fc;
+            --primary-dark: #14407a;
             
             --text-dark: #0f172a;
             --text-gray: #64748b;
@@ -130,17 +141,14 @@
             --dashboard-top-line: linear-gradient(90deg, var(--primary-color, #2563eb) 0%, #0f766e 52%, #d97706 100%);
             --nav-shadow: var(--card-shadow, 0 0 0 rgba(0, 0, 0, 0));
             --input-bg: #f8fafc;
-            --effect-color1: transparent;
-            --effect-color2: transparent;
-            --effect-color3: transparent;
         }
 
         /* 기본 설정 (로그인 테마의 애니메이션 그라데이션 반영) */
         body {
             font-family: 'Pretendard', sans-serif;
             background: var(--body-bg);
-            background-size: 400% 400%;
-            animation: gradientBG 20s ease infinite;
+            background-size: cover;
+            background-attachment: fixed;
             min-height: 100vh;
             margin: 0;
             padding: 0; 
@@ -151,448 +159,6 @@
             transition: background 1.5s ease;
         }
 
-        @keyframes gradientBG { 
-            0% { background-position: 0% 50%; } 
-            50% { background-position: 100% 50%; } 
-            100% { background-position: 0% 50%; } 
-        }
-
-/* ====================================================
-           ✨ 배경 애니메이션 효과 (별, 물방울, 블롭 등)
-           ==================================================== */
-        .stars-small { position: absolute; width: 100%; height: 100%; background-image: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 50% 10%, #fff, transparent), radial-gradient(1px 1px at 70% 80%, #fff, transparent), radial-gradient(2px 2px at 90% 30%, #fff, transparent); background-size: 150px 150px; animation: twinkle 4s infinite alternate; }
-        .stars-medium { position: absolute; width: 100%; height: 100%; background-image: radial-gradient(2px 2px at 20% 80%, rgba(255,255,255,0.8), transparent), radial-gradient(2.5px 2.5px at 40% 30%, rgba(255,255,255,0.9), transparent), radial-gradient(2px 2px at 60% 70%, rgba(255,255,255,0.7), transparent), radial-gradient(3px 3px at 80% 20%, #fff, transparent); background-size: 250px 250px; animation: twinkle 3s infinite alternate -1.5s; }
-        .stars-large { position: absolute; width: 100%; height: 100%; background-image: radial-gradient(3px 3px at 15% 40%, #fff, transparent), radial-gradient(4px 4px at 55% 55%, #fff, transparent), radial-gradient(3.5px 3.5px at 85% 85%, #fff, transparent); background-size: 400px 400px; animation: twinkle 5s infinite alternate -3s; }
-        .shooting-star { position: absolute; width: 100px; height: 2px; background: linear-gradient(90deg, rgba(255,255,255,1), transparent); border-radius: 50%; transform: rotate(-45deg); animation: shooting 8s infinite linear; opacity: 0; }
-        @keyframes twinkle { 0% { opacity: 0.2; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 10px rgba(255,255,255,0.5); } }
-        @keyframes shooting { 0% { transform: rotate(-45deg) translateX(0); opacity: 1; } 10% { transform: rotate(-45deg) translateX(-100vw); opacity: 0; } 100% { transform: rotate(-45deg) translateX(-100vw); opacity: 0; } }
-
-        .bubble { position: absolute; bottom: -50px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; box-shadow: inset 2px 2px 5px rgba(255,255,255,0.2); animation: rise infinite ease-in; }
-        @keyframes rise { 0% { transform: translateY(0) scale(1) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-120vh) scale(1.5) translateX(20px); opacity: 0; } }
-
-        .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.7; animation: morph 15s ease-in-out infinite, spin 25s linear infinite; }
-        .blob-1 { width: 65vw; height: 65vw; top: -10%; left: -10%; animation-duration: 18s, 30s; }
-        .blob-2 { width: 55vw; height: 55vw; bottom: -20%; right: -10%; animation-direction: reverse; animation-duration: 22s, 35s; }
-        .blob-3 { width: 60vw; height: 60vw; top: 20%; left: 30%; animation-duration: 20s, 28s; }
-        @keyframes morph { 0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; } 34% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; } 67% { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; } }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-        .glow-orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.5; animation: orbOrbit 20s infinite alternate ease-in-out; }
-        .orb-1 { width: 45vw; height: 45vw; top: -10%; left: -10%; animation-duration: 25s; }
-        .orb-2 { width: 40vw; height: 40vw; bottom: -10%; right: -5%; animation-duration: 22s; animation-direction: alternate-reverse; }
-        .orb-3 { width: 55vw; height: 55vw; top: 30%; left: 30%; animation-duration: 28s; }
-        .cyber-grid { position: absolute; top:0; left:0; width:100%; height:100%; background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 50px 50px; mask-image: radial-gradient(circle at center, black 40%, transparent 100%); -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%); }
-        @keyframes orbOrbit { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(10vw, 15vh) scale(1.1); } 66% { transform: translate(-10vw, -10vh) scale(0.9); } 100% { transform: translate(15vw, -5vh) scale(1.2); } }
-
-        .wave { position: absolute; width: 300vw; height: 300vw; left: -100vw; top: 55vh; border-radius: 43%; animation: wave-spin 12s infinite linear; }
-        .wave-2 { top: 58vh; animation-duration: 18s; border-radius: 40%; }
-        .wave-3 { top: 61vh; animation-duration: 25s; border-radius: 45%; }
-        @keyframes wave-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-        .shape-box { position: absolute; bottom: -150px; background: rgba(255,255,255,0.05); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.3); animation: floatShape linear infinite; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-        @keyframes floatShape { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-120vh) rotate(720deg); opacity: 0; } }
-
-        .glass-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 0 30px rgba(255,255,255,0.1), inset 0 0 20px rgba(255,255,255,0.05); animation: ringPulse infinite ease-in-out alternate; }
-        @keyframes ringPulse { 0% { transform: scale(0.8) rotate(0deg); opacity: 0.2; } 100% { transform: scale(1.1) rotate(15deg); opacity: 0.7; } }
-
-        .polygon { position: absolute; bottom: -150px; opacity: 0.4; animation: floatShape linear infinite; }
-        .poly-triangle { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
-        .poly-hexagon { clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
-
-        .glowing-line { position: absolute; height: 2px; width: 200vw; left: -50vw; opacity: 0; }
-        .line-pos { animation: slideLinePos infinite linear; }
-        .line-neg { animation: slideLineNeg infinite linear; }
-        @keyframes slideLinePos { 0% { transform: translateY(-100vh) rotate(30deg); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(100vh) rotate(30deg); opacity: 0; } }
-        @keyframes slideLineNeg { 0% { transform: translateY(100vh) rotate(-30deg); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(-100vh) rotate(-30deg); opacity: 0; } }
-
-
-        /* ====================================================
-           ✨ 선명한 반짝임 배경 액션 5종
-           starPop / starSprinkle / glitterField / cometTwinkle / neonGeometryFlow
-           ==================================================== */
-
-        /* 1) 군데군데 별이 나타났다 사라지는 효과 */
-        .spark-pop-star {
-            position: absolute;
-            color: var(--primary-color);
-            font-weight: 900;
-            line-height: 1;
-            opacity: 0;
-            pointer-events: none;
-            transform-origin: center;
-            text-shadow:
-                0 0 1px rgba(255, 255, 255, 1),
-                0 0 6px rgba(255, 255, 255, 0.9),
-                0 0 14px var(--effect-color1),
-                0 0 26px var(--primary-color);
-            animation: sparkPopStar ease-in-out infinite;
-        }
-
-        @keyframes sparkPopStar {
-            0%, 100% {
-                opacity: 0;
-                transform: scale(0.25) rotate(0deg);
-                filter: brightness(1) blur(0.5px);
-            }
-            12% {
-                opacity: 0.95;
-                transform: scale(1.05) rotate(12deg);
-                filter: brightness(1.25) blur(0);
-            }
-            24% {
-                opacity: 0.35;
-                transform: scale(0.72) rotate(-8deg);
-            }
-            42% {
-                opacity: 1;
-                transform: scale(1.25) rotate(18deg);
-                filter: brightness(1.45);
-            }
-            68% {
-                opacity: 0.18;
-                transform: scale(0.55) rotate(-12deg);
-            }
-        }
-
-        /* 2) 작은 별들이 흩뿌려지듯 깜빡이는 효과 */
-        .sprinkle-star {
-            position: absolute;
-            width: 7px;
-            height: 7px;
-            opacity: 0;
-            pointer-events: none;
-            transform-origin: center;
-            animation: sprinkleStarBlink ease-in-out infinite;
-        }
-
-        .sprinkle-star::before,
-        .sprinkle-star::after {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            background: var(--primary-color);
-            border-radius: 999px;
-            transform: translate(-50%, -50%);
-            box-shadow:
-                0 0 4px rgba(255, 255, 255, 0.95),
-                0 0 10px var(--effect-color1),
-                0 0 18px var(--primary-color);
-        }
-
-        .sprinkle-star::before {
-            width: 100%;
-            height: 2px;
-        }
-
-        .sprinkle-star::after {
-            width: 2px;
-            height: 100%;
-        }
-
-        @keyframes sprinkleStarBlink {
-            0%, 100% {
-                opacity: 0;
-                transform: scale(0.35) rotate(0deg);
-            }
-            18% {
-                opacity: 0.9;
-                transform: scale(1) rotate(45deg);
-            }
-            45% {
-                opacity: 0.3;
-                transform: scale(0.65) rotate(80deg);
-            }
-            70% {
-                opacity: 1;
-                transform: scale(1.2) rotate(135deg);
-            }
-        }
-
-        /* 3) 고급스러운 반짝 먼지 입자 */
-        .glitter-field-dot {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: var(--primary-color);
-            opacity: 0;
-            pointer-events: none;
-            box-shadow:
-                0 0 4px rgba(255, 255, 255, 0.95),
-                0 0 9px var(--effect-color1),
-                0 0 18px var(--primary-color);
-            animation: glitterFieldFloat linear infinite;
-        }
-
-        @keyframes glitterFieldFloat {
-            0% {
-                opacity: 0;
-                transform: translate3d(0, 0, 0) scale(0.45);
-            }
-            14% {
-                opacity: 0.9;
-            }
-            48% {
-                opacity: 0.42;
-                transform: translate3d(16px, -28vh, 0) scale(1.05);
-            }
-            76% {
-                opacity: 0.95;
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(-10px, -62vh, 0) scale(0.45);
-            }
-        }
-
-        /* 4) 짧고 선명한 꼬리별 + 주변 반짝임 */
-        .clean-comet {
-            position: absolute;
-            width: 150px;
-            height: 3px;
-            border-radius: 999px;
-            opacity: 0;
-            pointer-events: none;
-            background: linear-gradient(
-                90deg,
-                rgba(255, 255, 255, 1),
-                var(--primary-color),
-                var(--effect-color1),
-                transparent
-            );
-            box-shadow:
-                0 0 8px rgba(255, 255, 255, 0.9),
-                0 0 18px var(--primary-color);
-            transform: rotate(-26deg);
-            animation: cleanCometMove linear infinite;
-        }
-
-        .clean-comet::before {
-            content: '';
-            position: absolute;
-            left: -5px;
-            top: -5px;
-            width: 13px;
-            height: 13px;
-            border-radius: 50%;
-            background: #ffffff;
-            box-shadow:
-                0 0 8px rgba(255, 255, 255, 1),
-                0 0 20px var(--primary-color),
-                0 0 32px var(--effect-color1);
-        }
-
-        @keyframes cleanCometMove {
-            0% {
-                opacity: 0;
-                transform: translate3d(0, 0, 0) rotate(-26deg);
-            }
-            7% {
-                opacity: 1;
-            }
-            23% {
-                opacity: 0;
-                transform: translate3d(-42vw, 24vh, 0) rotate(-26deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(-42vw, 24vh, 0) rotate(-26deg);
-            }
-        }
-
-/* 5) 선형/도형 효과: 네온 지오메트리 플로우 */
-        .neon-flow-line {
-            position: absolute;
-            height: 2px;
-            width: 34vw;
-            min-width: 260px;
-            opacity: 0;
-            pointer-events: none;
-            border-radius: 999px;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.95),
-                var(--effect-color1),
-                transparent
-            );
-            box-shadow:
-                0 0 10px rgba(255, 255, 255, 0.75),
-                0 0 22px var(--effect-color1);
-            animation: neonFlowLineMove linear infinite;
-        }
-
-        .neon-flow-line.reverse {
-            animation-name: neonFlowLineMoveReverse;
-        }
-
-        @keyframes neonFlowLineMove {
-            0% {
-                opacity: 0;
-                transform: translate3d(30vw, -10vh, 0) rotate(-18deg) scaleX(0.45);
-            }
-            12% {
-                opacity: 0.8;
-            }
-            45% {
-                opacity: 0.55;
-                transform: translate3d(-18vw, 18vh, 0) rotate(-18deg) scaleX(1);
-            }
-            72% {
-                opacity: 0.15;
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(-55vw, 35vh, 0) rotate(-18deg) scaleX(0.55);
-            }
-        }
-
-        @keyframes neonFlowLineMoveReverse {
-            0% {
-                opacity: 0;
-                transform: translate3d(-30vw, -8vh, 0) rotate(18deg) scaleX(0.45);
-            }
-            12% {
-                opacity: 0.75;
-            }
-            45% {
-                opacity: 0.5;
-                transform: translate3d(18vw, 18vh, 0) rotate(18deg) scaleX(1);
-            }
-            72% {
-                opacity: 0.15;
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(55vw, 35vh, 0) rotate(18deg) scaleX(0.55);
-            }
-        }
-
-        .geo-flow-shape {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-            background: linear-gradient(
-                135deg,
-                rgba(255,255,255,0.82),
-                var(--effect-color1),
-                rgba(255,255,255,0.28)
-            );
-            border: 1px solid rgba(255,255,255,0.65);
-            box-shadow:
-                0 0 10px rgba(255,255,255,0.45),
-                0 0 24px var(--effect-color1);
-            animation: geoFlowShapeFloat ease-in-out infinite;
-        }
-
-        .geo-flow-shape.diamond {
-            transform: rotate(45deg);
-        }
-
-        .geo-flow-shape.triangle {
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-        }
-
-        .geo-flow-shape.slash {
-            height: 8px !important;
-            border-radius: 999px;
-            transform: rotate(-28deg);
-        }
-
-        @keyframes geoFlowShapeFloat {
-            0%, 100% {
-                opacity: 0;
-                filter: blur(1px);
-            }
-            18% {
-                opacity: 0.75;
-                filter: blur(0);
-            }
-            48% {
-                opacity: 0.42;
-                transform: translate3d(18px, -18px, 0) rotate(18deg);
-            }
-            70% {
-                opacity: 0.85;
-            }
-        }
-
-        .snow-flake { position: absolute; border-radius: 50%; background: #fff; opacity: 0.8; box-shadow: 0 0 8px #fff; animation: snowFall linear infinite; }
-        @keyframes snowFall { 0% { transform: translateY(-10vh) translateX(0); } 100% { transform: translateY(110vh) translateX(30px); } }
-        .firefly { position: absolute; border-radius: 50%; box-shadow: 0 0 10px currentColor, 0 0 20px currentColor; animation: fireflyMove ease-in-out infinite alternate; }
-        @keyframes fireflyMove { 0% { transform: translate(0, 0) scale(0.8); opacity: 0.3; } 100% { transform: translate(40px, -60px) scale(1.5); opacity: 1; } }
-        .aurora-band { position: absolute; width: 150vw; height: 50vh; filter: blur(80px); opacity: 0.5; border-radius: 50%; animation: auroraSway 15s infinite alternate ease-in-out; }
-        @keyframes auroraSway { 0% { transform: translateX(-20vw) translateY(-10vh) rotate(-5deg); } 100% { transform: translateX(10vw) translateY(20vh) rotate(5deg); } }
-        .confetti-piece { position: absolute; animation: spinFall linear infinite; }
-        @keyframes spinFall { 0% { transform: translateY(-10vh) rotate(0deg) rotateX(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg) rotateX(360deg); opacity: 0; } }
-        .lantern { position: absolute; border-radius: 10px 10px 5px 5px; box-shadow: 0 0 20px currentColor; animation: lanternFloatUp linear infinite; }
-        @keyframes lanternFloatUp { 0% { transform: translateY(110vh) translateX(0) scale(1); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(-10vh) translateX(50px) scale(0.8); opacity: 0; } }
-        .ripple-ring { position: absolute; border-radius: 50%; border: 2px solid; animation: rippleExpand linear infinite; }
-        @keyframes rippleExpand { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(4); opacity: 0; } }
-        .meteor { position: absolute; width: 2px; height: 60px; background: linear-gradient(to bottom, transparent, #fff); animation: meteorDrop linear infinite; }
-        @keyframes meteorDrop { 0% { transform: translateY(-20vh) translateX(20vw) rotate(45deg); opacity: 1; } 100% { transform: translateY(120vh) translateX(-40vw) rotate(45deg); opacity: 0; } }
-        .crystal-prism { position: absolute; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); opacity: 0.5; filter: drop-shadow(0 0 10px currentColor); animation: crystalSpin linear infinite; }
-        @keyframes crystalSpin { 0% { transform: translateY(110vh) rotateY(0deg) rotateZ(0deg); } 100% { transform: translateY(-20vh) rotateY(360deg) rotateZ(180deg); } }
-        .cosmic-dust { position: absolute; border-radius: 50%; filter: blur(4px); animation: pulseDust ease-in-out infinite alternate; }
-        @keyframes pulseDust { 0% { transform: scale(0.5); opacity: 0.1; } 100% { transform: scale(2); opacity: 0.7; } }
-        .floating-heart { position: absolute; font-size: 24px; animation: heartFloat ease-in infinite; }
-        @keyframes heartFloat { 0% { transform: translateY(100vh) scale(0.5); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translateY(-10vh) scale(1.5); opacity: 0; } }
-        .cyber-line { position: absolute; height: 1px; width: 100vw; left: 0; box-shadow: 0 0 10px currentColor; animation: gridMove linear infinite; }
-        @keyframes gridMove { 0% { transform: translateY(0vh) scaleY(1); opacity: 0; } 50% { opacity: 0.5; } 100% { transform: translateY(100vh) scaleY(2); opacity: 0; } }
-        .matrix-drop { position: absolute; width: 2px; height: 80px; background: linear-gradient(to bottom, transparent, currentColor, #fff); animation: matrixFall linear infinite; }
-        @keyframes matrixFall { 0% { transform: translateY(-100px); opacity: 1; } 100% { transform: translateY(100vh); opacity: 0; } }
-        .autumn-leaf { position: absolute; border-radius: 0 50% 0 50%; box-shadow: inset 0 0 10px rgba(0,0,0,0.1); animation: leafFall linear infinite; }
-        @keyframes leafFall { 0% { transform: translateY(-10vh) translateX(0) rotate(0deg) rotateX(0deg); } 100% { transform: translateY(110vh) translateX(100px) rotate(360deg) rotateX(360deg); } }
-        .circuit-path { position: absolute; border: 2px solid transparent; border-top-color: currentColor; border-right-color: currentColor; animation: drawCircuit linear infinite; }
-        @keyframes drawCircuit { 0% { width: 0; height: 0; opacity: 1; } 50% { width: 80px; height: 0; opacity: 1;} 100% { width: 80px; height: 80px; opacity: 0; } }
-        .electric-spark { position: absolute; background: #fff; box-shadow: 0 0 15px currentColor, 0 0 30px #fff; animation: sparkFlash 0.5s infinite steps(2); }
-        @keyframes sparkFlash { 0% { opacity: 0; transform: scale(1) rotate(0deg); } 50% { opacity: 1; transform: scale(2) rotate(25deg); } 100% { opacity: 0; transform: scale(1) rotate(-25deg); } }
-        .diamond-pulse { position: absolute; transform: rotate(45deg); border: 2px solid currentColor; animation: diamondBeat ease-in-out infinite alternate; }
-        @keyframes diamondBeat { 0% { transform: rotate(45deg) scale(0.5); opacity: 0.1; } 100% { transform: rotate(45deg) scale(1.5); opacity: 0.8; box-shadow: inset 0 0 15px currentColor; } }
-        .light-pillar { position: absolute; height: 100vh; top: 0; background: linear-gradient(to left, transparent, currentColor, transparent); animation: pillarFade linear infinite; }
-        @keyframes pillarFade { 0% { opacity: 0; transform: translateX(-5vw); } 50% { opacity: 0.2; } 100% { opacity: 0; transform: translateX(5vw); } }
-        .magic-rune { position: absolute; font-family: monospace; font-size: 30px; font-weight: bold; animation: runeGlow linear infinite; }
-        @keyframes runeGlow { 0% { opacity: 0; transform: translateY(0) scale(0.8); } 50% { opacity: 0.8; text-shadow: 0 0 15px currentColor; transform: translateY(-30px) scale(1.2); } 100% { opacity: 0; transform: translateY(-60px) scale(0.8); } }
-        .plasma-orb { position: absolute; border-radius: 50%; filter: blur(8px); animation: plasmaBounce ease-in-out infinite alternate; }
-        @keyframes plasmaBounce { 0% { transform: translateY(0) scale(0.8); opacity: 0.4; } 100% { transform: translateY(-80px) scale(1.3); opacity: 0.9; } }
-        .stardust-trail { position: absolute; border-radius: 50%; box-shadow: 0 0 12px currentColor; animation: trailWander linear infinite; }
-        @keyframes trailWander { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(120px, 120px); opacity: 0; } }
-
-        .seasonal-petal, .festival-ribbon, .pepero-stick, .christmas-snowflake, .christmas-ornament, .summer-sparkle, .harvest-moon { position: absolute; pointer-events: none; }
-        .seasonal-petal { top: -12vh; border-radius: 72% 28% 68% 32%; background: var(--effect-color1); box-shadow: 0 0 10px rgba(255,255,255,0.55), 0 0 18px currentColor; animation: seasonalDrift linear infinite; }
-        .seasonal-petal.cherry-petal { background: radial-gradient(circle at 35% 30%, #ffffff, var(--effect-color1) 45%, var(--effect-color2)); color: var(--effect-color1); }
-        .seasonal-petal.spring-leaf { border-radius: 0 72% 0 72%; background: linear-gradient(135deg, var(--effect-color1), var(--effect-color2)); color: var(--effect-color1); }
-        .seasonal-petal.rose-petal { background: radial-gradient(circle at 30% 25%, var(--effect-color3), var(--effect-color2)); color: var(--effect-color2); }
-        .festival-ribbon { top: -12vh; border-radius: 999px 999px 4px 4px; background: linear-gradient(180deg, var(--effect-color1), var(--effect-color2)); box-shadow: 0 0 14px rgba(255,255,255,0.55); animation: seasonalDrift linear infinite; }
-        .pepero-stick { top: -14vh; border-radius: 999px; background: linear-gradient(180deg, #5b2a16 0 46%, #f5c16c 46% 100%); box-shadow: 0 0 10px rgba(124,45,18,0.32); animation: seasonalDrift linear infinite; }
-        .christmas-snowflake { top: -12vh; color: #ffffff; line-height: 1; font-weight: 900; text-shadow: 0 0 10px #fff, 0 0 22px var(--effect-color1); animation: seasonalDrift linear infinite; }
-        .christmas-ornament { top: -12vh; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ffffff, var(--effect-color2) 36%, var(--effect-color3)); box-shadow: 0 0 16px rgba(255,255,255,0.7), 0 0 24px var(--effect-color2); animation: seasonalDrift linear infinite; }
-        .christmas-ornament::before { content: ''; position: absolute; left: 35%; top: -18%; width: 30%; height: 22%; border-radius: 3px; background: #facc15; }
-        .summer-sparkle { border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.95), var(--effect-color2) 35%, transparent 68%); box-shadow: 0 0 16px var(--effect-color2); animation: summerFloat ease-in-out infinite; }
-        .harvest-moon { right: 8%; top: 9%; width: min(26vw, 240px); height: min(26vw, 240px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8d6, #fde68a 58%, #f59e0b); box-shadow: 0 0 50px rgba(245,158,11,0.5); animation: moonPulse 5s ease-in-out infinite alternate; }
-        @keyframes seasonalDrift { 0% { transform: translate3d(0, -14vh, 0) rotate(0deg); opacity: 0; } 10% { opacity: var(--season-opacity, 0.9); } 100% { transform: translate3d(var(--drift, 70px), 118vh, 0) rotate(var(--spin, 720deg)); opacity: 0; } }
-        @keyframes summerFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0.25; } 50% { transform: translate3d(var(--drift, 35px), -34px, 0) scale(1.15); opacity: 0.95; } }
-        @keyframes moonPulse { 0% { transform: scale(0.96); filter: brightness(1); } 100% { transform: scale(1.03); filter: brightness(1.12); } }
-
-        /* ==========================================
-           3010번 테마: 한가위 보름달 두둥실 전용 연출
-           ========================================== */
-        .chuseok-fullmoon, .chuseok-cloud, .chuseok-star { position: absolute; pointer-events: none; }
-        .chuseok-fullmoon { top: 12%; left: -26vw; width: min(24vw, 210px); height: min(24vw, 210px); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fffdf2, #fff3bf 44%, #fcd34d 76%, #f59e0b); box-shadow: 0 0 60px rgba(252, 211, 77, 0.55), 0 0 150px rgba(245, 158, 11, 0.35); animation: chuseokMoonDrift 52s linear infinite, chuseokMoonBob 6.5s ease-in-out infinite alternate; }
-        .chuseok-fullmoon::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 63% 58%, rgba(202, 138, 4, 0.22) 0 9%, transparent 10%), radial-gradient(circle at 41% 70%, rgba(202, 138, 4, 0.18) 0 6%, transparent 7%), radial-gradient(circle at 56% 34%, rgba(202, 138, 4, 0.16) 0 5%, transparent 6%); }
-        .chuseok-cloud { border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(224, 231, 255, 0.48)); filter: blur(2px); animation: chuseokCloudDrift linear infinite; }
-        .chuseok-cloud::before, .chuseok-cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
-        .chuseok-cloud::before { width: 54%; height: 165%; left: 10%; top: -78%; }
-        .chuseok-cloud::after { width: 38%; height: 128%; right: 12%; top: -46%; }
-        .chuseok-star { background: radial-gradient(circle at 50% 50%, #ffffff 0 16%, #fff7cf 34%, rgba(252, 211, 77, 0.85) 58%, rgba(252, 211, 77, 0) 78%); clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%); filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.9)); animation: chuseokStarTwinkle ease-in-out infinite; }
-        .chuseok-star::before { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%); }
-        @keyframes chuseokMoonDrift { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 50% { transform: translate3d(75vw, 0, 0) scale(1); } 100% { transform: translate3d(152vw, 0, 0) scale(0.92); } }
-        @keyframes chuseokMoonBob { 0% { top: 10%; } 100% { top: 18%; } }
-        @keyframes chuseokCloudDrift { 0% { transform: translate3d(-32vw, 0, 0); opacity: 0; } 12%, 88% { opacity: var(--cloud-opacity, 0.7); } 100% { transform: translate3d(132vw, 0, 0); opacity: 0; } }
-        @keyframes chuseokStarTwinkle { 0%, 100% { transform: scale(0.45) rotate(0deg); opacity: 0.15; } 50% { transform: scale(1.35) rotate(22deg); opacity: 1; } }
-
-        #bg-effect-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; transition: opacity 1s ease; }
 
         /* 로그인 테마 효과가 실제 메뉴/콘텐츠 뒤에 깔리도록 z-index 정리 */
         .app-wrapper,
@@ -756,12 +322,142 @@
             color: var(--primary-color, #2563eb);
         }
 
+        /* =====================================================
+           상단메뉴 리뉴얼 (2026-12)
+           - 유리 느낌의 고정 상단바 + 알약(pill) 모양 메뉴 레일
+           - 선택된 메뉴는 흰색으로 떠 있는 알약, 드롭다운은 아이콘 타일 카드
+           - 색은 모두 테마 변수(--primary-color 등)를 따른다.
+           - 메뉴 구조(.menu-list > .menu-item-wrapper)는 사이트맵(sitemap.js)이 읽으므로 그대로 둔다.
+           ===================================================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            height: 72px;
+            background: color-mix(in srgb, var(--nav-bg, var(--card-bg, #ffffff)) 88%, transparent);
+            -webkit-backdrop-filter: saturate(1.6) blur(18px);
+            backdrop-filter: saturate(1.6) blur(18px);
+        }
+        .nav-container { max-width: none; margin: 0; padding: 0; gap: 24px; }
+        .navbar nav { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-width: 0; }
+        .logo { flex: 0 0 auto; display: flex; align-items: center; }
+        .logo-img { height: 38px; }
+
+        .menu-list {
+            height: auto;
+            gap: 2px;
+            padding: 4px;
+            border-radius: 999px;
+            border: 1px solid var(--theme-line-color, var(--border-color));
+            background: color-mix(in srgb, var(--primary-color, #2563eb) 5%, var(--widget-hover, #f1f5f9));
+        }
+        .menu-item-wrapper { height: auto; }
+        .dropdown { height: auto; }
+        .menu-item {
+            padding: 8px 15px;
+            gap: 7px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            color: var(--text-gray);
+        }
+        .menu-item i { font-size: 0.82rem; opacity: 0.8; }
+        .menu-item:hover,
+        .menu-item-wrapper:hover > .menu-item {
+            background: color-mix(in srgb, var(--primary-color, #2563eb) 9%, transparent);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+        .menu-item.active,
+        .menu-item.active:hover,
+        .menu-item-wrapper:hover > .menu-item.active {
+            background: #ffffff;
+            /* static/css/base.css 가 .menu-item.active 글자색을 white !important 로 잠가 두어서 같은 무게로 덮는다 */
+            color: var(--primary-color) !important;
+            font-weight: 700;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 4px 14px color-mix(in srgb, var(--primary-color, #2563eb) 16%, transparent);
+        }
+        .menu-item.active i { opacity: 1; }
+
+        /* 메뉴와 드롭다운 사이를 마우스가 지나가도 닫히지 않게 보이지 않는 다리를 놓는다. */
+        .menu-item-wrapper::after { top: 100%; bottom: auto; height: 18px; }
+        .dropdown-content {
+            top: calc(100% + 12px);
+            min-width: 248px;
+            padding: 8px;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 28px 56px -14px rgba(15, 23, 42, 0.28), 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+        }
+        .menu-item-wrapper:hover .dropdown-content { animation: navDropIn 0.16s ease-out; }
+        @keyframes navDropIn {
+            from { transform: translate(-50%, -6px) scale(0.98); }
+            to   { transform: translate(-50%, 0) scale(1); }
+        }
+        .dropdown-content a {
+            padding: 8px 10px;
+            gap: 12px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .dropdown-content a i {
+            flex: 0 0 auto;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 0.82rem;
+            background: #f1f5f9;
+            color: #64748b;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .dropdown-content a:hover { box-shadow: none; }
+        .dropdown-content a:hover i { background: var(--primary-color, #2563eb); color: #ffffff; }
+
+        /* 오른쪽: 검색 + 아이콘 버튼 */
+        .user-section { gap: 8px; flex: 0 0 auto; }
+        .global-search-box { height: 40px; border-radius: 999px; padding-left: 15px; }
+        .btn-memo,
+        .btn-logout {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: transparent;
+            font-size: 1.05rem;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .btn-memo:hover,
+        .btn-memo.active {
+            background: color-mix(in srgb, var(--primary-color, #2563eb) 10%, transparent);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+        .btn-logout:hover { background: #fef2f2; color: #ef4444; }
+
         /* 조직관리 추가 후에도 중간 폭 화면에서 상단 메뉴가 겹치지 않게 압축한다. */
-        @media (max-width: 1350px) {
-            .navbar { padding-left: 20px; padding-right: 20px; }
-            .menu-list { gap: 2px; }
-            .menu-item { padding: 10px 9px; gap: 5px; font-size: 0.85rem; }
-            .user-section { gap: 6px; }
+        @media (max-width: 1500px) {
+            .navbar { padding-left: 24px; padding-right: 24px; }
+            .nav-container { gap: 14px; }
+            .menu-item { padding: 8px 11px; gap: 5px; font-size: 0.86rem; }
+            .global-search { width: clamp(150px, 13vw, 220px); }
+        }
+        @media (max-width: 1250px) {
+            .menu-item i { display: none; }
+            .menu-item { padding: 8px 10px; }
+            .global-search-shortcut { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .menu-item-wrapper:hover .dropdown-content { animation: none; }
         }
 
         /* 우측 유저 섹션 */
@@ -915,6 +611,19 @@
 
         .main-footer { text-align: center; padding: 20px 0; color: var(--text-gray); font-size: 0.85rem; background: transparent; border-top: none !important; }
 
+        /* 모든 서브페이지 공통 저작권 글귀(메인화면 .main-foot 과 같은 모양: 작은 그라데이션 막대 + 차분한 글씨) */
+        .site-copyright { width: 100%; box-sizing: border-box; margin: 0 auto; padding: 0 16px 44px; text-align: center; position: relative; z-index: 2; }
+        .site-copyright-mark { display: block; width: 56px; height: 4px; margin: 0 auto 20px; border-radius: 4px; background: linear-gradient(90deg, #1b6ec2, #2aa5e0 55%, #5ab34a); opacity: .85; }
+        .site-copyright-text { margin: 0; font-family: 'Pretendard Variable', 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif; font-size: .8rem; font-weight: 500; letter-spacing: .03em; line-height: 1.7; color: #98a4b6; }
+        .site-copyright-text strong { font-weight: 800; letter-spacing: .05em; background: linear-gradient(100deg, #1b6ec2, #2aa5e0 60%, #5ab34a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        @media (max-width: 760px) { .site-copyright { padding-bottom: 28px; } .site-copyright-text { font-size: .72rem; } }
+        /* 전체화면 도구·뷰어, 센터장 업무공간 안쪽에 끼워 넣은 화면(자체 글귀가 아래에 있음), 인쇄에서는 보이지 않는다.
+           메인화면 아이콘 메뉴로 여는 화면(html.hub-embedded)에는 보이게 둔다: 사용자가 서브페이지를 여는 실제 경로다. */
+        html.cw-embedded .site-copyright,
+        body.ai-agent-body .site-copyright, body.memo-body .site-copyright, body.ex-viewing .site-copyright,
+        body.mt-live-body .site-copyright, body.pb-viewer-body .site-copyright, body.wt-viewer-body .site-copyright { display: none !important; }
+        @media print { .site-copyright { display: none !important; } }
+
         /* 이모티콘 및 이미지 관련 CSS */
         .profile-icon-option { font-size: 1.8rem; cursor: pointer; padding: 6px; border-radius: 50%; border: 3px solid transparent; transition: 0.2s; display:inline-flex; align-items:center; justify-content:center; width: 45px; height: 45px;}
         .profile-icon-option.selected { border-color: var(--primary-color); background: var(--primary-light); }
@@ -1000,17 +709,275 @@
         .cam-actions .cam-btn-sub { background: var(--card-bg, #fff); color: var(--text-dark); }
         .cam-actions .cam-btn-sub:hover { background: var(--widget-hover, #f1f5f9); }
         .cam-actions button[disabled] { opacity: .5; cursor: not-allowed; }
+
+        /* =====================================================
+           메인화면 전용 상단바 (body.hub-clean) — 2026-12 재디자인
+           - 테마 없이 흰 바탕 · 테두리 없는 가벼운 상단바
+           - 메뉴는 글자만, 선택한 메뉴는 파란 글자 + 아래 막대
+           - 다른 화면의 상단바는 위의 공통 스타일 그대로다.
+           ===================================================== */
+        /* 화면이 hide_top_nav 를 켜면(메인화면) 상단 메뉴는 보이지 않는다. 메뉴 자료는 사이트맵·메인 아이콘 메뉴가 읽으므로 DOM 에는 남겨 둔다. */
+        .navbar[hidden] { display: none !important; }
+        body.hub-clean { background: #ffffff !important; }
+        body.hub-clean .main-content { background: #ffffff !important; }
+        body.hub-clean .navbar {
+            height: 68px;
+            background: rgba(255, 255, 255, 0.88);
+            -webkit-backdrop-filter: saturate(1.8) blur(16px);
+            backdrop-filter: saturate(1.8) blur(16px);
+            border: 0 !important;
+            border-bottom: 0 !important;
+            box-shadow: none !important;
+            transition: box-shadow .25s ease;
+        }
+        body.hub-clean .navbar.is-scrolled { box-shadow: 0 8px 24px -16px rgba(15, 35, 70, .28) !important; }
+        body.hub-clean .nav-container { gap: 28px; }
+        body.hub-clean .logo-img { height: 36px; }
+        body.hub-clean .navbar nav { justify-content: flex-start; }
+        body.hub-clean .menu-list {
+            height: 100%;
+            gap: 2px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+        body.hub-clean .menu-item-wrapper { height: 100%; }
+        body.hub-clean .dropdown { height: 100%; }
+        body.hub-clean .menu-item {
+            position: relative;
+            height: 100%;
+            padding: 0 15px;
+            border-radius: 0;
+            background: transparent;
+            color: #475569;
+            font-size: .93rem;
+            font-weight: 600;
+            box-shadow: none;
+        }
+        body.hub-clean .menu-item i { display: none; }
+        body.hub-clean .menu-item::after {
+            content: '';
+            position: absolute;
+            left: 15px; right: 15px; bottom: 0;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            background: linear-gradient(90deg, #1b6ec2, #5ab34a);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform .25s ease;
+        }
+        body.hub-clean .menu-item:hover,
+        body.hub-clean .menu-item-wrapper:hover > .menu-item {
+            background: transparent;
+            color: #0b1b33;
+            box-shadow: none;
+        }
+        body.hub-clean .menu-item-wrapper:hover > .menu-item::after { transform: scaleX(.55); }
+        body.hub-clean .menu-item.active,
+        body.hub-clean .menu-item.active:hover,
+        body.hub-clean .menu-item-wrapper:hover > .menu-item.active {
+            background: transparent;
+            color: #1b6ec2 !important;
+            font-weight: 800;
+            box-shadow: none;
+        }
+        body.hub-clean .menu-item.active::after,
+        body.hub-clean .menu-item-wrapper:hover > .menu-item.active::after { transform: scaleX(1); }
+        body.hub-clean .menu-item-wrapper::after { display: none; }
+        body.hub-clean .dropdown-content {
+            top: calc(100% - 6px);
+            border: 0 !important;
+            border-radius: 18px;
+            box-shadow: 0 28px 60px -18px rgba(15, 35, 70, .30), 0 2px 10px rgba(15, 35, 70, .05) !important;
+        }
+        body.hub-clean .dropdown-content a i { background: #eef4fb; color: #1b6ec2; }
+        body.hub-clean .dropdown-content a:hover { background: #f4f8fd !important; color: #1b6ec2 !important; }
+        body.hub-clean .dropdown-content a:hover i { background: #1b6ec2; color: #ffffff; }
+
+        body.hub-clean .global-search-box,
+        body.hub-clean .global-search-box:focus-within {
+            border: 0 !important;
+            background: #f3f6fb !important;
+            box-shadow: none !important;
+        }
+        body.hub-clean .global-search-box:focus-within { background: #eaf1fb !important; }
+        body.hub-clean .btn-memo,
+        body.hub-clean .btn-logout { background: transparent; color: #64748b; box-shadow: none !important; border: 0 !important; border-radius: 50%; }
+        body.hub-clean .btn-memo:hover,
+        body.hub-clean .btn-memo.active { background: #eef4fb; color: #1b6ec2; }
+        body.hub-clean .btn-logout:hover { background: #fef2f2; color: #ef4444; }
+        @media (max-width: 1500px) {
+            body.hub-clean .menu-item { padding: 0 11px; font-size: .88rem; }
+            body.hub-clean .menu-item::after { left: 11px; right: 11px; }
+        }
     </style>
     
     {% block extra_css %}{% endblock %}
+<script>/* 메인화면이 메뉴 아이콘으로 연 화면(iframe name=hubFrame)은 상단바·사이트맵·바닥글을 감추고 안쪽에서 스크롤한다 */if (window.name === 'hubFrame') { document.documentElement.classList.add('hub-embedded'); }</script>
+<style>
+html.hub-embedded .navbar, html.hub-embedded .sitemap-experience, html.hub-embedded .school-page-copyright, html.hub-embedded body > footer { display: none !important; }
+html.hub-embedded .calendar-back-btn, html.hub-embedded .gallery-back-link { display: none !important; }
+html.hub-embedded body, html.hub-embedded .main-content { background: #ffffff !important; padding-top: 0 !important; margin-top: 0 !important; }
+html.hub-embedded .content-container { padding-top: 18px !important; }
+/* 안쪽 스크롤바는 폭을 줄이고 표를 깨뜨리므로 보이지 않게 한다(마우스 휠·키보드 스크롤은 그대로 된다) */
+html.hub-embedded { scrollbar-width: none; -ms-overflow-style: none; }
+html.hub-embedded ::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+<script>/* 센터장 업무공간이 화면 안쪽(iframe name=cwFrame)에 열 때는 상단바·사이트맵·바닥글을 감춘다 */if (window.name === 'cwFrame') { document.documentElement.classList.add('cw-embedded'); }
+/* 학교업무공간 목록에서 학교를 눌러 연 새 창(이름 saedamSchoolWork_…)은 본사 직원이 봐도 센터장과 같이 상단 주메뉴·통합검색 없이 보인다(창 이름은 창 안에서 이동해도 유지된다) */
+if (String(window.name || '').indexOf('saedamSchoolWork_') === 0) { document.documentElement.classList.add('school-work-window'); }</script>
+<style>html.school-work-window .navbar, html.school-work-window .sitemap-experience { display: none !important; }</style>
+<style>
+html.cw-embedded .navbar, html.cw-embedded .sitemap-experience, html.cw-embedded .school-page-copyright, html.cw-embedded body > footer { display: none !important; }
+html.cw-embedded .calendar-back-btn, html.cw-embedded .gallery-back-link { display: none !important; }
+html.cw-embedded .gallery-content-wrapper { box-sizing: border-box !important; }
+/* 끼워 넣은 화면은 안쪽 스크롤바를 없애고(높이는 바깥 화면이 맞춘다), 전사 통합 캘린더의 색 바탕을 뺀다 */
+html.cw-embedded { overflow: hidden !important; scrollbar-width: none; }
+html.cw-embedded body { overflow: hidden !important; }
+html.cw-embedded ::-webkit-scrollbar { width: 0; height: 0; }
+html.cw-embedded .calendar-container { background: #ffffff !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; }
+html.cw-embedded .calendar-container::before { display: none !important; }
+html.cw-embedded .calendar-container .page-header { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 4px 0 14px !important; }
+html.cw-embedded .calendar-brand-icon { background: transparent !important; box-shadow: none !important; color: #1b6ec2 !important; width: 44px; height: 44px; flex-basis: 44px; }
+html.cw-embedded .calendar-eyebrow { display: none; }
+html.cw-embedded .big-cal-section, html.cw-embedded .weekly-section { background: #ffffff !important; border: 1px solid #edf1f7 !important; box-shadow: none !important; }
+/* 끼워 넣은 화면 안의 팝업 창은 (화면 전체 높이가 아니라) 지금 보이는 구간에 뜨게 한다: --cw-vy/--cw-vh 는 바깥 화면이 정한다 */
+html.cw-embedded .sd-modal, html.cw-embedded .modal { top: var(--cw-vy, 0px) !important; height: var(--cw-vh, 100%) !important; }
+html.cw-embedded .weekly-heading-icon { background: transparent !important; box-shadow: none !important; color: #7c3aed !important; }
+html.cw-embedded body, html.cw-embedded .main-content { background: #ffffff !important; padding-top: 0 !important; margin-top: 0 !important; }
+html.cw-embedded .content-container { max-width: none !important; margin: 0 !important; padding: 0 0 12px !important; }
+</style>
 </head>
-<body class="{% block body_class %}{% endblock %}">
-    
-    <div id="bg-effect-container" aria-hidden="true"></div>
+<body class="hub-clean {% if request.path.startswith('/bid-notice') %}hub-wide{% endif %} {% if request.path in ('/user', '/user/') or request.path.startswith('/admin/') %}sys-wide{% endif %} {% block body_class %}{% endblock %}">
+    <script>
+        // 전체화면 뷰어·AI 에이전트·실시간 회의처럼 자체 화면을 쓰는 곳은 공통 평면 디자인(ui-flat)에서 뺀다.
+        if (!/ai-agent-body|ex-viewing|mt-live-body|pb-viewer-body|wt-viewer-body/.test(document.body.className)) {
+            document.body.classList.add('ui-flat');
+            // 목록·관리 화면은 제목 / 검색·메뉴 줄 / 표를 가는 선과 옅은 바탕으로 나눈다(saedam_ui.css 의 ui-lines 규칙).
+            // 편집기·갤러리·메신저처럼 구조가 다른 화면은 넣지 않는다: 새 화면을 더하려면 이 목록에 경로를 적는다.
+            if (['/verified-contract/', '/bid-notice', '/survey', '/personality', '/school/tasks', '/approval', '/contacts', '/attendance'].some(function (p) { return location.pathname.indexOf(p) === 0; })) {
+                document.body.classList.add('ui-lines');
+            }
+            // 화면 제목 통일(기준 = 증명서 발급관리 제목): 파란 아이콘 알약 + 굵은 한 줄 제목 + 아래 구분선.
+            // 화면마다 제목 모양이 제각각이라 여기서 한꺼번에 맞춘다(스타일은 saedam_ui.css 의 ui-title·ui-title-row·ui-hero-flat).
+            document.addEventListener('DOMContentLoaded', function () {
+                try {
+                    var p = location.pathname;
+                    // 자체 전체 화면을 쓰는 곳(AI 에이전트·개인화이트보드·e리플렛 소개 화면)은 건드리지 않는다.
+                    if (p.indexOf('/ai-agent') === 0 || p.indexOf('/memo') === 0 || p === '/ebook/' || p === '/ebook') return;
+                    var cc = document.querySelector('.content-container');
+                    if (!cc) return;
+                    // 인트라넷 메인화면(.hub)의 큰 인사 제목은 자체 디자인이라 건드리지 않는다.
+                    if (cc.querySelector('.hub')) return;
+                    var bad = '[class*="modal"], [class*="dialog"], [hidden], .cw';
+                    var h = null;
+                    if (p.indexOf('/board/') === 0) h = cc.querySelector('.board-title-kr');   // 게시판은 제목이 h1 이 아니다
+                    // 화면 맨 위 제목: 카드·패널·미리보기 안이 아닌 첫 h1/h2(소개 배너 안은 허용). 없으면 어디든 첫 h1.
+                    if (!h) h = Array.prototype.slice.call(cc.querySelectorAll('h1, h2')).filter(function (e) {
+                        return !e.closest(bad + ', [class*="card"], [class*="panel"], [class*="preview"]') && e.offsetParent;
+                    })[0];
+                    if (!h) h = Array.prototype.slice.call(cc.querySelectorAll('h1')).filter(function (e) { return !e.closest(bad) && e.offsetParent; })[0];
+                    // 카드 안에 머리글 칸(xx-head)이 따로 있는 화면(솔라피설정 등)
+                    if (!h) h = Array.prototype.slice.call(cc.querySelectorAll('h1, h2')).filter(function (e) {
+                        return !e.closest(bad) && e.closest('[class*="head"]') && e.offsetParent;
+                    })[0];
+                    if (!h) return;
+                    // 센터장 공간 안에 끼워 넣은 전사 캘린더는 자체 머리글 디자인이 있어 그대로 둔다.
+                    if (document.documentElement.classList.contains('cw-embedded') && h.closest('.calendar-brand')) return;
+                    // 어두운 배너(흰 글씨)였는지는 제목 모양을 바꾸기 전에 읽어 둔다.
+                    var rgb = (window.getComputedStyle(h).color.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+                    var whiteTitle = rgb[0] > 200 && rgb[1] > 200 && rgb[2] > 200;
+                    h.classList.add('ui-title');
+                    // 제목 앞의 이모지(📝 등)는 아이콘 알약과 겹치므로 뺀다.
+                    var tn = h.firstChild;
+                    while (tn && tn.nodeType === 3 && !tn.nodeValue.trim()) tn = tn.nextSibling;
+                    if (tn && tn.nodeType === 3) tn.nodeValue = tn.nodeValue.replace(/^[\s\u2190-\u2BFF\uFE0F\u200D\u{1F000}-\u{1FAFF}]+/u, '');
+
+                    // 제목 줄: 소개 배너(hero)가 있으면 배너 전체, 없으면 제목+버튼을 묶은 칸. 이 줄 아래에 선을 긋는다.
+                    var hero = h.closest('[class*="hero"]');
+                    // 'xx-hero-copy' 처럼 배너 안쪽 칸에 먼저 걸리므로, 이름에 hero 가 든 가장 바깥 칸까지 올라간다.
+                    while (hero && hero.parentElement && hero.parentElement !== cc && /hero/.test(hero.parentElement.className || '')) hero = hero.parentElement;
+                    if (hero && (hero === cc || !cc.contains(hero))) hero = null;
+                    var row = hero || h.closest('[class*="header"], [class*="-head"]');
+                    if (!row || row === cc || !cc.contains(row)) {
+                        var par = h.parentElement;
+                        row = (par && par !== cc && par.offsetHeight < 160) ? par : h;
+                    }
+                    // 'cg-header-text' 처럼 글자 칸에 먼저 걸리면 안 되므로, 이름에 header/head 가 든 가장 바깥 칸까지 올라간다(아이콘 상자가 바깥 칸에 있다).
+                    while (row !== h && row.parentElement && row.parentElement !== cc && /header|-head/.test(row.parentElement.className || '')) row = row.parentElement;
+                    row.classList.add('ui-title-row');
+                    // 제목 줄 자체가 색 바탕·그림자 있는 배너면 배너처럼 평평하게 만든다(전사 캘린더 등).
+                    if (!hero && row !== h) {
+                        var rcs = window.getComputedStyle(row);
+                        var rbg = rcs.backgroundColor.match(/[\d.]+/g) || [0, 0, 0, 0];
+                        var tinted = rcs.backgroundImage !== 'none' ||
+                            (rbg.length < 4 || parseFloat(rbg[3]) > 0.05) && !(Number(rbg[0]) > 250 && Number(rbg[1]) > 250 && Number(rbg[2]) > 250);
+                        if (tinted || rcs.boxShadow !== 'none') hero = row;
+                    }
+
+                    // 배너 안의 장식(아이콘 상자·로고 그림)은 숨기고 배너 바탕을 없애 다른 화면과 같은 모양으로 만든다.
+                    // 배너의 아이콘은 제목 알약 아이콘으로 옮겨 쓴다.
+                    var iconCls = '';
+                    if (hero) {
+                        hero.classList.add('ui-hero-flat');
+                        if (whiteTitle) hero.classList.add('ui-hero-dark');
+                        // 아무 동작 없는 장식용 아이콘 버튼(면접관리 배너 등)도 숨긴다.
+                        Array.prototype.forEach.call(hero.querySelectorAll('button[class*="hero-icon"]'), function (b) {
+                            if (b.textContent.trim() === '') b.classList.add('ui-hero-decor');
+                        });
+                        var ii = Array.prototype.slice.call(hero.querySelectorAll('i[class*="fa-"]')).filter(function (e) { return !e.closest('button, a, label, .ui-title'); })[0];
+                        if (ii) iconCls = ii.className;
+                        Array.prototype.forEach.call(hero.querySelectorAll('img, svg, i, [class*="icon"], [class*="mascot"], [class*="logo"]'), function (el) {
+                            if (h.contains(el) || el.closest('button, a, label, input, select')) return;
+                            if (el.querySelector('button, a, input, select, textarea')) return;
+                            if (el.tagName !== 'IMG' && el.tagName !== 'svg' && el.textContent.trim() !== '') return;
+                            el.classList.add('ui-hero-decor');
+                        });
+                    }
+                    if (!hero) {
+                        // 제목 바로 앞(왼쪽)에 따로 놓인 아이콘 상자(스마트 본사연락망의 contact-title-icon 등)는 알약과 겹치므로 숨기고, 그 아이콘을 알약으로 옮긴다.
+                        var scope = row !== h ? row : h.parentElement;
+                        if (scope && scope !== cc) {
+                            Array.prototype.forEach.call(scope.querySelectorAll('img, svg, i, [class*="icon"], [class*="logo"]'), function (el) {
+                                if (h.contains(el) || el.contains(h) || el.closest('button, a, label, input, select, .ui-hero-decor')) return;
+                                if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) return;
+                                if (el.querySelector('button, a, input, select, textarea')) return;
+                                if (el.tagName !== 'IMG' && el.tagName !== 'svg' && el.textContent.trim() !== '') return;
+                                if (!iconCls) {
+                                    var fi = el.tagName === 'I' ? el : el.querySelector('i[class*="fa-"]');
+                                    if (fi) iconCls = fi.className;
+                                }
+                                el.classList.add('ui-hero-decor');
+                            });
+                        }
+                    }
+                    var logos = (h.parentElement || h).querySelectorAll('img[src*="logo"]');
+                    Array.prototype.forEach.call(logos, function (img) { img.classList.add('ui-title-logo'); });
+
+                    // 아이콘이 없으면 상단 메뉴에서 이 화면의 아이콘을 가져온다(없으면 레이어 아이콘).
+                    if (!h.querySelector('i')) {
+                        var best = '', bestLen = 0;
+                        Array.prototype.forEach.call(document.querySelectorAll('.navbar .dropdown-content a[href]'), function (a) {
+                            var ref = (a.getAttribute('href') || '').split('?')[0].replace(/\/$/, '');
+                            var ni = a.querySelector('i');
+                            if (ni && ref.length > 1 && ref.length > bestLen && (p === ref || p.indexOf(ref + '/') === 0)) { best = ni.className; bestLen = ref.length; }
+                        });
+                        var name = (iconCls || best).split(/\s+/).filter(function (t) {
+                            return /^fa-/.test(t) && !/^fa-(solid|regular|brands|light|thin|duotone|fw|lg|xs|sm|2x|3x|spin|beat)$/.test(t);
+                        })[0] || 'fa-layer-group';
+                        var ic = document.createElement('i');
+                        ic.className = 'fa-solid ' + name;
+                        h.insertBefore(ic, h.firstChild);
+                    }
+                } catch (e) { /* 제목 꾸미기는 실패해도 화면 동작에 영향이 없다 */ }
+            });
+        }
+    </script>
+
 
     <div class="app-wrapper">
-        {% if session.get('emp_no') and not center_director_mode and request.endpoint not in ['expense.submit_expense_center', 'expense.submit_expense_instructor'] %}
-        <header class="navbar">
+        {% if session.get('emp_no') and not center_director_mode and not center_workspace_only and request.endpoint not in ['expense.submit_expense_center', 'expense.submit_expense_instructor'] %}
+        <header class="navbar"{% if hide_top_nav %} hidden aria-hidden="true"{% endif %}>
             <div class="nav-container">
                 <a href="/" class="logo">
                     <img src="{{ url_for('static', filename='logo01.gif') }}" alt="SAEDAM" class="logo-img">
@@ -1115,7 +1082,7 @@
                                 {% if menu_access.get('board_archive', true) %}<a href="/board/archive"><i class="fa-solid fa-folder-open"></i>사내 자료실</a>{% endif %}
                                 {% if menu_access.get('gallery_main', true) %}<a href="/gall2"><i class="fa-regular fa-images"></i>사내 갤러리</a>{% endif %}
                                 {% if menu_access.get('board_manual', true) %}<a href="{{ url_for('manual.list_manuals') }}"><i class="fa-solid fa-book"></i>업무메뉴얼</a>{% endif %}
-                                {% if menu_access.get('memo_main', true) %}<a href="{{ url_for('memo.memo_board') }}"><i class="fa-solid fa-chalkboard"></i>개인화이트보드</a>{% endif %}
+                                {% if menu_access.get('memo_main', true) %}<a href="{{ url_for('memo.memo_board') }}" onclick="return openMemoWindow(event, this.href);"><i class="fa-solid fa-chalkboard"></i>개인화이트보드</a>{% endif %}
                             </div>
                         </li>
                         {% endif %}
@@ -1144,7 +1111,7 @@
                                 <i class="fa-solid fa-screwdriver-wrench"></i>통합관리
                             </a>
                             <div class="dropdown-content">
-                                {% set can_access_system = menu_access.get('admin_people', false) or menu_access.get('admin_menu_permissions', false) or menu_access.get('admin_stats', false) or menu_access.get('admin_disk', false) or menu_access.get('admin_boards', false) or menu_access.get('admin_ai_settings', false) or menu_access.get('admin_solapi_settings', false) or menu_access.get('admin_settings', false) %}
+                                {% set can_access_system = menu_access.get('admin_people', false) or menu_access.get('admin_menu_permissions', false) or menu_access.get('admin_stats', false) or menu_access.get('admin_disk', false) or menu_access.get('admin_boards', false) or menu_access.get('admin_ai_settings', false) or menu_access.get('admin_solapi_settings', false) or menu_access.get('admin_mail_accounts', false) or menu_access.get('admin_settings', false) %}
                                 {% if can_access_system %}<a href="{{ url_for('admin.system') }}"><i class="fa-solid fa-gears"></i>시스템관리</a>{% endif %}
                                 {% if menu_access.get('admin_themes', false) %}<a href="/admin/theme"><i class="fa-solid fa-palette"></i>테마관리</a>{% endif %}
                                 {% if menu_access.get('ebook_library', false) %}<a href="{{ url_for('ebook.text_library') }}"><i class="fa-solid fa-book-open-reader"></i>eBook 관리</a>{% endif %}
@@ -1163,11 +1130,11 @@
 
                 <div class="user-section">
                     {% if session.get('user_name') %}
-                    {% if menu_access.get('memo_main', true) %}<a href="{{ url_for('memo.memo_board') }}" class="btn-memo {% if 'memo' in request.path %}active{% endif %}" title="개인 화이트보드 메모장">
+                    {% if menu_access.get('memo_main', true) %}<a href="{{ url_for('memo.memo_board') }}" onclick="return openMemoWindow(event, this.href);" class="btn-memo {% if 'memo' in request.path %}active{% endif %}" title="개인 화이트보드 메모장">
                         <i class="fa-solid fa-chalkboard"></i>
                     </a>{% endif %}
 
-                    {% if menu_access.get('unified_search', true) %}
+                    {% if menu_access.get('unified_search', true) and not hide_top_nav %}
                     <div class="global-search" id="globalSearch" data-search-url="{{ url_for('unified_search.unified_search') }}">
                         <label class="global-search-box" for="globalSearchInput">
                             <i class="fa-solid fa-magnifying-glass global-search-leading" aria-hidden="true"></i>
@@ -1195,14 +1162,37 @@
         </header>
         {% endif %}
 
+        <script>
+        /* 개인화이트보드는 상단 메뉴 없이 화면에 맞춘 새 창으로 연다(같은 이름의 창이 있으면 그 창을 다시 쓴다).
+           휴대폰처럼 좁은 화면이거나 Ctrl·Shift·가운데 버튼을 누른 클릭, 팝업이 막힌 경우에는 평소처럼 이동한다. */
+        function openMemoWindow(event, url) {
+            if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button === 1)) return true;
+            if (window.name === 'saedamMemo' || window.innerWidth <= 900) return true;
+            var sw = window.screen.availWidth || 1440, sh = window.screen.availHeight || 900;
+            var w = Math.min(sw, 1702), h = Math.min(sh, 1058);
+            var left = Math.max(0, Math.floor((sw - w) / 2)), top = Math.max(0, Math.floor((sh - h) / 2));
+            var popup = window.open(url, 'saedamMemo', 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',scrollbars=yes,resizable=yes');
+            if (!popup) return true;
+            try { popup.focus(); } catch (error) {}
+            if (event) event.preventDefault();
+            return false;
+        }
+        </script>
         <main class="main-content">
             <div class="content-container">
                 {% block content %}{% endblock %}
             </div>
         </main>
+        {# 공통 저작권 글귀: 자체 글귀가 있는 화면(메인·센터장 업무공간 등)은 이 블록을 비워 둔다 #}
+        {% block site_footer %}
+        <footer class="site-copyright">
+            <span class="site-copyright-mark" aria-hidden="true"></span>
+            <p class="site-copyright-text">Copyright © 2026 <strong>Saedam Youth Education &amp; Culture Center</strong>. All Rights Reserved.</p>
+        </footer>
+        {% endblock %}
     </div>
 
-    {% if session.get('emp_no') and not center_director_mode and request.endpoint not in ['expense.submit_expense_center', 'expense.submit_expense_instructor'] %}
+    {% if session.get('emp_no') and not center_director_mode and not center_workspace_only and request.endpoint not in ['expense.submit_expense_center', 'expense.submit_expense_instructor'] %}
     <section class="sitemap-experience" id="sitemapExperience" aria-hidden="true">
         <div class="sitemap-atmosphere" aria-hidden="true">
             <span class="sitemap-aurora sitemap-aurora-one"></span>
@@ -1867,592 +1857,6 @@ if (currentMyInfo) {
 </script>
 <script src="{{ url_for('static', filename='js/unified_search.js', v='20260830-1') }}" defer></script>
 
-    <script>
-        // === 로그인 테마 배경 액션 효과를 내부 화면에도 렌더링 ===
-        const themeEffectAliases = {
-            none: 'none',
-            stars: 'stars',
-            bubbles: 'bubbles',
-            blobs: 'blobs',
-            orbs: 'orbs',
-            waves: 'waves',
-            geometry: 'geometry',
-            rings: 'rings',
-            polygons: 'polygons',
-            lines: 'lines',
-            starpop: 'starPop',
-            starsprinkle: 'starSprinkle',
-            glitterfield: 'glitterField',
-            comettwinkle: 'cometTwinkle',
-            neongeometryflow: 'neonGeometryFlow',
-            snowfall: 'snowfall',
-            fireflies: 'fireflies',
-            aurora: 'aurora',
-            confetti: 'confetti',
-            lanterns: 'lanterns',
-            ripplewaves: 'rippleWaves',
-            meteorshower: 'meteorShower',
-            crystalprisms: 'crystalPrisms',
-            cosmicdust: 'cosmicDust',
-            floatinghearts: 'floatingHearts',
-            cyberlines: 'cyberLines',
-            matrixdrops: 'matrixDrops',
-            autumnleaves: 'autumnLeaves',
-            circuitpaths: 'circuitPaths',
-            electricsparks: 'electricSparks',
-            diamondpulse: 'diamondPulse',
-            lightpillars: 'lightPillars',
-            magicrunes: 'magicRunes',
-            plasmaorbs: 'plasmaOrbs',
-            stardusttrails: 'stardustTrails',
-            springbreeze: 'springBreeze',
-            cherryblossoms: 'cherryBlossoms',
-            summervacation: 'summerVacation',
-            chuseokmoon: 'chuseokMoon',
-            chuseokhangawi: 'chuseokHangawi',
-            seollalribbons: 'seollalRibbons',
-            christmasmagic: 'christmasMagic',
-            peperoday: 'peperoDay',
-            roseday: 'roseDay'
-        };
-
-        function normalizeThemeEffect(effectType) {
-            const key = String(effectType || 'blobs').replace(/[\s_-]/g, '').toLowerCase();
-            return themeEffectAliases[key] || effectType || 'blobs';
-        }
-
-        function buildThemeEffectElements(container, className, count, styleConfigurator) {
-            for (let i = 0; i < count; i++) {
-                const el = document.createElement('div');
-                el.className = className;
-                styleConfigurator(el, i);
-                container.appendChild(el);
-            }
-        }
-
-        function configureSeasonalFall(el, options = {}) {
-            const size = Math.random() * (options.sizeRange || 14) + (options.sizeMin || 10);
-            el.style.left = Math.random() * 100 + '%';
-            el.style.width = (options.width ? options.width(size) : size) + 'px';
-            el.style.height = (options.height ? options.height(size) : size) + 'px';
-            el.style.animationDuration = (Math.random() * (options.durationRange || 5) + (options.durationMin || 5)) + 's';
-            el.style.animationDelay = Math.random() * (options.delayMax || 6) + 's';
-            el.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
-            el.style.setProperty('--spin', (Math.random() * 720 + 360) + 'deg');
-            if (options.opacity) el.style.setProperty('--season-opacity', options.opacity);
-        }
-
-        function configureSummerSparkle(el) {
-            const size = Math.random() * 22 + 10;
-            el.style.left = Math.random() * 100 + '%';
-            el.style.top = Math.random() * 100 + '%';
-            el.style.width = el.style.height = size + 'px';
-            el.style.animationDuration = (Math.random() * 4 + 3) + 's';
-            el.style.animationDelay = Math.random() * 4 + 's';
-            el.style.setProperty('--drift', (Math.random() * 90 - 45) + 'px');
-        }
-
-        function configureChuseokCloud(el) {
-            const width = Math.random() * 170 + 120;
-            el.style.width = width + 'px';
-            el.style.height = (width * 0.28) + 'px';
-            el.style.top = (Math.random() * 56 + 6) + '%';
-            el.style.animationDuration = (Math.random() * 30 + 34) + 's';
-            el.style.animationDelay = (-Math.random() * 40) + 's';
-            el.style.setProperty('--cloud-opacity', (Math.random() * 0.28 + 0.3).toFixed(2));
-        }
-
-        function configureChuseokStar(el) {
-            // 화면 여기저기에서 큼직하게 반짝이도록 크기와 주기를 넓게 흩뿌린다.
-            const size = Math.random() * 44 + 26;
-            el.style.left = Math.random() * 96 + '%';
-            el.style.top = Math.random() * 92 + '%';
-            el.style.width = el.style.height = size + 'px';
-            el.style.animationDuration = (Math.random() * 3.5 + 2.5) + 's';
-            el.style.animationDelay = (-Math.random() * 6) + 's';
-        }
-
-        function renderSeasonalThemeEffect(container, effectType, buildFn) {
-            if (effectType === 'springBreeze') {
-                buildFn(container, 'seasonal-petal spring-leaf', 34, (el) => configureSeasonalFall(el, { sizeMin: 8, sizeRange: 14, durationMin: 7, durationRange: 6, opacity: 0.82 }));
-                buildFn(container, 'summer-sparkle', 10, configureSummerSparkle);
-                return true;
-            } else if (effectType === 'cherryBlossoms') {
-                buildFn(container, 'seasonal-petal cherry-petal', 52, (el) => configureSeasonalFall(el, { sizeMin: 9, sizeRange: 17, durationMin: 8, durationRange: 7, opacity: 0.92 }));
-                return true;
-            } else if (effectType === 'summerVacation') {
-                container.innerHTML = '<div class="wave" style="background: var(--effect-color1); opacity:0.2"></div><div class="wave wave-2" style="background: var(--effect-color3); opacity:0.16"></div>';
-                buildFn(container, 'summer-sparkle', 32, configureSummerSparkle);
-                return true;
-            } else if (effectType === 'chuseokMoon') {
-                buildFn(container, 'harvest-moon', 1, () => {});
-                buildFn(container, 'seasonal-petal spring-leaf', 24, (el) => configureSeasonalFall(el, { sizeMin: 10, sizeRange: 18, durationMin: 7, durationRange: 5, opacity: 0.78 }));
-                return true;
-            } else if (effectType === 'chuseokHangawi') {
-                buildFn(container, 'chuseok-fullmoon', 1, (el) => {
-                    // 새로고침할 때마다 보름달이 하늘의 다른 위치에서 떠다니도록 시작 시점을 앞당긴다.
-                    el.style.animationDelay = (-Math.random() * 46) + 's, -2s';
-                });
-                buildFn(container, 'chuseok-cloud', 7, configureChuseokCloud);
-                buildFn(container, 'chuseok-star', 22, configureChuseokStar);
-                return true;
-            } else if (effectType === 'seollalRibbons') {
-                buildFn(container, 'festival-ribbon', 38, (el) => configureSeasonalFall(el, { sizeMin: 7, sizeRange: 7, height: size => size * 3.2, durationMin: 5, durationRange: 5, opacity: 0.88 }));
-                return true;
-            } else if (effectType === 'christmasMagic') {
-                buildFn(container, 'christmas-snowflake', 30, (el, i) => {
-                    el.textContent = i % 3 === 0 ? '❄' : '✦';
-                    configureSeasonalFall(el, { sizeMin: 22, sizeRange: 28, durationMin: 7, durationRange: 7, opacity: 0.95 });
-                    el.style.fontSize = el.style.width;
-                });
-                buildFn(container, 'christmas-ornament', 18, (el) => configureSeasonalFall(el, { sizeMin: 14, sizeRange: 20, durationMin: 8, durationRange: 6, opacity: 0.86 }));
-                return true;
-            } else if (effectType === 'peperoDay') {
-                buildFn(container, 'pepero-stick', 34, (el) => configureSeasonalFall(el, { sizeMin: 7, sizeRange: 5, height: size => size * 8, durationMin: 5, durationRange: 5, opacity: 0.88 }));
-                return true;
-            } else if (effectType === 'roseDay') {
-                buildFn(container, 'seasonal-petal rose-petal', 46, (el) => configureSeasonalFall(el, { sizeMin: 11, sizeRange: 18, durationMin: 7, durationRange: 6, opacity: 0.9 }));
-                return true;
-            }
-            return false;
-        }
-
-        function recordThemeEffectPerformance(container, effectType, startedAt) {
-            const elements = Array.from(container.querySelectorAll('*'));
-            window.SAEDAM_THEME_PERFORMANCE = {
-                effectType,
-                renderMs: Math.max(0, performance.now() - startedAt),
-                elementCount: elements.length,
-                // 테마 효과 요소는 CSS 애니메이션용으로 생성되므로 별도의
-                // getComputedStyle 순회 없이 개수를 사용해 진단 자체의 부하를 없앤다.
-                animationCount: effectType === 'none' ? 0 : elements.length,
-                measuredAt: Date.now()
-            };
-        }
-
-        function renderSavedLoginThemeEffects() {
-            const container = document.getElementById('bg-effect-container');
-            if (!container) return;
-            if (window.SAEDAM_DISABLE_GLOBAL_THEME) {
-                container.innerHTML = '';
-                container.style.opacity = '0';
-                return;
-            }
-
-            const savedEffect = localStorage.getItem('saedam_theme_effect');
-            const effectType = savedEffect ? normalizeThemeEffect(savedEffect) : 'none';
-            container.style.opacity = '0';
-
-            setTimeout(() => {
-                const themeRenderStartedAt = performance.now();
-                container.innerHTML = '';
-
-                if (effectType === 'none') {
-                    container.style.opacity = '1';
-                    recordThemeEffectPerformance(container, effectType, themeRenderStartedAt);
-                    return;
-                } else if (effectType === 'stars') {
-                    container.innerHTML = `
-                        <div class="stars-small"></div>
-                        <div class="stars-medium"></div>
-                        <div class="stars-large"></div>
-                        <div class="shooting-star" style="top:20%; right:-10%;"></div>
-                        <div class="shooting-star" style="top:50%; right:-20%; animation-delay:4s; animation-duration:12s;"></div>
-                    `;
-                } else if (effectType === 'bubbles') {
-                    for (let i = 0; i < 30; i++) {
-                        const b = document.createElement('div');
-                        b.className = 'bubble';
-                        b.style.left = Math.random() * 100 + '%';
-                        b.style.width = b.style.height = (Math.random() * 25 + 10) + 'px';
-                        b.style.animationDuration = (Math.random() * 8 + 4) + 's';
-                        b.style.animationDelay = (Math.random() * 5) + 's';
-                        container.appendChild(b);
-                    }
-                } else if (effectType === 'blobs') {
-                    container.innerHTML = `
-                        <div class="blob blob-1" style="background: var(--effect-color1)"></div>
-                        <div class="blob blob-2" style="background: var(--effect-color2)"></div>
-                        <div class="blob blob-3" style="background: var(--effect-color3)"></div>
-                    `;
-                } else if (effectType === 'orbs') {
-                    container.innerHTML = `
-                        <div class="glow-orb orb-1" style="background: var(--effect-color1)"></div>
-                        <div class="glow-orb orb-2" style="background: var(--effect-color2)"></div>
-                        <div class="glow-orb orb-3" style="background: var(--effect-color3)"></div>
-                        <div class="cyber-grid"></div>
-                    `;
-                } else if (effectType === 'waves') {
-                    container.innerHTML = `
-                        <div class="wave" style="background: var(--effect-color1); opacity:0.3"></div>
-                        <div class="wave wave-2" style="background: var(--effect-color2); opacity:0.2"></div>
-                        <div class="wave wave-3" style="background: var(--effect-color3); opacity:0.1"></div>
-                    `;
-                } else if (effectType === 'geometry') {
-                    for (let i = 0; i < 15; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'shape-box';
-                        if (i % 3 === 0) el.style.borderRadius = '50%';
-                        if (i % 4 === 0) el.style.borderRadius = '30% 70% 70% 30% / 30% 30% 70% 70%';
-                        el.style.left = Math.random() * 100 + '%';
-                        const size = Math.random() * 60 + 20;
-                        el.style.width = size + 'px';
-                        el.style.height = size + 'px';
-                        el.style.animationDuration = (Math.random() * 15 + 10) + 's';
-                        el.style.animationDelay = (Math.random() * 10) + 's';
-                        el.style.borderColor = `var(--effect-color${(i % 3) + 1})`;
-                        container.appendChild(el);
-                    }
-                } else if (effectType === 'rings') {
-                    for (let i = 0; i < 6; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'glass-ring';
-                        el.style.left = (Math.random() * 80 + 10) + '%';
-                        el.style.top = (Math.random() * 80 + 10) + '%';
-                        const size = Math.random() * 300 + 150;
-                        el.style.width = size + 'px';
-                        el.style.height = size + 'px';
-                        el.style.marginLeft = -(size / 2) + 'px';
-                        el.style.marginTop = -(size / 2) + 'px';
-                        el.style.animationDuration = (Math.random() * 4 + 4) + 's';
-                        el.style.animationDelay = -(Math.random() * 5) + 's';
-                        el.style.borderColor = `var(--effect-color${(i % 3) + 1})`;
-                        container.appendChild(el);
-                    }
-                } else if (effectType === 'polygons') {
-                    for (let i = 0; i < 15; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'polygon ' + (i % 2 === 0 ? 'poly-triangle' : 'poly-hexagon');
-                        el.style.left = Math.random() * 100 + '%';
-                        const size = Math.random() * 80 + 30;
-                        el.style.width = size + 'px';
-                        el.style.height = size + 'px';
-                        el.style.animationDuration = (Math.random() * 15 + 10) + 's';
-                        el.style.animationDelay = (Math.random() * 10) + 's';
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        container.appendChild(el);
-                    }
-                } else if (effectType === 'lines') {
-                    for (let i = 0; i < 12; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'glowing-line ' + (i % 2 === 0 ? 'line-pos' : 'line-neg');
-                        el.style.top = (Math.random() * 150 - 25) + '%';
-                        el.style.animationDuration = (Math.random() * 8 + 5) + 's';
-                        el.style.animationDelay = (Math.random() * 5) + 's';
-                        el.style.background = `linear-gradient(90deg, transparent, var(--effect-color${(i % 3) + 1}), transparent)`;
-                        container.appendChild(el);
-                    }
-                } else if (effectType === 'starPop') {
-                    for (let i = 0; i < 42; i++) {
-                        const star = document.createElement('div');
-                        star.className = 'spark-pop-star';
-                        star.textContent = i % 3 === 0 ? '✦' : (i % 3 === 1 ? '✧' : '✶');
-                        star.style.left = Math.random() * 96 + '%';
-                        star.style.top = Math.random() * 92 + '%';
-                        star.style.fontSize = (Math.random() * 20 + 12) + 'px';
-                        star.style.animationDuration = (Math.random() * 3.8 + 2.2) + 's';
-                        star.style.animationDelay = (Math.random() * 5) + 's';
-                        star.style.color = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                        star.style.textShadow = `
-                            0 0 1px rgba(255,255,255,1),
-                            0 0 7px rgba(255,255,255,0.95),
-                            0 0 16px var(--effect-color${(i % 3) + 1}),
-                            0 0 30px var(--primary-color)
-                        `;
-                        container.appendChild(star);
-                    }
-
-                } else if (effectType === 'starSprinkle') {
-                    for (let i = 0; i < 78; i++) {
-                        const star = document.createElement('div');
-                        star.className = 'sprinkle-star';
-                        const size = Math.random() * 8 + 5;
-                        star.style.width = size + 'px';
-                        star.style.height = size + 'px';
-                        star.style.left = Math.random() * 98 + '%';
-                        star.style.top = Math.random() * 94 + '%';
-                        star.style.animationDuration = (Math.random() * 4 + 2.8) + 's';
-                        star.style.animationDelay = (Math.random() * 6) + 's';
-                        container.appendChild(star);
-                    }
-
-                } else if (effectType === 'glitterField') {
-                    for (let i = 0; i < 95; i++) {
-                        const dot = document.createElement('div');
-                        dot.className = 'glitter-field-dot';
-                        dot.style.left = Math.random() * 100 + '%';
-                        dot.style.bottom = (Math.random() * 38 - 12) + '%';
-                        dot.style.width = dot.style.height = (Math.random() * 4 + 2) + 'px';
-                        dot.style.animationDuration = (Math.random() * 10 + 7) + 's';
-                        dot.style.animationDelay = (Math.random() * 8) + 's';
-                        dot.style.background = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                        dot.style.boxShadow = `0 0 4px rgba(255,255,255,0.95), 0 0 10px var(--effect-color${(i % 3) + 1}), 0 0 20px var(--primary-color)`;
-                        container.appendChild(dot);
-                    }
-
-                } else if (effectType === 'cometTwinkle') {
-                    for (let i = 0; i < 7; i++) {
-                        const comet = document.createElement('div');
-                        comet.className = 'clean-comet';
-                        comet.style.left = (Math.random() * 45 + 58) + '%';
-                        comet.style.top = (Math.random() * 64 + 5) + '%';
-                        comet.style.animationDuration = (Math.random() * 7 + 8) + 's';
-                        comet.style.animationDelay = (Math.random() * 7) + 's';
-                        comet.style.background = `linear-gradient(90deg, rgba(255,255,255,1), var(--primary-color), var(--effect-color${(i % 3) + 1}), transparent)`;
-                        container.appendChild(comet);
-                    }
-
-                    for (let i = 0; i < 26; i++) {
-                        const star = document.createElement('div');
-                        star.className = 'spark-pop-star';
-                        star.textContent = i % 2 === 0 ? '✦' : '✧';
-                        star.style.left = Math.random() * 96 + '%';
-                        star.style.top = Math.random() * 90 + '%';
-                        star.style.fontSize = (Math.random() * 12 + 10) + 'px';
-                        star.style.animationDuration = (Math.random() * 4 + 3) + 's';
-                        star.style.animationDelay = (Math.random() * 5) + 's';
-                        container.appendChild(star);
-                    }
-
-                } else if (effectType === 'neonGeometryFlow') {
-                for (let i = 0; i < 14; i++) {
-                    const line = document.createElement('div');
-                    line.className = 'neon-flow-line' + (i % 2 === 0 ? '' : ' reverse');
-                    line.style.left = (Math.random() * 95 - 10) + '%';
-                    line.style.top = (Math.random() * 90) + '%';
-                    line.style.width = (Math.random() * 28 + 24) + 'vw';
-                    line.style.animationDuration = (Math.random() * 7 + 7) + 's';
-                    line.style.animationDelay = (Math.random() * 7) + 's';
-                    line.style.background = `linear-gradient(
-                        90deg,
-                        transparent,
-                        rgba(255,255,255,0.95),
-                        var(--effect-color${(i % 3) + 1}),
-                        transparent
-                    )`;
-                    line.style.boxShadow = `
-                        0 0 10px rgba(255,255,255,0.75),
-                        0 0 22px var(--effect-color${(i % 3) + 1})
-                    `;
-                    container.appendChild(line);
-                }
-
-                const shapeTypes = ['diamond', 'triangle', 'slash'];
-
-                for (let i = 0; i < 22; i++) {
-                    const shape = document.createElement('div');
-                    const type = shapeTypes[i % shapeTypes.length];
-                    shape.className = 'geo-flow-shape ' + type;
-
-                    const size = Math.random() * 24 + 12;
-                    shape.style.width = size + 'px';
-                    shape.style.height = type === 'slash' ? '8px' : size + 'px';
-                    shape.style.left = Math.random() * 96 + '%';
-                    shape.style.top = Math.random() * 88 + '%';
-
-                    shape.style.background = `linear-gradient(
-                        135deg,
-                        rgba(255,255,255,0.82),
-                        var(--effect-color${(i % 3) + 1}),
-                        rgba(255,255,255,0.28)
-                    )`;
-
-                    shape.style.boxShadow = `
-                        0 0 10px rgba(255,255,255,0.45),
-                        0 0 24px var(--effect-color${((i + 1) % 3) + 1})
-                    `;
-
-                    shape.style.animationDuration = (Math.random() * 5 + 4) + 's';
-                    shape.style.animationDelay = (Math.random() * 6) + 's';
-
-                    container.appendChild(shape);
-                }
-            } else if (effectType === 'snowfall') {
-                buildThemeEffectElements(container, 'snow-flake', 60, (el) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 4 + 2) + 'px';
-                    el.style.animationDuration = (Math.random() * 5 + 4) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (effectType === 'fireflies') {
-                buildThemeEffectElements(container, 'firefly', 25, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 5 + 3) + 'px';
-                    el.style.color = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 3 + 's';
-                });
-            } else if (effectType === 'aurora') {
-                buildThemeEffectElements(container, 'aurora-band', 3, (el, i) => {
-                    el.style.top = (i * 20 - 10) + '%';
-                    el.style.background = `var(--effect-color${i + 1})`;
-                    el.style.animationDelay = (i * 2) + 's';
-                });
-            } else if (effectType === 'confetti') {
-                buildThemeEffectElements(container, 'confetti-piece', 40, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.width = (Math.random() * 8 + 4) + 'px';
-                    el.style.height = (Math.random() * 15 + 8) + 'px';
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 4 + 3) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (effectType === 'lanterns') {
-                buildThemeEffectElements(container, 'lantern', 15, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.width = (Math.random() * 15 + 10) + 'px';
-                    el.style.height = (Math.random() * 25 + 15) + 'px';
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 8 + 6) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (effectType === 'rippleWaves') {
-                buildThemeEffectElements(container, 'ripple-ring', 6, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 100 + 50) + 'px';
-                    el.style.borderColor = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 3 + 's';
-                });
-            } else if (effectType === 'meteorShower') {
-                buildThemeEffectElements(container, 'meteor', 20, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.background = `linear-gradient(to bottom, transparent, var(--effect-color${(i % 3) + 1}), #fff)`;
-                    el.style.animationDuration = (Math.random() * 2 + 1) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (effectType === 'crystalPrisms') {
-                buildThemeEffectElements(container, 'crystal-prism', 12, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 40 + 20) + 'px';
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 10 + 5) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (effectType === 'cosmicDust') {
-                buildThemeEffectElements(container, 'cosmic-dust', 30, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 80 + 30) + 'px';
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 4 + 's';
-                });
-            } else if (effectType === 'floatingHearts') {
-                buildThemeEffectElements(container, 'floating-heart', 20, (el, i) => {
-                    el.textContent = '\u2661';
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.color = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                    el.style.fontSize = (Math.random() * 20 + 10) + 'px';
-                    el.style.animationDuration = (Math.random() * 6 + 4) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (effectType === 'cyberLines') {
-                buildThemeEffectElements(container, 'cyber-line', 10, (el, i) => {
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 3 + 's';
-                });
-            } else if (effectType === 'matrixDrops') {
-                buildThemeEffectElements(container, 'matrix-drop', 25, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 4 + 's';
-                });
-            } else if (effectType === 'autumnLeaves') {
-                buildThemeEffectElements(container, 'autumn-leaf', 25, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 20 + 10) + 'px';
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 6 + 4) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (effectType === 'circuitPaths') {
-                buildThemeEffectElements(container, 'circuit-path', 15, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 3 + 's';
-                });
-            } else if (effectType === 'electricSparks') {
-                buildThemeEffectElements(container, 'electric-spark', 20, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.width = (Math.random() * 30 + 10) + 'px';
-                    el.style.height = '2px';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDelay = Math.random() * 2 + 's';
-                });
-            } else if (effectType === 'diamondPulse') {
-                buildThemeEffectElements(container, 'diamond-pulse', 15, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 40 + 20) + 'px';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 2 + 1) + 's';
-                    el.style.animationDelay = Math.random() * 2 + 's';
-                });
-            } else if (effectType === 'lightPillars') {
-                buildThemeEffectElements(container, 'light-pillar', 8, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.width = (Math.random() * 80 + 40) + 'px';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 5 + 3) + 's';
-                    el.style.animationDelay = Math.random() * 4 + 's';
-                });
-            } else if (effectType === 'magicRunes') {
-                const runes = ['\u2726', '\u2727', '\u25c7', '\u25cb', '\u25b3', '\u2736'];
-                buildThemeEffectElements(container, 'magic-rune', 18, (el, i) => {
-                    el.textContent = runes[Math.floor(Math.random() * runes.length)];
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 4 + 's';
-                });
-            } else if (effectType === 'plasmaOrbs') {
-                buildThemeEffectElements(container, 'plasma-orb', 12, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 50 + 20) + 'px';
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                    el.style.animationDelay = Math.random() * 3 + 's';
-                });
-            } else if (effectType === 'stardustTrails') {
-                buildThemeEffectElements(container, 'stardust-trail', 25, (el, i) => {
-                    el.style.left = Math.random() * 100 + '%';
-                    el.style.top = Math.random() * 100 + '%';
-                    el.style.width = el.style.height = (Math.random() * 6 + 3) + 'px';
-                    el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                    el.style.animationDuration = (Math.random() * 5 + 3) + 's';
-                    el.style.animationDelay = Math.random() * 5 + 's';
-                });
-            } else if (renderSeasonalThemeEffect(container, effectType, buildThemeEffectElements)) {
-            } else {
-                container.innerHTML = `
-                    <div class="blob blob-1" style="background: var(--effect-color1)"></div>
-                    <div class="blob blob-2" style="background: var(--effect-color2)"></div>
-                    <div class="blob blob-3" style="background: var(--effect-color3)"></div>
-                `;
-                }
-                
-                container.style.opacity = '1';
-                recordThemeEffectPerformance(container, effectType, themeRenderStartedAt);
-            }, 100);
-        }
-
-        document.addEventListener('DOMContentLoaded', renderSavedLoginThemeEffects);
-    </script>
     <script src="{{ url_for('static', filename='js/sitemap.js', v='20260908-4') }}"></script>
     {% block scripts %}{% endblock %}
 

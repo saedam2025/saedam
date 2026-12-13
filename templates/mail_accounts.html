@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .ma-wrap{margin:22px 0;padding:0;color:var(--text-dark,#1e293b)}
+  .ma-card{margin-top:16px;background:var(--card-bg,#fff);border:1px solid var(--border-color,#dbe3ef);border-radius:14px;padding:24px}
+  .ma-head h2{margin:0;color:var(--primary-dark,#173f6a);font-size:1.4rem}
+  .ma-head p{margin:7px 0 0;color:var(--text-gray,#64748b);line-height:1.6;font-size:.88rem}
+  .ma-panel{margin-top:18px;padding:20px;border:1px solid var(--border-color,#dbe3ef);border-radius:14px;background:var(--widget-bg,#f8fafc)}
+  .ma-panel h3{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:0 0 6px;font-size:1.02rem;color:var(--primary-dark,#173f6a)}
+  .ma-panel h3 small{color:var(--text-gray,#64748b);font-size:.78rem;font-weight:500}
+  .ma-no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--primary-dark,#173f6a);color:#fff;font-size:.78rem;font-weight:800}
+  .ma-help{font-size:.78rem;color:var(--text-gray,#64748b);line-height:1.55;margin:0 0 12px}
+  .ma-table{width:100%;border-collapse:collapse;font-size:.84rem;background:var(--card-bg,#fff)}
+  .ma-table th{padding:9px 10px;text-align:left;background:#eef2f8;color:#334155;font-weight:700;border-bottom:1px solid #d5dde9;white-space:nowrap}
+  .ma-table td{padding:9px 10px;border-bottom:1px solid #e6ecf4;vertical-align:middle}
+  .ma-table td.num,.ma-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .ma-table td:first-child{min-width:150px}
+  .ma-link{margin-top:6px;padding:0;border:0;background:none;color:var(--primary-color,#1b6ec2);font-size:.76rem;font-weight:700;cursor:pointer;text-decoration:underline}
+  tr.ma-detail>td{background:#f8fafc;padding:12px 16px 14px}
+  .ma-detail-note{margin:0 0 8px;font-size:.8rem;color:#475569;line-height:1.55}
+  .ma-detail-title{margin:0 0 6px;font-size:.8rem;font-weight:800;color:var(--primary-dark,#173f6a)}
+  .ma-detail-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .ma-detail-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 11px;border:1px solid #e3eaf4;border-radius:9px;background:#fff;font-size:.8rem}
+  .ma-detail-list li b{min-width:150px}.ma-detail-list li .ma-dsub{color:#64748b;font-size:.76rem;flex:1 1 260px}
+  .ma-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#cbd5e1}.ma-dot.ok{background:#2f9e5b}.ma-dot.bad{background:#dc2626}
+  .ma-btn{white-space:nowrap}
+  .ma-scroll{overflow-x:auto;border:1px solid #d5dde9;border-radius:10px;background:var(--card-bg,#fff)}
+  .ma-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:800;background:#eef2f8;color:#475569}
+  .ma-chip.ok{background:#e6f4ea;color:#176b36}.ma-chip.warn{background:#fff3cd;color:#795500}.ma-chip.bad{background:#fde8e8;color:#9e2525}
+  .ma-btn{padding:6px 12px;border:1px solid var(--border-color,#cbd5e1);border-radius:8px;background:var(--card-bg,#fff);color:var(--text-dark,#1e293b);font-size:.78rem;font-weight:700;cursor:pointer}
+  .ma-btn:hover{background:#f1f5f9}.ma-btn.primary{background:var(--primary-dark,#173f6a);color:#fff;border-color:transparent}
+  .ma-btn.danger{color:#b42323;border-color:#f0c4c4}.ma-btn:disabled{opacity:.5;cursor:not-allowed}
+  .ma-sel,.ma-in{padding:7px 9px;border:1px solid var(--border-color,#cbd5e1);border-radius:8px;background:var(--input-bg,#fff);color:var(--text-dark,#1e293b);font-size:.82rem;max-width:100%;box-sizing:border-box}
+  .ma-sel{min-width:150px}.ma-sel.wide{min-width:260px}
+  .ma-sub{display:block;margin-top:3px;font-size:.74rem;color:var(--text-gray,#64748b);line-height:1.45}
+  .ma-form{display:none;margin-top:14px;padding:16px;border:1px solid #d5dde9;border-radius:12px;background:var(--card-bg,#fff)}
+  .ma-form.open{display:block}
+  .ma-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+  .ma-field{display:flex;flex-direction:column;gap:6px}.ma-field label{font-size:.8rem;font-weight:800;color:var(--primary-dark,#173f6a)}
+  .ma-field .ma-in{width:100%}
+  .ma-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  .ma-msg{margin:12px 0 0;padding:10px 13px;border-radius:8px;font-weight:700;font-size:.84rem;display:none}
+  .ma-msg.show{display:block}.ma-msg.ok{background:#e9f7ee;color:#176b36}.ma-msg.err{background:#fff0f0;color:#9e2525}
+  .ma-tabs{display:flex;gap:6px;margin:6px 0 14px}
+  .ma-tab{padding:6px 14px;border:1px solid #d5dde9;border-radius:99px;background:var(--card-bg,#fff);font-size:.8rem;font-weight:700;cursor:pointer;color:#475569}
+  .ma-tab.on{background:var(--primary-dark,#173f6a);color:#fff;border-color:transparent}
+  .ma-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .ma-stat{padding:14px 16px;border:1px solid #d5dde9;border-radius:12px;background:var(--card-bg,#fff)}
+  .ma-stat span{display:block;font-size:.78rem;color:var(--text-gray,#64748b)}.ma-stat b{display:block;margin-top:4px;font-size:1.5rem;color:var(--primary-dark,#173f6a)}
+  .ma-h4{margin:18px 0 8px;font-size:.92rem;color:var(--primary-dark,#173f6a)}
+  .ma-empty{padding:18px;text-align:center;color:var(--text-gray,#64748b);font-size:.84rem}
+  @media(max-width:760px){.ma-grid,.ma-cards{grid-template-columns:1fr}}
+</style>
+<div class="ma-wrap" id="maRoot" data-csrf="{{ csrf_token }}">
+  {% include '_system_management_nav.html' %}
+  <section class="ma-card">
+    <div class="ma-head">
+      <h2>메일계정 관리</h2>
+      <p>메일을 보내는 모든 메뉴의 발송 계정을 한곳에서 확인하고 바꿉니다. 메뉴마다 <b>기존 방식 그대로</b> 쓸지, <b>특정 회원의 계정</b>으로 보낼지, 여기서 등록한 <b>공용 계정</b>으로 보낼지 고를 수 있고, 아래에서 메뉴·계정별 발송 현황도 볼 수 있습니다.</p>
+    </div>
+    <div class="ma-msg" id="maMsg"></div>
+
+    <section class="ma-panel">
+      <h3><span class="ma-no">1</span> 메뉴별 발송 계정 <small>메일을 보내는 메뉴마다 어떤 계정으로 보낼지 정합니다</small></h3>
+      <p class="ma-help">[기존 방식]은 지금까지처럼 그 메뉴가 쓰던 계정(사용자가 메뉴에서 고른 계정 또는 서버 기본 계정)을 그대로 씁니다. 고른 계정이 삭제·중지되면 자동으로 기존 방식으로 돌아가 발송이 멈추지 않습니다. 설정은 저장하는 즉시 다음 발송부터 적용됩니다.</p>
+      <div class="ma-scroll"><table class="ma-table" id="maFeatureTable">
+        <thead><tr><th>메뉴</th><th>발송 방식</th><th>사용할 계정</th><th>현재 발송 계정</th><th></th></tr></thead>
+        <tbody><tr><td colspan="5" class="ma-empty">불러오는 중…</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="ma-panel">
+      <h3><span class="ma-no">2</span> 공용 메일계정 <small>이 화면에서 등록하고 여러 메뉴가 함께 쓰는 계정</small></h3>
+      <p class="ma-help">앱 비밀번호(Gmail) 또는 SMTP 토큰(ZeptoMail)은 암호화해 저장하며 저장 후에는 다시 보이지 않습니다. [연결 테스트]는 메일 서버에 로그인만 해 보고 메일은 보내지 않습니다.</p>
+      <div class="ma-scroll"><table class="ma-table" id="maAccountTable">
+        <thead><tr><th>이름</th><th>메일 주소</th><th>서비스</th><th>상태</th><th>연결 테스트</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <button type="button" class="ma-btn primary" id="maAddBtn" style="margin-top:12px">+ 공용 계정 추가</button>
+      <div class="ma-form" id="maForm">
+        <input type="hidden" id="maFormId" value="">
+        <div class="ma-grid">
+          <div class="ma-field"><label for="maLabel">계정 이름</label><input class="ma-in" id="maLabel" maxlength="40" placeholder="예: 새담 대표메일"></div>
+          <div class="ma-field"><label for="maProvider">메일 서비스</label>
+            <select class="ma-in" id="maProvider">{% for key, item in providers.items() %}<option value="{{ key }}">{{ item.label }}</option>{% endfor %}</select></div>
+          <div class="ma-field"><label for="maEmail">발송 메일 주소</label><input class="ma-in" id="maEmail" maxlength="254" placeholder="example@saedam.org" autocomplete="off"></div>
+          <div class="ma-field"><label for="maPassword" id="maPasswordLabel">구글 앱 비밀번호</label><input class="ma-in" id="maPassword" type="password" autocomplete="new-password" placeholder="저장 후에는 다시 표시되지 않습니다"></div>
+        </div>
+        <label style="display:flex;gap:7px;align-items:center;margin-top:12px;font-size:.84rem"><input type="checkbox" id="maActive" checked> 사용 중</label>
+        <div class="ma-actions"><button type="button" class="ma-btn" id="maCancel">취소</button><button type="button" class="ma-btn primary" id="maSave">저장</button></div>
+      </div>
+    </section>
+
+    <section class="ma-panel">
+      <h3><span class="ma-no">3</span> 발송 현황 <small>메일 서버로 접수된 발송 기록 (수신 서버의 최종 도착과는 다릅니다)</small></h3>
+      <div class="ma-tabs" id="maPeriods">
+        <button type="button" class="ma-tab on" data-days="1">오늘</button>
+        <button type="button" class="ma-tab" data-days="7">최근 7일</button>
+        <button type="button" class="ma-tab" data-days="30">최근 30일</button>
+        <button type="button" class="ma-tab" data-days="0">전체</button>
+      </div>
+      <div class="ma-cards">
+        <div class="ma-stat"><span>발송 횟수</span><b id="stSent">0</b></div>
+        <div class="ma-stat"><span>받는 사람 수 합계</span><b id="stRecipients">0</b></div>
+        <div class="ma-stat"><span>실패</span><b id="stFailed">0</b></div>
+      </div>
+      <h4 class="ma-h4">메뉴별</h4>
+      <div class="ma-scroll"><table class="ma-table" id="maByFeature"><thead><tr><th>메뉴</th><th class="num">발송</th><th class="num">받는 사람</th><th class="num">실패</th><th>최근 발송</th><th>최근 사용 계정</th></tr></thead><tbody></tbody></table></div>
+      <h4 class="ma-h4">계정별</h4>
+      <div class="ma-scroll"><table class="ma-table" id="maByAccount"><thead><tr><th>발송 계정</th><th class="num">발송</th><th class="num">받는 사람</th><th class="num">실패</th><th>최근 발송</th><th>사용한 메뉴</th></tr></thead><tbody></tbody></table></div>
+      <h4 class="ma-h4">최근 발송 내역 (최대 100건)</h4>
+      <div class="ma-scroll"><table class="ma-table" id="maRecent"><thead><tr><th>시각</th><th>메뉴</th><th>발송 계정</th><th>방식</th><th class="num">받는 사람</th><th>결과</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </section>
+</div>
+<script>
+(function () {
+  const root = document.getElementById('maRoot');
+  const csrf = root.dataset.csrf;
+  const $ = (id) => document.getElementById(id);
+  const PROVIDER_CRED = {gmail: '구글 앱 비밀번호', zeptomail: 'ZeptoMail SMTP 토큰'};
+  let state = {features: [], accounts: [], members: [], server: ''};
+  let days = 1;
+  const openDetail = new Set();
+
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function msg(text, ok) {
+    const box = $('maMsg');
+    box.textContent = text; box.className = 'ma-msg show ' + (ok ? 'ok' : 'err');
+    clearTimeout(msg.t); msg.t = setTimeout(() => { box.className = 'ma-msg'; }, 6000);
+  }
+  async function api(url, body) {
+    const opt = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: JSON.stringify(body)};
+    const res = await fetch(url, opt);
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* 본문 없음 */ }
+    if (!res.ok && !data.message) data.message = '요청을 처리하지 못했습니다. (' + res.status + ')';
+    data.httpOk = res.ok;
+    return data;
+  }
+  const BASE = location.pathname.replace(/\/$/, '');
+
+  function memberLabel(m) { return esc(m.owner_name + ' · ' + m.email + (m.label ? ' (' + m.label + ')' : '')); }
+
+  function renderFeatures() {
+    const body = $('maFeatureTable').querySelector('tbody');
+    body.innerHTML = state.features.map((f) => {
+      const s = f.setting;
+      const members = state.members.map((m) => '<option value="' + m.id + '"' + (s.member_sender_id === m.id ? ' selected' : '') + '>' + memberLabel(m) + '</option>').join('');
+      const centrals = state.accounts.filter((a) => a.is_active).map((a) => '<option value="' + a.id + '"' + (s.central_account_id === a.id ? ' selected' : '') + '>' + esc(a.label + ' · ' + a.email) + '</option>').join('');
+      const st = f.status;
+      return '<tr data-key="' + esc(f.key) + '">'
+        + '<td><b>' + esc(f.label) + '</b><span class="ma-sub">' + esc(f.menu) + '</span></td>'
+        + '<td><select class="ma-sel" data-role="source">'
+        + '<option value="default"' + (s.source === 'default' ? ' selected' : '') + '>기존 방식</option>'
+        + '<option value="member"' + (s.source === 'member' ? ' selected' : '') + '>특정 회원 계정</option>'
+        + '<option value="central"' + (s.source === 'central' ? ' selected' : '') + '>공용 계정</option></select></td>'
+        + '<td><select class="ma-sel wide" data-role="member"' + (s.source === 'member' ? '' : ' hidden') + '><option value="">회원 계정 선택…</option>' + members + '</select>'
+        + '<select class="ma-sel wide" data-role="central"' + (s.source === 'central' ? '' : ' hidden') + '><option value="">공용 계정 선택…</option>' + centrals + '</select>'
+        + '<span class="ma-sub" data-role="default"' + (s.source === 'default' ? '' : ' hidden') + '>' + esc(f.how) + '</span></td>'
+        + '<td><span class="ma-chip ' + (st.state === 'ok' ? 'ok' : 'warn') + '">' + (st.state === 'ok' ? '정상' : '확인 필요') + '</span>'
+        + (st.email ? ' <b>' + esc(st.email) + '</b>' : '') + '<span class="ma-sub">' + esc(st.text) + (s.updated_at ? ' · 변경 ' + esc(s.updated_at.slice(0, 16)) + (s.updated_by ? ' ' + esc(s.updated_by) : '') : '') + '</span>'
+        + '<button type="button" class="ma-link" data-role="detail">' + (openDetail.has(f.key) ? '기존 방식 등록 현황 접기 ▴' : '기존 방식 등록 현황 보기 ▾') + '</button></td>'
+        + '<td><button type="button" class="ma-btn primary" data-role="save">저장</button></td></tr>'
+        + detailRow(f);
+    }).join('');
+  }
+
+  // [기존 방식] 등록 현황: 이 메뉴가 어떤 계정을 어떤 방식으로 쓰는지
+  function detailRow(f) {
+    const d = f.detail || {rows: [], note: ''};
+    const open = openDetail.has(f.key);
+    const items = d.rows.map((r) => '<li><span class="ma-dot ' + esc(r.state) + '"></span><b>' + esc(r.title) + '</b>'
+      + (r.email ? '<span>' + esc(r.email) + '</span>' : '') + '<span class="ma-dsub">' + esc(r.sub) + '</span></li>').join('');
+    return '<tr class="ma-detail" data-detail="' + esc(f.key) + '"' + (open ? '' : ' hidden') + '><td colspan="5">'
+      + '<div class="ma-detail-title">기존 방식 등록 현황 · ' + esc(f.label) + '</div>'
+      + '<p class="ma-detail-note">' + esc(d.note) + '</p>'
+      + (items ? '<ul class="ma-detail-list">' + items + '</ul>' : '') + '</td></tr>';
+  }
+
+  function renderAccounts() {
+    const body = $('maAccountTable').querySelector('tbody');
+    if (!state.accounts.length) { body.innerHTML = '<tr><td colspan="6" class="ma-empty">등록된 공용 계정이 없습니다. [+ 공용 계정 추가]로 만들어 주세요.</td></tr>'; return; }
+    body.innerHTML = state.accounts.map((a) => {
+      let test = '<span class="ma-chip">미확인</span>';
+      if (a.last_test_status === 'success') test = '<span class="ma-chip ok">성공</span>';
+      if (a.last_test_status === 'error') test = '<span class="ma-chip bad">실패</span>';
+      if (a.last_tested_at) test += '<span class="ma-sub">' + esc(a.last_tested_at.slice(0, 16)) + (a.last_test_error ? ' · ' + esc(a.last_test_error) : '') + '</span>';
+      return '<tr data-id="' + a.id + '"><td><b>' + esc(a.label) + '</b></td><td>' + esc(a.email) + '</td><td>' + esc(a.provider_label) + '</td>'
+        + '<td><span class="ma-chip ' + (a.is_active ? 'ok' : '') + '">' + (a.is_active ? '사용 중' : '중지') + '</span></td><td>' + test + '</td>'
+        + '<td style="white-space:nowrap"><button type="button" class="ma-btn" data-act="test">연결 테스트</button> <button type="button" class="ma-btn" data-act="edit">수정</button> <button type="button" class="ma-btn danger" data-act="del">삭제</button></td></tr>';
+    }).join('');
+  }
+
+  async function loadOverview() {
+    const data = await api(BASE + '/api/overview');
+    if (data.status !== 'success') { msg(data.message || '불러오지 못했습니다.', false); return; }
+    state = {features: data.features, accounts: data.accounts, members: data.members, server: data.server_account};
+    renderFeatures(); renderAccounts();
+  }
+
+  function fmtRows(rows, cols, empty) {
+    return rows.length ? rows.map(cols).join('') : '<tr><td colspan="6" class="ma-empty">' + empty + '</td></tr>';
+  }
+  function chipSource(s) { return s === 'member' ? '특정 회원 계정' : (s === 'central' ? '공용 계정' : '기존 방식'); }
+
+  async function loadStats() {
+    const data = await api(BASE + '/api/stats?days=' + days);
+    if (data.status !== 'success') { msg(data.message || '발송 현황을 불러오지 못했습니다.', false); return; }
+    $('stSent').textContent = data.summary.sent.toLocaleString();
+    $('stRecipients').textContent = data.summary.recipients.toLocaleString();
+    $('stFailed').textContent = data.summary.failed.toLocaleString();
+    $('maByFeature').querySelector('tbody').innerHTML = fmtRows(data.by_feature, (r) =>
+      '<tr><td><b>' + esc(r.label) + '</b><span class="ma-sub">' + esc(r.menu) + '</span></td><td class="num">' + r.sent + '</td><td class="num">' + r.recipients + '</td><td class="num">' + (r.failed ? '<span class="ma-chip bad">' + r.failed + '</span>' : 0) + '</td><td>' + esc(r.last_at || '') + '</td><td>' + esc(r.last_account || '') + '<span class="ma-sub">' + chipSource(r.last_source) + '</span></td></tr>', '이 기간에 발송 기록이 없습니다.');
+    $('maByAccount').querySelector('tbody').innerHTML = fmtRows(data.by_account, (r) =>
+      '<tr><td><b>' + esc(r.account) + '</b></td><td class="num">' + r.sent + '</td><td class="num">' + r.recipients + '</td><td class="num">' + (r.failed ? '<span class="ma-chip bad">' + r.failed + '</span>' : 0) + '</td><td>' + esc(r.last_at || '') + '</td><td>' + esc(r.features.join(', ')) + '</td></tr>', '이 기간에 발송 기록이 없습니다.');
+    $('maRecent').querySelector('tbody').innerHTML = fmtRows(data.recent, (r) =>
+      '<tr><td>' + esc(r.at) + '</td><td>' + esc(r.feature) + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.source_label) + '</td><td class="num">' + r.count + '</td><td>' + (r.status === 'sent' ? '<span class="ma-chip ok">접수</span>' : '<span class="ma-chip bad">실패</span>') + (r.error ? '<span class="ma-sub">' + esc(r.error) + '</span>' : '') + '</td></tr>', '이 기간에 발송 기록이 없습니다.');
+  }
+
+  // 메뉴별 설정 표
+  $('maFeatureTable').addEventListener('change', (ev) => {
+    if (ev.target.dataset.role !== 'source') return;
+    const tr = ev.target.closest('tr'), v = ev.target.value;
+    tr.querySelector('[data-role=member]').hidden = v !== 'member';
+    tr.querySelector('[data-role=central]').hidden = v !== 'central';
+    tr.querySelector('span[data-role=default]').hidden = v !== 'default';
+  });
+  $('maFeatureTable').addEventListener('click', async (ev) => {
+    const more = ev.target.closest('[data-role=detail]');
+    if (more) {
+      const key = more.closest('tr').dataset.key, row = $('maFeatureTable').querySelector('tr[data-detail="' + key + '"]');
+      const nowOpen = row.hidden;
+      row.hidden = !nowOpen;
+      if (nowOpen) openDetail.add(key); else openDetail.delete(key);
+      more.textContent = nowOpen ? '기존 방식 등록 현황 접기 ▴' : '기존 방식 등록 현황 보기 ▾';
+      return;
+    }
+    const btn = ev.target.closest('[data-role=save]');
+    if (!btn) return;
+    const tr = btn.closest('tr'), source = tr.querySelector('[data-role=source]').value;
+    const body = {source};
+    if (source === 'member') body.member_sender_id = tr.querySelector('select[data-role=member]').value;
+    if (source === 'central') body.central_account_id = tr.querySelector('select[data-role=central]').value;
+    btn.disabled = true;
+    const data = await api(BASE + '/api/features/' + encodeURIComponent(tr.dataset.key), body);
+    btn.disabled = false;
+    msg(data.message || '', data.status === 'success');
+    if (data.status === 'success') loadOverview();
+  });
+
+  // 공용 계정 폼
+  function openForm(acc) {
+    $('maForm').classList.add('open');
+    $('maFormId').value = acc ? acc.id : '';
+    $('maLabel').value = acc ? acc.label : '';
+    $('maEmail').value = acc ? acc.email : '';
+    $('maProvider').value = acc ? acc.provider : 'gmail';
+    $('maPassword').value = '';
+    $('maPassword').placeholder = acc ? '바꾸지 않으려면 비워 두세요' : '저장 후에는 다시 표시되지 않습니다';
+    $('maActive').checked = acc ? acc.is_active : true;
+    syncProvider();
+    $('maLabel').focus();
+  }
+  function syncProvider() { $('maPasswordLabel').textContent = PROVIDER_CRED[$('maProvider').value] || '비밀번호'; }
+  $('maProvider').addEventListener('change', syncProvider);
+  $('maAddBtn').addEventListener('click', () => openForm(null));
+  $('maCancel').addEventListener('click', () => $('maForm').classList.remove('open'));
+  $('maSave').addEventListener('click', async () => {
+    const id = $('maFormId').value;
+    const body = {label: $('maLabel').value, email: $('maEmail').value, provider: $('maProvider').value, password: $('maPassword').value, is_active: $('maActive').checked ? '1' : '0'};
+    $('maSave').disabled = true;
+    const data = await api(BASE + '/api/accounts' + (id ? '/' + id : ''), body);
+    $('maSave').disabled = false;
+    msg(data.message || '', data.status === 'success');
+    if (data.status === 'success') { $('maForm').classList.remove('open'); $('maPassword').value = ''; loadOverview(); }
+  });
+  $('maAccountTable').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    const id = btn.closest('tr').dataset.id, acc = state.accounts.find((a) => String(a.id) === id);
+    if (btn.dataset.act === 'edit') { openForm(acc); return; }
+    if (btn.dataset.act === 'del') {
+      if (!confirm('"' + acc.label + '" 계정을 삭제할까요? 이 계정의 비밀번호도 함께 지워지며 되돌릴 수 없습니다.')) return;
+      const data = await api(BASE + '/api/accounts/' + id + '/delete', {});
+      msg(data.message || '', data.status === 'success');
+      if (data.status === 'success') loadOverview();
+      return;
+    }
+    btn.disabled = true; btn.textContent = '확인 중…';
+    const data = await api(BASE + '/api/accounts/' + id + '/test', {});
+    msg(data.message || '', data.status === 'success');
+    loadOverview();
+  });
+
+  $('maPeriods').addEventListener('click', (ev) => {
+    const tab = ev.target.closest('.ma-tab');
+    if (!tab) return;
+    days = parseInt(tab.dataset.days, 10);
+    document.querySelectorAll('#maPeriods .ma-tab').forEach((t) => t.classList.toggle('on', t === tab));
+    loadStats();
+  });
+
+  loadOverview();
+  loadStats();
+})();
+</script>
+{% endblock %}

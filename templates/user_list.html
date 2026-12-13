@@ -5,11 +5,12 @@
 <style>
     /* 화면 양옆 여백을 대폭 줄이고 꽉 차게 변경 */
     {% if mode != 'invite' and mode != 'invite_expired' and mode != 'admin_setup' %}
+    /* 통합관리 화면 폭 통일: 상단 주메뉴 좌우 끝단과 같은 폭(여백은 공통 sys-wide 규칙) */
     .user-mgmt-container { 
         width: 100% !important; 
-        max-width: 98% !important; 
-        margin: 0 auto; 
-        padding: 0 10px;
+        max-width: none !important; 
+        margin: 0; 
+        padding: 0;
     }
     {% else %}
     /* 초대 폼이나 관리자 초기 설정일 때는 중앙에 배치 */

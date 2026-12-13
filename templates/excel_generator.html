@@ -142,7 +142,6 @@
                 <p>원본과 실제 변환 파일을 행별로 대조한 뒤 안전하게 다운로드합니다.</p>
             </div>
         </div>
-        <div class="deg-system-state" id="systemState"><span class="deg-system-dot"></span><span id="systemStateText">엑셀 업로드 대기</span></div>
     </section>
 
     <form method="post" action="{{ url_for('excel_generator.deposit_process') }}" enctype="multipart/form-data" id="excelForm">
@@ -285,6 +284,7 @@
     }
 
     function setSystemState(type, text) {
+        if (!systemState || !systemStateText) return;   // 제목 오른쪽 상태 문구는 삭제되어 요소가 없다
         systemState.className = `deg-system-state ${type || ''}`;
         systemStateText.textContent = text;
     }

@@ -1020,7 +1020,7 @@
                 <h2 style="margin:0; font-size:1.3rem;">{{ gallery_title or '사내 갤러리' }}</h2>
             </div>
             <div style="font-size: 0.85rem; color: #666;">
-                {% if school_gallery %}<a class="btn-gallery" href="{{ url_for('school.school_detail', school_key=school_gallery.access_key) }}" style="margin-right:8px;"><i class="fas fa-arrow-left"></i> 업무공간</a>{% endif %}
+                {% if school_gallery %}<a class="btn-gallery gallery-back-link" href="{{ url_for('school.school_detail', school_key=school_gallery.access_key) }}" style="margin-right:8px;"><i class="fas fa-arrow-left"></i> 업무공간</a>{% endif %}
                 현재 접속: <strong>{{ session.get('user_name') }}</strong>
             </div>
         </div>

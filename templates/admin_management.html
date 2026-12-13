@@ -347,11 +347,6 @@
     .disk-person { display: flex; align-items: center; gap: 9px; min-width: 180px; }
     .disk-person-icon { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-light, #eff6ff); color: var(--primary-color, #4a90e2); }
     .disk-person small { display: block; margin-top: 2px; color: var(--text-gray, #64748b); }
-    .theme-preview { min-height: 260px; border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--preview-bg, #f8fafc); }
-    .theme-card { width: min(420px, 80%); background: var(--preview-card, rgba(255,255,255,.75)); border: 1px solid var(--preview-border, rgba(255,255,255,.9)); box-shadow: var(--preview-shadow, 0 16px 36px rgba(15,23,42,.14)); border-radius: 8px; padding: 24px; text-align: center; position: relative; z-index: 1; }
-    .theme-list { max-height: 320px; overflow: auto; border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; }
-    .theme-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-color, #e2e8f0); cursor: pointer; }
-    .theme-item:hover { background: rgba(74,144,226,.09); }
     .empty-note { padding: 34px; text-align: center; color: var(--text-gray, #64748b); font-weight: 700; }
     
     @media (max-width: 1400px) {
@@ -733,52 +728,6 @@
         </div>
         {% endif %}
 
-        {% if active_section == 'themes' %}
-        <div class="admin-header">
-            <div>
-                <h1 class="admin-title"><i class="fa-solid fa-palette"></i> 테마관리</h1>
-                <div class="admin-subtitle">테마를 미리보고 전체 메뉴 적용, 미적용, 사용자 테마 추가/삭제를 관리합니다.</div>
-            </div>
-            <button class="btn btn-ghost" onclick="clearManagedTheme()"><i class="fa-solid fa-ban"></i>미적용</button>
-        </div>
-        <div class="grid-2">
-            <div class="panel">
-                <h2 class="panel-title" style="margin-bottom: 16px;"><i class="fa-solid fa-wand-magic-sparkles"></i> 추천 테마</h2>
-                <div class="theme-list" id="themeList"></div>
-            </div>
-            <div class="panel">
-                <h2 class="panel-title" style="margin-bottom: 16px;"><i class="fa-solid fa-eye"></i> 미리보기</h2>
-                <div class="theme-preview" id="themePreview">
-                    <div class="theme-card">
-                        <h3 id="themePreviewTitle" style="margin:0 0 8px;">테마 선택</h3>
-                        <p id="themePreviewDesc" class="muted" style="margin:0 0 18px;">왼쪽 목록에서 테마를 선택하세요.</p>
-                        <button class="btn btn-primary" onclick="applySelectedTheme()"><i class="fa-solid fa-check"></i>전체 메뉴 적용</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="panel">
-            <h2 class="panel-title" style="margin-bottom: 16px;"><i class="fa-solid fa-box-archive"></i> 추가한 테마</h2>
-            <table class="data-table">
-                <thead><tr><th>테마명</th><th>효과</th><th>등록일</th><th>작업</th></tr></thead>
-                <tbody>
-                    {% for theme in custom_themes %}
-                    <tr>
-                        <td>{{ theme.name }}</td><td>{{ theme.effect }}</td><td>{{ theme.created_at }}</td>
-                        <td>
-                            <button class="btn btn-primary btn-small" onclick='applyRawTheme({ name: {{ theme.name|tojson }}, effect: {{ theme.effect|tojson }}, vars: {{ theme.vars_json|safe }} })'><i class="fa-solid fa-check"></i>적용</button>
-                            <button class="btn btn-danger btn-small" onclick="deleteCustomTheme({{ theme.id }})"><i class="fa-solid fa-trash"></i>삭제</button>
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="4" class="empty-note">아직 추가한 테마가 없습니다. 추천 테마를 선택한 뒤 사용자 테마로 저장할 수 있습니다.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            <button class="btn btn-ghost" style="margin-top:12px;" onclick="saveSelectedAsCustom()"><i class="fa-solid fa-plus"></i>현재 선택 테마 추가</button>
-        </div>
-        {% endif %}
-
         {% if active_section == 'stats' %}
         <div class="retention-note"><i class="fa-solid fa-database"></i> 상세 로그 3개월 보관 · 누계 영구 유지</div>
         <div class="stats-summary-grid">
@@ -1020,38 +969,6 @@ function toggleBoardForm() {
     }
 }
 
-const sampleThemes = [
-    { name: '클린 스카이', effect: 'blobs', vars: { '--body-bg': 'linear-gradient(135deg,#eef7ff,#f8fbff)', '--primary-color': '#2563eb', '--primary-dark': '#1d4ed8', '--card-bg': 'rgba(255,255,255,.78)', '--card-border': 'rgba(191,219,254,.9)', '--card-shadow': '0 14px 32px rgba(37,99,235,.12)', '--widget-bg': 'rgba(255,255,255,.72)', '--widget-border': 'rgba(191,219,254,.8)', '--effect-color1': '#93c5fd', '--effect-color2': '#bfdbfe', '--effect-color3': '#60a5fa' } },
-    { name: '민트 포커스', effect: 'orbs', vars: { '--body-bg': 'linear-gradient(135deg,#ecfdf5,#f8fafc)', '--primary-color': '#059669', '--primary-dark': '#047857', '--card-bg': 'rgba(255,255,255,.82)', '--card-border': 'rgba(167,243,208,.9)', '--card-shadow': '0 14px 32px rgba(5,150,105,.12)', '--widget-bg': 'rgba(240,253,250,.8)', '--widget-border': 'rgba(153,246,228,.8)', '--effect-color1': '#6ee7b7', '--effect-color2': '#99f6e4', '--effect-color3': '#34d399' } },
-    { name: '로즈 데스크', effect: 'starSprinkle', vars: { '--body-bg': 'linear-gradient(135deg,#fff1f2,#f8fafc)', '--primary-color': '#e11d48', '--primary-dark': '#be123c', '--card-bg': 'rgba(255,255,255,.82)', '--card-border': 'rgba(254,205,211,.95)', '--card-shadow': '0 14px 32px rgba(225,29,72,.11)', '--widget-bg': 'rgba(255,241,242,.8)', '--widget-border': 'rgba(254,205,211,.85)', '--effect-color1': '#fda4af', '--effect-color2': '#fecdd3', '--effect-color3': '#fb7185' } },
-    { name: '앰버 노트', effect: 'geometry', vars: { '--body-bg': 'linear-gradient(135deg,#fffbeb,#f8fafc)', '--primary-color': '#d97706', '--primary-dark': '#b45309', '--card-bg': 'rgba(255,255,255,.82)', '--card-border': 'rgba(253,230,138,.9)', '--card-shadow': '0 14px 32px rgba(217,119,6,.12)', '--widget-bg': 'rgba(255,251,235,.8)', '--widget-border': 'rgba(253,230,138,.85)', '--effect-color1': '#fbbf24', '--effect-color2': '#fde68a', '--effect-color3': '#f59e0b' } }
-];
-let selectedTheme = sampleThemes[0];
-
-function renderThemeList() {
-    const list = document.getElementById('themeList');
-    if (!list) return;
-    list.innerHTML = sampleThemes.map((theme, index) => `
-        <div class="theme-item" onclick="selectTheme(${index})">
-            <strong>${theme.name}</strong><span class="muted">${theme.effect}</span>
-        </div>
-    `).join('');
-    selectTheme(0);
-}
-
-function selectTheme(index) {
-    selectedTheme = sampleThemes[index];
-    const preview = document.getElementById('themePreview');
-    if (!preview) return;
-    preview.style.setProperty('--preview-bg', selectedTheme.vars['--body-bg']);
-    preview.style.setProperty('--preview-card', selectedTheme.vars['--card-bg']);
-    preview.style.setProperty('--preview-border', selectedTheme.vars['--card-border']);
-    preview.style.setProperty('--preview-shadow', selectedTheme.vars['--card-shadow']);
-    preview.style.setProperty('--primary-color', selectedTheme.vars['--primary-color']);
-    document.getElementById('themePreviewTitle').textContent = selectedTheme.name;
-    document.getElementById('themePreviewDesc').textContent = `배경 효과: ${selectedTheme.effect}`;
-}
-
 {% if active_section == 'ai_settings' %}
 const aiPresetForms = document.querySelectorAll('.ai-preset-form');
 if (aiPresetForms.length) {
@@ -1121,48 +1038,6 @@ if (toggleUsageBtn) {
     });
 }
 {% endif %}
-
-async function applyRawTheme(theme) {
-    const res = await fetch('/admin/themes/apply', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(theme)
-    });
-    const data = await res.json();
-    if (!res.ok) return alert(data.message || '테마 적용에 실패했습니다.');
-    alert('테마가 전체 메뉴에 적용되었습니다.');
-    location.reload();
-}
-
-function applySelectedTheme() {
-    applyRawTheme(selectedTheme);
-}
-
-async function clearManagedTheme() {
-    if (!confirm('전체 메뉴 적용 테마를 해제하시겠습니까?')) return;
-    await fetch('/admin/themes/clear', { method: 'POST' });
-    alert('테마 적용이 해제되었습니다.');
-    location.reload();
-}
-
-async function saveSelectedAsCustom() {
-    const name = prompt('추가할 테마명을 입력하세요.', selectedTheme.name);
-    if (!name) return;
-    const res = await fetch('/admin/themes/custom', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ ...selectedTheme, name })
-    });
-    const data = await res.json();
-    if (!res.ok) return alert(data.message || '테마 추가에 실패했습니다.');
-    location.reload();
-}
-
-async function deleteCustomTheme(id) {
-    if (!confirm('이 테마를 삭제하시겠습니까?')) return;
-    await fetch(`/admin/themes/custom/${id}/delete`, { method: 'POST' });
-    location.reload();
-}
 
 async function deleteBoard(boardId, boardName, postCount, commentCount) {
     const warning = [
@@ -1443,6 +1318,5 @@ bindExpandableStatsRows('.js-member-stats', async (row) => {
     `;
 });
 
-renderThemeList();
 </script>
 {% endblock %}

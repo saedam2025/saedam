@@ -7,1534 +7,217 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
     <style>
-        /* === 다이나믹 테마 변수 === */
+        /* ====================================================
+           새담 인트라넷 로그인 — 차분한 2분할 디자인
+           왼쪽: 짙은 남색 브랜드 영역(흰 로고 · 영문 글씨 · 접속자)
+           오른쪽: 흰 바탕 로그인 양식
+           ==================================================== */
         :root {
-            --body-bg: #f8fafc;
-            --primary-color: #4a90e2;
-            --primary-dark: #357abd;
-            --text-dark: #1e293b;
-            --text-gray: #64748b;
-            
-            /* 카드 및 위젯 재질 */
-            --card-bg: rgba(255, 255, 255, 0.6);
-            --card-border: rgba(255, 255, 255, 0.9);
-            --card-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-            --card-backdrop: blur(24px);
-            
-            --input-bg: rgba(255, 255, 255, 0.8);
-            --input-text: #1e293b;
-            --widget-bg: rgba(255, 255, 255, 0.7);
-            --widget-hover: rgba(255, 255, 255, 1);
-            --widget-border: rgba(255, 255, 255, 1);
-            --tooltip-bg: rgba(15, 23, 42, 0.95);
-            --tooltip-text: #ffffff;
-            
-            /* 배경 효과 색상 */
-            --effect-color1: transparent;
-            --effect-color2: transparent;
-            --effect-color3: transparent;
+            --ink: #0f1b2d; --sub: #5d6b80; --mute: #8d99ab; --line: #d9e1ec; --soft: #f5f8fc;
+            --navy: #0a2342; --navy-2: #14407a;
+            --blue: #1b6ec2; --blue-2: #2aa5e0; --green: #5ab34a;
         }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Pretendard Variable', 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px 150px; color: var(--ink); background: #eef2f8; letter-spacing: -0.012em; overflow-x: hidden; }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Pretendard', sans-serif; }
+        /* 남색 브랜드 영역과 로그인 양식을 붙여 만든 하나의 사각형 카드 */
+        .lg-shell { width: 100%; max-width: 860px; display: grid; grid-template-columns: 330px minmax(0, 1fr); border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 32px 64px -32px rgba(10, 35, 66, .38), 0 2px 6px rgba(10, 35, 66, .06); }
 
-        body {
-            display: flex; flex-direction: column; gap: 20px; 
-            align-items: center; justify-content: center; min-height: 100vh;
-            position: relative; overflow: hidden; padding: 20px 20px 15vh 20px; 
-            background: var(--body-bg); background-size: 400% 400%;
-            animation: gradientBG 20s ease infinite; transition: background 1.5s ease;
+        /* ───────── 왼쪽: 브랜드 영역 ───────── */
+        .lg-hero {
+            position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+            padding: 34px 32px 30px; color: #fff;
+            background: linear-gradient(155deg, #0d2f5a 0%, var(--navy) 52%, #07192f 100%);
         }
+        .lg-hero::before { content: ''; position: absolute; width: 420px; height: 420px; right: -170px; top: -170px; border-radius: 50%; background: radial-gradient(circle, rgba(42, 165, 224, .26), rgba(42, 165, 224, 0) 66%); pointer-events: none; }
+        .lg-lines { position: absolute; width: 480px; height: 480px; right: -150px; bottom: -150px; pointer-events: none; }
+        .lg-hero > *:not(.lg-lines) { position: relative; z-index: 1; }
 
-        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .lg-logo img { display: block; height: 62px; width: auto; filter: brightness(0) invert(1); opacity: .96; }
 
-        /* ====================================================
-           ✨ 배경 애니메이션 효과 (별, 물방울, 블롭 등)
-           ==================================================== */
-        .stars-small { position: absolute; width: 100%; height: 100%; background-image: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 50% 10%, #fff, transparent), radial-gradient(1px 1px at 70% 80%, #fff, transparent), radial-gradient(2px 2px at 90% 30%, #fff, transparent); background-size: 150px 150px; animation: twinkle 4s infinite alternate; }
-        .stars-medium { position: absolute; width: 100%; height: 100%; background-image: radial-gradient(2px 2px at 20% 80%, rgba(255,255,255,0.8), transparent), radial-gradient(2.5px 2.5px at 40% 30%, rgba(255,255,255,0.9), transparent), radial-gradient(2px 2px at 60% 70%, rgba(255,255,255,0.7), transparent), radial-gradient(3px 3px at 80% 20%, #fff, transparent); background-size: 250px 250px; animation: twinkle 3s infinite alternate -1.5s; }
-        .stars-large { position: absolute; width: 100%; height: 100%; background-image: radial-gradient(3px 3px at 15% 40%, #fff, transparent), radial-gradient(4px 4px at 55% 55%, #fff, transparent), radial-gradient(3.5px 3.5px at 85% 85%, #fff, transparent); background-size: 400px 400px; animation: twinkle 5s infinite alternate -3s; }
-        .shooting-star { position: absolute; width: 100px; height: 2px; background: linear-gradient(90deg, rgba(255,255,255,1), transparent); border-radius: 50%; transform: rotate(-45deg); animation: shooting 8s infinite linear; opacity: 0; }
-        @keyframes twinkle { 0% { opacity: 0.2; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 10px rgba(255,255,255,0.5); } }
-        @keyframes shooting { 0% { transform: rotate(-45deg) translateX(0); opacity: 1; } 10% { transform: rotate(-45deg) translateX(-100vw); opacity: 0; } 100% { transform: rotate(-45deg) translateX(-100vw); opacity: 0; } }
+        .lg-word b { display: block; font-size: 2.3rem; font-weight: 300; letter-spacing: .12em; line-height: 1; }
+        .lg-word span { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: .7rem; font-weight: 500; letter-spacing: .56em; text-transform: uppercase; color: #8fc0f0; }
+        .lg-word span::before { content: ''; width: 30px; height: 1px; background: #4f86c4; }
 
-        .bubble { position: absolute; bottom: -50px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; box-shadow: inset 2px 2px 5px rgba(255,255,255,0.2); animation: rise infinite ease-in; }
-        @keyframes rise { 0% { transform: translateY(0) scale(1) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-120vh) scale(1.5) translateX(20px); opacity: 0; } }
+        .lg-stats { display: flex; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14); }
+        .lg-stat { padding-right: 24px; }
+        .lg-stat + .lg-stat { padding-left: 24px; padding-right: 0; border-left: 1px solid rgba(255, 255, 255, .14); }
+        .lg-stat small { display: block; font-size: .68rem; font-weight: 500; letter-spacing: .02em; color: #8fa9c8; }
+        .lg-stat b { display: block; margin-top: 7px; font-size: 1.3rem; font-weight: 300; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: #fff; }
+        .lg-stat b em { margin-left: 4px; font-style: normal; font-size: .72rem; font-weight: 400; color: #8fa9c8; }
 
-        .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.7; animation: morph 15s ease-in-out infinite, spin 25s linear infinite; }
-        .blob-1 { width: 65vw; height: 65vw; top: -10%; left: -10%; animation-duration: 18s, 30s; }
-        .blob-2 { width: 55vw; height: 55vw; bottom: -20%; right: -10%; animation-direction: reverse; animation-duration: 22s, 35s; }
-        .blob-3 { width: 60vw; height: 60vw; top: 20%; left: 30%; animation-duration: 20s, 28s; }
-        @keyframes morph { 0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; } 34% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; } 67% { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; } }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        /* ───────── 오른쪽: 로그인 양식 ───────── */
+        .lg-side { display: flex; flex-direction: column; justify-content: center; padding: 40px 44px; background: #fff; }
+        .lg-card { width: 100%; max-width: 360px; margin: 0 auto; }
+        .lg-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .26em; color: var(--blue); }
+        .lg-card h2 { margin-top: 8px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.035em; }
+        .lg-card-sub { margin-top: 8px; font-size: .88rem; color: var(--sub); }
 
-        .glow-orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.5; animation: orbOrbit 20s infinite alternate ease-in-out; }
-        .orb-1 { width: 45vw; height: 45vw; top: -10%; left: -10%; animation-duration: 25s; }
-        .orb-2 { width: 40vw; height: 40vw; bottom: -10%; right: -5%; animation-duration: 22s; animation-direction: alternate-reverse; }
-        .orb-3 { width: 55vw; height: 55vw; top: 30%; left: 30%; animation-duration: 28s; }
-        .cyber-grid { position: absolute; top:0; left:0; width:100%; height:100%; background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 50px 50px; mask-image: radial-gradient(circle at center, black 40%, transparent 100%); -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%); }
-        @keyframes orbOrbit { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(10vw, 15vh) scale(1.1); } 66% { transform: translate(-10vw, -10vh) scale(0.9); } 100% { transform: translate(15vw, -5vh) scale(1.2); } }
+        .lg-form { margin-top: 24px; }
+        .lg-field { position: relative; margin-bottom: 12px; }
+        .lg-field i { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); font-size: .88rem; color: var(--mute); pointer-events: none; transition: color .2s ease; }
+        .lg-field input { width: 100%; height: 46px; padding: 0 16px 0 46px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-size: .92rem; outline: none; transition: border-color .2s ease, box-shadow .2s ease; }
+        .lg-field input::placeholder { color: #a3aec0; }
+        .lg-field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27, 110, 194, .12); }
+        .lg-field input:focus + i { color: var(--blue); }
 
-        .wave { position: absolute; width: 300vw; height: 300vw; left: -100vw; top: 55vh; border-radius: 43%; animation: wave-spin 12s infinite linear; }
-        .wave-2 { top: 58vh; animation-duration: 18s; border-radius: 40%; }
-        .wave-3 { top: 61vh; animation-duration: 25s; border-radius: 45%; }
-        @keyframes wave-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .lg-remember { display: flex; align-items: center; gap: 8px; margin: 4px 0 18px; font-size: .84rem; font-weight: 500; color: var(--sub); cursor: pointer; width: fit-content; }
+        .lg-remember input { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
 
-        .shape-box { position: absolute; bottom: -150px; background: rgba(255,255,255,0.05); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.3); animation: floatShape linear infinite; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-        @keyframes floatShape { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-120vh) rotate(720deg); opacity: 0; } }
+        .btn-login { width: 100%; height: 46px; border: 0; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: .95rem; font-weight: 700; color: #fff; letter-spacing: -0.01em; background: var(--navy-2); transition: background .2s ease; }
+        .btn-login:hover { background: var(--blue); }
+        .btn-login i { font-size: .8rem; }
 
-        .glass-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 0 30px rgba(255,255,255,0.1), inset 0 0 20px rgba(255,255,255,0.05); animation: ringPulse infinite ease-in-out alternate; }
-        @keyframes ringPulse { 0% { transform: scale(0.8) rotate(0deg); opacity: 0.2; } 100% { transform: scale(1.1) rotate(15deg); opacity: 0.7; } }
+        .lg-help { margin-top: 16px; }
+        .account-recovery-trigger { appearance: none; -webkit-appearance: none; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: .82rem; font-weight: 500; color: var(--sub); transition: color .15s ease; }
+        .account-recovery-trigger:hover, .account-recovery-trigger[aria-expanded="true"] { color: var(--blue); }
+        .account-recovery-trigger .fa-chevron-down { font-size: .66rem; transition: transform .3s ease; }
+        .account-recovery-trigger[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
 
-        .polygon { position: absolute; bottom: -150px; opacity: 0.4; animation: floatShape linear infinite; }
-        .poly-triangle { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
-        .poly-hexagon { clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
+        /* 사번·비밀번호 찾기: 양식 아래에서 펼쳐진다 */
+        .account-recovery-panel { max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height .5s cubic-bezier(.22, 1, .36, 1), opacity .3s ease, visibility 0s linear .5s; }
+        .account-recovery-panel.open { max-height: 560px; opacity: 1; visibility: visible; transition: max-height .5s cubic-bezier(.22, 1, .36, 1), opacity .3s ease, visibility 0s; }
+        .account-recovery-inner { margin-top: 14px; padding: 20px; border-radius: 12px; background: var(--soft); }
+        .account-recovery-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+        .account-recovery-heading i { flex: 0 0 auto; margin-top: 3px; font-size: 1rem; color: var(--blue); }
+        .account-recovery-heading h3 { margin: 0 0 4px; font-size: .96rem; font-weight: 700; }
+        .account-recovery-heading p { margin: 0; color: var(--sub); font-size: .78rem; line-height: 1.6; word-break: keep-all; }
+        .account-recovery-fields { display: grid; gap: 10px; }
+        .account-recovery-field label { display: block; margin: 0 0 6px 1px; color: var(--sub); font-size: .76rem; font-weight: 600; }
+        .account-recovery-field input { width: 100%; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); outline: none; font-size: .9rem; transition: border-color .2s ease, box-shadow .2s ease; }
+        .account-recovery-field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27, 110, 194, .12); }
+        .account-recovery-submit { height: 46px; margin-top: 2px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy-2); font-size: .88rem; font-weight: 700; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+        .account-recovery-submit:hover { background: #eef4fb; border-color: #c4d3e6; }
+        .account-recovery-submit:disabled { opacity: .58; cursor: wait; }
+        .account-recovery-status { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: .82rem; line-height: 1.65; white-space: pre-line; }
+        .account-recovery-status.success { display: block; color: #166534; background: #e8f8ee; }
+        .account-recovery-status.error { display: block; color: #991b1b; background: #fdecec; }
 
-        .glowing-line { position: absolute; height: 2px; width: 200vw; left: -50vw; opacity: 0; }
-        .line-pos { animation: slideLinePos infinite linear; }
-        .line-neg { animation: slideLineNeg infinite linear; }
-        @keyframes slideLinePos { 0% { transform: translateY(-100vh) rotate(30deg); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(100vh) rotate(30deg); opacity: 0; } }
-        @keyframes slideLineNeg { 0% { transform: translateY(100vh) rotate(-30deg); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(-100vh) rotate(-30deg); opacity: 0; } }
+        /* ───────── 맨 아래 저작권 ───────── */
+        .login-page-copyright { margin-top: 28px; text-align: center; }
+        .login-page-copyright p { font-size: .72rem; font-weight: 400; letter-spacing: .02em; line-height: 1.7; color: #9aa6b8; }
+        .login-page-copyright strong { font-weight: 600; color: var(--sub); }
 
-
-        /* ====================================================
-           ✨ 선명한 반짝임 배경 액션 5종
-           starPop / starSprinkle / glitterField / cometTwinkle / neonGeometryFlow
-           ==================================================== */
-
-        /* 1) 군데군데 별이 나타났다 사라지는 효과 */
-        .spark-pop-star {
-            position: absolute;
-            color: var(--primary-color);
-            font-weight: 900;
-            line-height: 1;
-            opacity: 0;
-            pointer-events: none;
-            transform-origin: center;
-            text-shadow:
-                0 0 1px rgba(255, 255, 255, 1),
-                0 0 6px rgba(255, 255, 255, 0.9),
-                0 0 14px var(--effect-color1),
-                0 0 26px var(--primary-color);
-            animation: sparkPopStar ease-in-out infinite;
+        @media (max-width: 900px) {
+            body { justify-content: flex-start; padding: 20px 16px 28px; }
+            .lg-shell { max-width: 460px; grid-template-columns: minmax(0, 1fr); border-radius: 18px; }
+            .lg-hero { padding: 20px 24px; }
+            .lg-logo img { height: 52px; }
+            .lg-word, .lg-stats, .lg-lines { display: none; }
+            .lg-side { padding: 30px 24px 28px; }
+            .login-page-copyright { margin-top: 22px; }
         }
-
-        @keyframes sparkPopStar {
-            0%, 100% {
-                opacity: 0;
-                transform: scale(0.25) rotate(0deg);
-                filter: brightness(1) blur(0.5px);
-            }
-            12% {
-                opacity: 0.95;
-                transform: scale(1.05) rotate(12deg);
-                filter: brightness(1.25) blur(0);
-            }
-            24% {
-                opacity: 0.35;
-                transform: scale(0.72) rotate(-8deg);
-            }
-            42% {
-                opacity: 1;
-                transform: scale(1.25) rotate(18deg);
-                filter: brightness(1.45);
-            }
-            68% {
-                opacity: 0.18;
-                transform: scale(0.55) rotate(-12deg);
-            }
-        }
-
-        /* 2) 작은 별들이 흩뿌려지듯 깜빡이는 효과 */
-        .sprinkle-star {
-            position: absolute;
-            width: 7px;
-            height: 7px;
-            opacity: 0;
-            pointer-events: none;
-            transform-origin: center;
-            animation: sprinkleStarBlink ease-in-out infinite;
-        }
-
-        .sprinkle-star::before,
-        .sprinkle-star::after {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            background: var(--primary-color);
-            border-radius: 999px;
-            transform: translate(-50%, -50%);
-            box-shadow:
-                0 0 4px rgba(255, 255, 255, 0.95),
-                0 0 10px var(--effect-color1),
-                0 0 18px var(--primary-color);
-        }
-
-        .sprinkle-star::before {
-            width: 100%;
-            height: 2px;
-        }
-
-        .sprinkle-star::after {
-            width: 2px;
-            height: 100%;
-        }
-
-        @keyframes sprinkleStarBlink {
-            0%, 100% {
-                opacity: 0;
-                transform: scale(0.35) rotate(0deg);
-            }
-            18% {
-                opacity: 0.9;
-                transform: scale(1) rotate(45deg);
-            }
-            45% {
-                opacity: 0.3;
-                transform: scale(0.65) rotate(80deg);
-            }
-            70% {
-                opacity: 1;
-                transform: scale(1.2) rotate(135deg);
-            }
-        }
-
-        /* 3) 고급스러운 반짝 먼지 입자 */
-        .glitter-field-dot {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: var(--primary-color);
-            opacity: 0;
-            pointer-events: none;
-            box-shadow:
-                0 0 4px rgba(255, 255, 255, 0.95),
-                0 0 9px var(--effect-color1),
-                0 0 18px var(--primary-color);
-            animation: glitterFieldFloat linear infinite;
-        }
-
-        @keyframes glitterFieldFloat {
-            0% {
-                opacity: 0;
-                transform: translate3d(0, 0, 0) scale(0.45);
-            }
-            14% {
-                opacity: 0.9;
-            }
-            48% {
-                opacity: 0.42;
-                transform: translate3d(16px, -28vh, 0) scale(1.05);
-            }
-            76% {
-                opacity: 0.95;
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(-10px, -62vh, 0) scale(0.45);
-            }
-        }
-
-        /* 4) 짧고 선명한 꼬리별 + 주변 반짝임 */
-        .clean-comet {
-            position: absolute;
-            width: 150px;
-            height: 3px;
-            border-radius: 999px;
-            opacity: 0;
-            pointer-events: none;
-            background: linear-gradient(
-                90deg,
-                rgba(255, 255, 255, 1),
-                var(--primary-color),
-                var(--effect-color1),
-                transparent
-            );
-            box-shadow:
-                0 0 8px rgba(255, 255, 255, 0.9),
-                0 0 18px var(--primary-color);
-            transform: rotate(-26deg);
-            animation: cleanCometMove linear infinite;
-        }
-
-        .clean-comet::before {
-            content: '';
-            position: absolute;
-            left: -5px;
-            top: -5px;
-            width: 13px;
-            height: 13px;
-            border-radius: 50%;
-            background: #ffffff;
-            box-shadow:
-                0 0 8px rgba(255, 255, 255, 1),
-                0 0 20px var(--primary-color),
-                0 0 32px var(--effect-color1);
-        }
-
-        @keyframes cleanCometMove {
-            0% {
-                opacity: 0;
-                transform: translate3d(0, 0, 0) rotate(-26deg);
-            }
-            7% {
-                opacity: 1;
-            }
-            23% {
-                opacity: 0;
-                transform: translate3d(-42vw, 24vh, 0) rotate(-26deg);
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(-42vw, 24vh, 0) rotate(-26deg);
-            }
-        }
-
-/* 5) 선형/도형 효과: 네온 지오메트리 플로우 */
-        .neon-flow-line {
-            position: absolute;
-            height: 2px;
-            width: 34vw;
-            min-width: 260px;
-            opacity: 0;
-            pointer-events: none;
-            border-radius: 999px;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.95),
-                var(--effect-color1),
-                transparent
-            );
-            box-shadow:
-                0 0 10px rgba(255, 255, 255, 0.75),
-                0 0 22px var(--effect-color1);
-            animation: neonFlowLineMove linear infinite;
-        }
-
-        .neon-flow-line.reverse {
-            animation-name: neonFlowLineMoveReverse;
-        }
-
-        @keyframes neonFlowLineMove {
-            0% {
-                opacity: 0;
-                transform: translate3d(30vw, -10vh, 0) rotate(-18deg) scaleX(0.45);
-            }
-            12% {
-                opacity: 0.8;
-            }
-            45% {
-                opacity: 0.55;
-                transform: translate3d(-18vw, 18vh, 0) rotate(-18deg) scaleX(1);
-            }
-            72% {
-                opacity: 0.15;
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(-55vw, 35vh, 0) rotate(-18deg) scaleX(0.55);
-            }
-        }
-
-        @keyframes neonFlowLineMoveReverse {
-            0% {
-                opacity: 0;
-                transform: translate3d(-30vw, -8vh, 0) rotate(18deg) scaleX(0.45);
-            }
-            12% {
-                opacity: 0.75;
-            }
-            45% {
-                opacity: 0.5;
-                transform: translate3d(18vw, 18vh, 0) rotate(18deg) scaleX(1);
-            }
-            72% {
-                opacity: 0.15;
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(55vw, 35vh, 0) rotate(18deg) scaleX(0.55);
-            }
-        }
-
-        .geo-flow-shape {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-            background: linear-gradient(
-                135deg,
-                rgba(255,255,255,0.82),
-                var(--effect-color1),
-                rgba(255,255,255,0.28)
-            );
-            border: 1px solid rgba(255,255,255,0.65);
-            box-shadow:
-                0 0 10px rgba(255,255,255,0.45),
-                0 0 24px var(--effect-color1);
-            animation: geoFlowShapeFloat ease-in-out infinite;
-        }
-
-        .geo-flow-shape.diamond {
-            transform: rotate(45deg);
-        }
-
-        .geo-flow-shape.triangle {
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-        }
-
-        .geo-flow-shape.slash {
-            height: 8px !important;
-            border-radius: 999px;
-            transform: rotate(-28deg);
-        }
-
-        @keyframes geoFlowShapeFloat {
-            0%, 100% {
-                opacity: 0;
-                filter: blur(1px);
-            }
-            18% {
-                opacity: 0.75;
-                filter: blur(0);
-            }
-            48% {
-                opacity: 0.42;
-                transform: translate3d(18px, -18px, 0) rotate(18deg);
-            }
-            70% {
-                opacity: 0.85;
-            }
-        }
-
-        .snow-flake { position: absolute; border-radius: 50%; background: #fff; opacity: 0.8; box-shadow: 0 0 8px #fff; animation: snowFall linear infinite; }
-        @keyframes snowFall { 0% { transform: translateY(-10vh) translateX(0); } 100% { transform: translateY(110vh) translateX(30px); } }
-        .firefly { position: absolute; border-radius: 50%; box-shadow: 0 0 10px currentColor, 0 0 20px currentColor; animation: fireflyMove ease-in-out infinite alternate; }
-        @keyframes fireflyMove { 0% { transform: translate(0, 0) scale(0.8); opacity: 0.3; } 100% { transform: translate(40px, -60px) scale(1.5); opacity: 1; } }
-        .aurora-band { position: absolute; width: 150vw; height: 50vh; filter: blur(80px); opacity: 0.5; border-radius: 50%; animation: auroraSway 15s infinite alternate ease-in-out; }
-        @keyframes auroraSway { 0% { transform: translateX(-20vw) translateY(-10vh) rotate(-5deg); } 100% { transform: translateX(10vw) translateY(20vh) rotate(5deg); } }
-        .confetti-piece { position: absolute; animation: spinFall linear infinite; }
-        @keyframes spinFall { 0% { transform: translateY(-10vh) rotate(0deg) rotateX(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg) rotateX(360deg); opacity: 0; } }
-        .lantern { position: absolute; border-radius: 10px 10px 5px 5px; box-shadow: 0 0 20px currentColor; animation: lanternFloatUp linear infinite; }
-        @keyframes lanternFloatUp { 0% { transform: translateY(110vh) translateX(0) scale(1); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(-10vh) translateX(50px) scale(0.8); opacity: 0; } }
-        .ripple-ring { position: absolute; border-radius: 50%; border: 2px solid; animation: rippleExpand linear infinite; }
-        @keyframes rippleExpand { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(4); opacity: 0; } }
-        .meteor { position: absolute; width: 2px; height: 60px; background: linear-gradient(to bottom, transparent, #fff); animation: meteorDrop linear infinite; }
-        @keyframes meteorDrop { 0% { transform: translateY(-20vh) translateX(20vw) rotate(45deg); opacity: 1; } 100% { transform: translateY(120vh) translateX(-40vw) rotate(45deg); opacity: 0; } }
-        .crystal-prism { position: absolute; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); opacity: 0.5; filter: drop-shadow(0 0 10px currentColor); animation: crystalSpin linear infinite; }
-        @keyframes crystalSpin { 0% { transform: translateY(110vh) rotateY(0deg) rotateZ(0deg); } 100% { transform: translateY(-20vh) rotateY(360deg) rotateZ(180deg); } }
-        .cosmic-dust { position: absolute; border-radius: 50%; filter: blur(4px); animation: pulseDust ease-in-out infinite alternate; }
-        @keyframes pulseDust { 0% { transform: scale(0.5); opacity: 0.1; } 100% { transform: scale(2); opacity: 0.7; } }
-        .floating-heart { position: absolute; font-size: 24px; animation: heartFloat ease-in infinite; }
-        @keyframes heartFloat { 0% { transform: translateY(100vh) scale(0.5); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translateY(-10vh) scale(1.5); opacity: 0; } }
-        .cyber-line { position: absolute; height: 1px; width: 100vw; left: 0; box-shadow: 0 0 10px currentColor; animation: gridMove linear infinite; }
-        @keyframes gridMove { 0% { transform: translateY(0vh) scaleY(1); opacity: 0; } 50% { opacity: 0.5; } 100% { transform: translateY(100vh) scaleY(2); opacity: 0; } }
-        .matrix-drop { position: absolute; width: 2px; height: 80px; background: linear-gradient(to bottom, transparent, currentColor, #fff); animation: matrixFall linear infinite; }
-        @keyframes matrixFall { 0% { transform: translateY(-100px); opacity: 1; } 100% { transform: translateY(100vh); opacity: 0; } }
-        .autumn-leaf { position: absolute; border-radius: 0 50% 0 50%; box-shadow: inset 0 0 10px rgba(0,0,0,0.1); animation: leafFall linear infinite; }
-        @keyframes leafFall { 0% { transform: translateY(-10vh) translateX(0) rotate(0deg) rotateX(0deg); } 100% { transform: translateY(110vh) translateX(100px) rotate(360deg) rotateX(360deg); } }
-        .circuit-path { position: absolute; border: 2px solid transparent; border-top-color: currentColor; border-right-color: currentColor; animation: drawCircuit linear infinite; }
-        @keyframes drawCircuit { 0% { width: 0; height: 0; opacity: 1; } 50% { width: 80px; height: 0; opacity: 1;} 100% { width: 80px; height: 80px; opacity: 0; } }
-        .electric-spark { position: absolute; background: #fff; box-shadow: 0 0 15px currentColor, 0 0 30px #fff; animation: sparkFlash 0.5s infinite steps(2); }
-        @keyframes sparkFlash { 0% { opacity: 0; transform: scale(1) rotate(0deg); } 50% { opacity: 1; transform: scale(2) rotate(25deg); } 100% { opacity: 0; transform: scale(1) rotate(-25deg); } }
-        .diamond-pulse { position: absolute; transform: rotate(45deg); border: 2px solid currentColor; animation: diamondBeat ease-in-out infinite alternate; }
-        @keyframes diamondBeat { 0% { transform: rotate(45deg) scale(0.5); opacity: 0.1; } 100% { transform: rotate(45deg) scale(1.5); opacity: 0.8; box-shadow: inset 0 0 15px currentColor; } }
-        .light-pillar { position: absolute; height: 100vh; top: 0; background: linear-gradient(to left, transparent, currentColor, transparent); animation: pillarFade linear infinite; }
-        @keyframes pillarFade { 0% { opacity: 0; transform: translateX(-5vw); } 50% { opacity: 0.2; } 100% { opacity: 0; transform: translateX(5vw); } }
-        .magic-rune { position: absolute; font-family: monospace; font-size: 30px; font-weight: bold; animation: runeGlow linear infinite; }
-        @keyframes runeGlow { 0% { opacity: 0; transform: translateY(0) scale(0.8); } 50% { opacity: 0.8; text-shadow: 0 0 15px currentColor; transform: translateY(-30px) scale(1.2); } 100% { opacity: 0; transform: translateY(-60px) scale(0.8); } }
-        .plasma-orb { position: absolute; border-radius: 50%; filter: blur(8px); animation: plasmaBounce ease-in-out infinite alternate; }
-        @keyframes plasmaBounce { 0% { transform: translateY(0) scale(0.8); opacity: 0.4; } 100% { transform: translateY(-80px) scale(1.3); opacity: 0.9; } }
-        .stardust-trail { position: absolute; border-radius: 50%; box-shadow: 0 0 12px currentColor; animation: trailWander linear infinite; }
-        @keyframes trailWander { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(120px, 120px); opacity: 0; } }
-
-        .seasonal-petal, .festival-ribbon, .pepero-stick, .christmas-snowflake, .christmas-ornament, .summer-sparkle, .harvest-moon { position: absolute; pointer-events: none; }
-        .seasonal-petal { top: -12vh; border-radius: 72% 28% 68% 32%; background: var(--effect-color1); box-shadow: 0 0 10px rgba(255,255,255,0.55), 0 0 18px currentColor; animation: seasonalDrift linear infinite; }
-        .seasonal-petal.cherry-petal { background: radial-gradient(circle at 35% 30%, #ffffff, var(--effect-color1) 45%, var(--effect-color2)); color: var(--effect-color1); }
-        .seasonal-petal.spring-leaf { border-radius: 0 72% 0 72%; background: linear-gradient(135deg, var(--effect-color1), var(--effect-color2)); color: var(--effect-color1); }
-        .seasonal-petal.rose-petal { background: radial-gradient(circle at 30% 25%, var(--effect-color3), var(--effect-color2)); color: var(--effect-color2); }
-        .festival-ribbon { top: -12vh; border-radius: 999px 999px 4px 4px; background: linear-gradient(180deg, var(--effect-color1), var(--effect-color2)); box-shadow: 0 0 14px rgba(255,255,255,0.55); animation: seasonalDrift linear infinite; }
-        .pepero-stick { top: -14vh; border-radius: 999px; background: linear-gradient(180deg, #5b2a16 0 46%, #f5c16c 46% 100%); box-shadow: 0 0 10px rgba(124,45,18,0.32); animation: seasonalDrift linear infinite; }
-        .christmas-snowflake { top: -12vh; color: #ffffff; line-height: 1; font-weight: 900; text-shadow: 0 0 10px #fff, 0 0 22px var(--effect-color1); animation: seasonalDrift linear infinite; }
-        .christmas-ornament { top: -12vh; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ffffff, var(--effect-color2) 36%, var(--effect-color3)); box-shadow: 0 0 16px rgba(255,255,255,0.7), 0 0 24px var(--effect-color2); animation: seasonalDrift linear infinite; }
-        .christmas-ornament::before { content: ''; position: absolute; left: 35%; top: -18%; width: 30%; height: 22%; border-radius: 3px; background: #facc15; }
-        .summer-sparkle { border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.95), var(--effect-color2) 35%, transparent 68%); box-shadow: 0 0 16px var(--effect-color2); animation: summerFloat ease-in-out infinite; }
-        .harvest-moon { right: 8%; top: 9%; width: min(26vw, 240px); height: min(26vw, 240px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8d6, #fde68a 58%, #f59e0b); box-shadow: 0 0 50px rgba(245,158,11,0.5); animation: moonPulse 5s ease-in-out infinite alternate; }
-        @keyframes seasonalDrift { 0% { transform: translate3d(0, -14vh, 0) rotate(0deg); opacity: 0; } 10% { opacity: var(--season-opacity, 0.9); } 100% { transform: translate3d(var(--drift, 70px), 118vh, 0) rotate(var(--spin, 720deg)); opacity: 0; } }
-        @keyframes summerFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0.25; } 50% { transform: translate3d(var(--drift, 35px), -34px, 0) scale(1.15); opacity: 0.95; } }
-        @keyframes moonPulse { 0% { transform: scale(0.96); filter: brightness(1); } 100% { transform: scale(1.03); filter: brightness(1.12); } }
-
-        /* ==========================================
-           3010번 테마: 한가위 보름달 두둥실 전용 연출
-           ========================================== */
-        .chuseok-fullmoon, .chuseok-cloud, .chuseok-star { position: absolute; pointer-events: none; }
-        .chuseok-fullmoon { top: 12%; left: -26vw; width: min(24vw, 210px); height: min(24vw, 210px); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fffdf2, #fff3bf 44%, #fcd34d 76%, #f59e0b); box-shadow: 0 0 60px rgba(252, 211, 77, 0.55), 0 0 150px rgba(245, 158, 11, 0.35); animation: chuseokMoonDrift 52s linear infinite, chuseokMoonBob 6.5s ease-in-out infinite alternate; }
-        .chuseok-fullmoon::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 63% 58%, rgba(202, 138, 4, 0.22) 0 9%, transparent 10%), radial-gradient(circle at 41% 70%, rgba(202, 138, 4, 0.18) 0 6%, transparent 7%), radial-gradient(circle at 56% 34%, rgba(202, 138, 4, 0.16) 0 5%, transparent 6%); }
-        .chuseok-cloud { border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(224, 231, 255, 0.48)); filter: blur(2px); animation: chuseokCloudDrift linear infinite; }
-        .chuseok-cloud::before, .chuseok-cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
-        .chuseok-cloud::before { width: 54%; height: 165%; left: 10%; top: -78%; }
-        .chuseok-cloud::after { width: 38%; height: 128%; right: 12%; top: -46%; }
-        .chuseok-star { background: radial-gradient(circle at 50% 50%, #ffffff 0 16%, #fff7cf 34%, rgba(252, 211, 77, 0.85) 58%, rgba(252, 211, 77, 0) 78%); clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%); filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.9)); animation: chuseokStarTwinkle ease-in-out infinite; }
-        .chuseok-star::before { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%); }
-        @keyframes chuseokMoonDrift { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 50% { transform: translate3d(75vw, 0, 0) scale(1); } 100% { transform: translate3d(152vw, 0, 0) scale(0.92); } }
-        @keyframes chuseokMoonBob { 0% { top: 10%; } 100% { top: 18%; } }
-        @keyframes chuseokCloudDrift { 0% { transform: translate3d(-32vw, 0, 0); opacity: 0; } 12%, 88% { opacity: var(--cloud-opacity, 0.7); } 100% { transform: translate3d(132vw, 0, 0); opacity: 0; } }
-        @keyframes chuseokStarTwinkle { 0%, 100% { transform: scale(0.45) rotate(0deg); opacity: 0.15; } 50% { transform: scale(1.35) rotate(22deg); opacity: 1; } }
-
-        #bg-effect-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: hidden; transition: opacity 1s ease; }
-
-        /* ====================================================
-           🚀 로그인창 및 위젯 애니메이션
-           ==================================================== */
-           
-        @keyframes slideUpFade {
-            0% { opacity: 0; transform: translateY(40px) scale(0.95); filter: blur(10px); }
-            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-        }
-
-        .login-wrapper {
-            position: relative; z-index: 2; 
-            background: var(--card-bg); 
-            backdrop-filter: var(--card-backdrop); -webkit-backdrop-filter: var(--card-backdrop);
-            padding: 50px; border-radius: 28px;
-            box-shadow: var(--card-shadow), inset 0 0 0 1px var(--card-border); 
-            border: 1px solid var(--card-border); 
-            width: 100%; max-width: 650px; 
-            color: var(--text-dark);
-            animation: slideUpFade 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            transition: background 0.5s, border 0.5s, box-shadow 0.5s; 
-        }
-
-        .info-panel {
-            position: relative; z-index: 2; width: 100%; max-width: 650px;
-            background: var(--card-bg); backdrop-filter: var(--card-backdrop); -webkit-backdrop-filter: var(--card-backdrop);
-            border-radius: 20px; padding: 20px;
-            box-shadow: var(--card-shadow), inset 0 0 0 1px var(--card-border);
-            border: 1px solid var(--card-border);
-            display: flex; gap: 15px;
-            opacity: 0; 
-            animation: slideUpFade 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
-            transition: background 0.5s, border 0.5s, box-shadow 0.5s; 
-        }
-
-        @keyframes cascadeIn {
-            0% { opacity: 0; transform: translateY(15px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        .login-header { animation: cascadeIn 0.6s cubic-bezier(0.25, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
-        .form-left > div > .input-group:nth-child(1) { animation: cascadeIn 0.6s cubic-bezier(0.25, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
-        .form-left > div > .input-group:nth-child(2) { animation: cascadeIn 0.6s cubic-bezier(0.25, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
-        .checkbox-group { animation: cascadeIn 0.6s cubic-bezier(0.25, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
-        .btn-login { animation: cascadeIn 0.6s cubic-bezier(0.25, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
-        .logo-container { animation: cascadeIn 0.6s cubic-bezier(0.25, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
-
-        /* 정보 위젯 */
-        .info-widget {
-            flex: 1; background: var(--widget-bg); border: 1px solid var(--widget-border);
-            border-radius: 14px; padding: 15px 10px; text-align: center;
-            transition: all 0.4s ease; cursor: default;
-            display: flex; flex-direction: column; justify-content: center; min-width: 0; position: relative; 
-            color: var(--text-dark);
-        }
-        .info-widget:hover { background: var(--widget-hover); transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); border-color: var(--primary-color); }
-
-        /* 풍선도움말 */
-        .info-widget::after { content: attr(data-tooltip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-10px); background: var(--tooltip-bg); color: var(--tooltip-text); padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; line-height: 1.4; white-space: normal; word-break: keep-all; width: max-content; max-width: 250px; opacity: 0; visibility: hidden; pointer-events: none; transition: all 0.3s ease; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
-        .info-widget::before { content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-2px); border: 7px solid transparent; border-top-color: var(--tooltip-bg); opacity: 0; visibility: hidden; pointer-events: none; transition: all 0.3s ease; z-index: 100; }
-        .info-widget[data-tooltip]:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(-15px); }
-        .info-widget[data-tooltip]:hover::before { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(-3px); }
-
-        .widget-title { font-size: 12px; color: var(--text-gray); font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-        .widget-title i { color: var(--primary-color); }
-        .widget-content { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-        .text-small { font-size: 13px; font-weight: 500; }
-
-        .account-recovery-trigger {
-            appearance: none; -webkit-appearance: none; font: inherit; cursor: pointer;
-        }
-        .account-recovery-trigger .widget-content { color: var(--primary-color); line-height: 1.35; white-space: normal; }
-        .account-recovery-trigger .widget-content small { display: block; margin-top: 3px; color: var(--text-gray); font-size: 11px; font-weight: 600; }
-        .account-recovery-trigger[aria-expanded="true"] { background: var(--widget-hover); border-color: var(--primary-color); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
-        .account-recovery-trigger[aria-expanded="true"] .widget-title i { transform: rotate(-10deg) scale(1.1); }
-        .account-recovery-panel {
-            position: relative; z-index: 2; width: 100%; max-width: 650px; max-height: 0;
-            overflow: hidden; opacity: 0; transform: translateY(-16px);
-            transition: max-height .55s cubic-bezier(.22,1,.36,1), opacity .35s ease, transform .45s ease;
-        }
-        .account-recovery-panel.open { max-height: 430px; opacity: 1; transform: translateY(0); }
-        .account-recovery-panel.open.shadow-ready { overflow: visible; }
-        .account-recovery-inner {
-            margin-top: 2px; padding: 22px; border-radius: 20px;
-            background: var(--card-bg); backdrop-filter: var(--card-backdrop); -webkit-backdrop-filter: var(--card-backdrop);
-            border: 1px solid var(--card-border); box-shadow: var(--card-shadow), inset 0 0 0 1px var(--card-border);
-            color: var(--text-dark);
-        }
-        .account-recovery-heading { display:flex; align-items:flex-start; gap:12px; margin-bottom:17px; }
-        .account-recovery-heading i { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:12px; color:#fff; background:var(--primary-color); }
-        .account-recovery-heading h2 { margin:0 0 4px; font-size:17px; }
-        .account-recovery-heading p { margin:0; color:var(--text-gray); font-size:12px; line-height:1.55; }
-        .account-recovery-fields { display:grid; grid-template-columns:1fr 1.25fr auto; gap:10px; align-items:end; }
-        .account-recovery-field label { display:block; margin:0 0 6px; color:var(--text-gray); font-size:12px; font-weight:700; }
-        .account-recovery-field input { width:100%; min-width:0; padding:12px 13px; border:1px solid var(--card-border); border-radius:11px; background:var(--input-bg); color:var(--input-text); outline:none; font-size:13px; }
-        .account-recovery-field input:focus { border-color:var(--primary-color); box-shadow:0 0 0 3px color-mix(in srgb, var(--primary-color) 18%, transparent); }
-        .account-recovery-submit { height:42px; padding:0 17px; border:0; border-radius:11px; background:var(--primary-dark); color:#fff; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
-        .account-recovery-submit:disabled { opacity:.58; cursor:wait; }
-        .account-recovery-status { display:none; margin-top:14px; padding:12px 14px; border-radius:11px; font-size:13px; line-height:1.65; white-space:pre-line; }
-        .account-recovery-status.success { display:block; color:#166534; background:rgba(220,252,231,.88); border:1px solid #86efac; }
-        .account-recovery-status.error { display:block; color:#991b1b; background:rgba(254,226,226,.9); border:1px solid #fca5a5; }
-        body.recovery-open {
-            overflow-y:auto; justify-content:flex-start;
-            padding-top:var(--login-anchor-top, 20px); padding-bottom:40px;
-        }
-
-        /* 헤더 영역 */
-        .login-header { margin-bottom: 35px; border-bottom: 1px solid var(--card-border); padding-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
-        .header-titles { text-align: left; }
-        .logo-text { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; transition: color 0.5s; }
-        .logo-subtext { font-size: 14px; color: var(--text-gray); margin-top: 5px; font-weight: 500; transition: color 0.5s;}
-
-        .header-widget { text-align: right; margin-bottom: 5px; }
-        .widget-time { font-size: 20px; font-weight: 800; color: var(--primary-color); letter-spacing: 1px; font-variant-numeric: tabular-nums; transition: color 0.5s;}
-        .widget-date { font-size: 11px; color: var(--text-gray); margin-top: 2px; font-weight: 500; }
-        .widget-weather { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 6px; font-size: 13px; font-weight: 600; }
-        .widget-weather i { color: #f59e0b; font-size: 14px; }
-
-        /* 폼 레이아웃 */
-        .form-layout { display: flex; gap: 40px; align-items: stretch; }
-        .form-left { flex: 1.2; display: flex; flex-direction: column; justify-content: space-between; }
-        .form-right { flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; border-left: 1px dashed var(--card-border); padding-left: 40px; transition: border-color 0.5s;}
-
-        /* 입력창 디자인 */
-        .input-group { position: relative; margin-bottom: 15px; }
-        .input-group i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-gray); font-size: 15px; transition: color 0.3s; z-index: 2; }
-        .input-group input { width: 100%; padding: 15px 16px 15px 45px; border: 1px solid var(--card-border); border-radius: 14px; font-size: 14px; background: var(--input-bg); outline: none; color: var(--input-text); transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
-        .input-group input::placeholder { color: var(--text-gray); opacity: 0.8; }
-        .input-group input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(255,255,255,0.2); }
-        .input-group input:focus + i { color: var(--primary-color); }
-
-        .checkbox-group { font-size: 13px; font-weight: 500; cursor: pointer; margin-top: 5px; padding-left: 4px; }
-
-        /* 접속 버튼 */
-        .btn-login { width: 100%; height: 54px; background: var(--primary-dark); color: #ffffff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; position: relative; overflow: hidden; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
-        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3); filter: brightness(1.1); }
-        .btn-login::after { content: ''; position: absolute; top: 0; left: -150%; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 100%); transform: skewX(-25deg); animation: shine 3s ease-in-out infinite; }
-        @keyframes shine { 0% { left: -150%; } 20% { left: 150%; } 100% { left: 150%; } }
-
-        /* ====================================================
-           🎨 로고 이미지 배경/테두리 제거
-           ==================================================== */
-        .logo-container { 
-            margin-top: 20px; 
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
-            display: flex; 
-            justify-content: center;
-            background: transparent !important; 
-            border: none !important;           
-            box-shadow: none !important;       
-        }
-
-        .logo-container img {
-            mix-blend-mode: multiply; 
-            filter: contrast(1.1); 
-            display: block;
-            border: none !important;
-        }
-
-        .logo-container:hover { 
-            transform: scale(1.08) translateY(-3px) !important; 
-        }
-
-        .login-page-copyright {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 650px;
-            color: var(--text-gray);
-            font-size: 11px;
-            line-height: 1.5;
-            letter-spacing: 0.01em;
-            text-align: center;
-            opacity: 0.9;
-        }
-
-        @media (max-width: 600px) {
-            body { padding: 40px 15px 15px 15px; justify-content: flex-start; overflow-y: auto; }
-            .login-wrapper { padding: 35px 25px; }
-            .login-header { flex-direction: column; align-items: flex-start; gap: 15px; padding-bottom: 15px;}
-            .header-widget { text-align: left; width: 100%; margin-bottom: 0; }
-            .widget-weather { justify-content: flex-start; }
-            .form-layout { flex-direction: column; gap: 25px; }
-            .form-right { border-left: none; border-top: 1px dashed var(--card-border); padding-left: 0; padding-top: 25px; }
-            .info-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; }
-            .account-recovery-fields { grid-template-columns:1fr; }
-            .account-recovery-submit { width:100%; }
-            .account-recovery-panel.open { max-height:570px; }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-login, .account-recovery-panel, .account-recovery-trigger .fa-chevron-down { transition: none; }
         }
     </style>
 </head>
 <body>
-    
-    <div id="bg-effect-container"></div>
 
-    <div class="login-wrapper" id="loginCard">
-        <div class="login-header">
-            <div class="header-titles">
-                <h1 class="logo-text">새담 INTRANET</h1>
-                <p class="logo-subtext" id="themeNameDesc">새담청소년교육문화원 임직원 전용 로그인</p>
+    <main class="lg-shell">
+        <section class="lg-hero" aria-label="새담 인트라넷 소개">
+            <div class="lg-logo"><img src="{{ url_for('static', filename='logo01.gif') }}" alt="사단법인 새담청소년교육문화원"></div>
+
+            <div class="lg-word" aria-label="SAEDAM INTRANET">
+                <b>SAEDAM</b>
+                <span>Intranet</span>
             </div>
-            
-            <div class="header-widget">
-                <div class="widget-time" id="liveTime">00:00:00</div>
-                <div class="widget-date" id="liveDate">2026년 00월 00일</div>
-                <div class="widget-weather">
-                    <i class="fa-solid fa-sun"></i>
-                    <span>수원시 18°C 맑음</span>
+
+            <div class="lg-stats">
+                <div class="lg-stat" title="성공한 로그인 누적 횟수">
+                    <small>누적 접속자</small>
+                    <b>{{ "{:,}".format(total_login_count|default(0, true)) }}<em>명</em></b>
+                </div>
+                <div class="lg-stat" title="오늘 로그인에 성공한 고유 사용자 수">
+                    <small>금일 접속자</small>
+                    <b>{{ "{:,}".format(today_login_users|default(0, true)) }}<em>명</em></b>
                 </div>
             </div>
-        </div>
 
-        <div class="form-layout">
-            <div class="form-left">
-                <div>
-                    <div class="input-group">
+            <svg class="lg-lines" viewBox="0 0 760 760" fill="none" aria-hidden="true">
+                <g stroke="rgba(255,255,255,.07)" stroke-width="1.2">
+                    <circle cx="600" cy="600" r="150"/>
+                    <circle cx="600" cy="600" r="230"/>
+                    <circle cx="600" cy="600" r="310"/>
+                    <circle cx="600" cy="600" r="390"/>
+                    <circle cx="600" cy="600" r="470"/>
+                </g>
+            </svg>
+        </section>
+
+        <section class="lg-side">
+            <div class="lg-card" id="loginCard">
+                <p class="lg-eyebrow">SIGN IN</p>
+                <h2>로그인</h2>
+                <p class="lg-card-sub">사번과 비밀번호를 입력해 주세요.</p>
+
+                <div class="lg-form">
+                    <div class="lg-field">
                         <input type="text" id="emp_no" name="saedam_employee_number" maxlength="15" placeholder="사번을 입력하세요" autocomplete="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore>
                         <i class="fa-solid fa-user-tie"></i>
                     </div>
-                    <div class="input-group">
+                    <div class="lg-field">
                         <input type="password" id="password" name="saedam_login_password_no_store" maxlength="15" placeholder="비밀번호를 입력하세요" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onkeypress="handleEnter(event)">
                         <i class="fa-solid fa-lock"></i>
                     </div>
+                    <label class="lg-remember"><input type="checkbox" id="remember_me"> 사번 저장하기</label>
+
+                    <button class="btn-login" onclick="doLogin()" id="loginBtn" type="button">
+                        <span>시스템 접속하기</span><i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </div>
-                <div class="checkbox-group">
-                    <label style="cursor: pointer;"><input type="checkbox" id="remember_me" style="margin-right: 5px; accent-color: var(--primary-color);"> 사번 저장하기</label>
+
+                <div class="lg-help">
+                    <button type="button" class="account-recovery-trigger" id="accountRecoveryTrigger" aria-expanded="false" aria-controls="accountRecoveryPanel" onclick="toggleAccountRecovery()">
+                        사번/비밀번호를 잊으셨나요? <i class="fa-solid fa-chevron-down"></i>
+                    </button>
                 </div>
+
+                <section class="account-recovery-panel" id="accountRecoveryPanel" aria-hidden="true">
+                    <div class="account-recovery-inner">
+                        <div class="account-recovery-heading">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <div>
+                                <h3>가입자 정보입력</h3>
+                                <p>가입할 때 등록한 성명과 주민번호가 일치하면 사번과 새 임시 비밀번호를 이메일로 보내드립니다.</p>
+                            </div>
+                        </div>
+                        <div class="account-recovery-fields">
+                            <div class="account-recovery-field">
+                                <label for="recoveryName">성명</label>
+                                <input type="text" id="recoveryName" maxlength="50" placeholder="가입자 성명" autocomplete="off" data-lpignore="true" data-1p-ignore>
+                            </div>
+                            <div class="account-recovery-field">
+                                <label for="recoveryRrn">주민번호 (- 자동입력)</label>
+                                <input type="text" id="recoveryRrn" inputmode="numeric" maxlength="14" placeholder="000000-0000000" autocomplete="off" data-lpignore="true" data-1p-ignore oninput="formatRecoveryRrn(this)" onkeypress="handleRecoveryEnter(event)">
+                            </div>
+                            <button type="button" class="account-recovery-submit" id="accountRecoverySubmit" onclick="submitAccountRecovery()"><i class="fa-solid fa-paper-plane"></i> 이메일 전송</button>
+                        </div>
+                        <div class="account-recovery-status" id="accountRecoveryStatus" role="status" aria-live="polite"></div>
+                    </div>
+                </section>
             </div>
+        </section>
+    </main>
 
-            <div class="form-right">
-                <button class="btn-login" onclick="doLogin()" id="loginBtn">
-                    <span>시스템 접속하기</span>
-                </button>
-                <div class="logo-container">
-                    <img src="http://www.saedam.org/img/logo01.gif" width="110" alt="Logo">
-                </div>
-            </div>
-        </div>
-    </div>
+    <footer class="login-page-copyright">
+        <p>Copyright © 2026 <strong>Saedam Youth Education &amp; Culture Center</strong>. All Rights Reserved.</p>
+    </footer>
 
-    <div class="info-panel" id="infoPanel">
-        <button type="button" class="info-widget account-recovery-trigger" id="accountRecoveryTrigger" aria-expanded="false" aria-controls="accountRecoveryPanel" onclick="toggleAccountRecovery()">
-            <div class="widget-title"><i class="fa-solid fa-key"></i> 로그인 정보 찾기</div>
-            <div class="widget-content">사번/비번찾기</div>
-        </button>
-        <div class="info-widget" title="성공한 로그인 누적 횟수">
-            <div class="widget-title"><i class="fa-solid fa-chart-line"></i> 총 누적접속자</div>
-            <div class="widget-content">{{ "{:,}".format(total_login_count|default(0, true)) }} 명</div>
-        </div>
-        <div class="info-widget" title="오늘 로그인에 성공한 고유 사용자 수">
-            <div class="widget-title"><i class="fa-solid fa-users"></i> 금일 접속자</div>
-            <div class="widget-content">{{ "{:,}".format(today_login_users|default(0, true)) }} 명 <span style="font-size:11px; color:var(--success-color);">●</span></div>
-        </div>
-        <div class="info-widget widget-quote" id="quote-wrapper" data-tooltip="격언 불러오는 중...">
-            <div class="widget-title"><i class="fa-solid fa-quote-left"></i> 오늘의 격언</div>
-            <div class="widget-content text-small" id="widget-quote">로딩중...</div>
-        </div>
-    </div>
-
-    <section class="account-recovery-panel" id="accountRecoveryPanel" aria-hidden="true">
-        <div class="account-recovery-inner">
-            <div class="account-recovery-heading">
-                <i class="fa-solid fa-user-shield"></i>
-                <div>
-                    <h2>가입자 정보입력</h2>
-                    <p>가입할 때 등록한 성명과 주민번호가 일치하면 사번과 새 임시 비밀번호를 이메일로 보내드립니다.</p>
-                </div>
-            </div>
-            <div class="account-recovery-fields">
-                <div class="account-recovery-field">
-                    <label for="recoveryName">성명</label>
-                    <input type="text" id="recoveryName" maxlength="50" placeholder="가입자 성명" autocomplete="off" data-lpignore="true" data-1p-ignore>
-                </div>
-                <div class="account-recovery-field">
-                    <label for="recoveryRrn">주민번호 (- 자동입력)</label>
-                    <input type="text" id="recoveryRrn" inputmode="numeric" maxlength="14" placeholder="000000-0000000" autocomplete="off" data-lpignore="true" data-1p-ignore oninput="formatRecoveryRrn(this)" onkeypress="handleRecoveryEnter(event)">
-                </div>
-                <button type="button" class="account-recovery-submit" id="accountRecoverySubmit" onclick="submitAccountRecovery()"><i class="fa-solid fa-paper-plane"></i> 이메일 전송</button>
-            </div>
-            <div class="account-recovery-status" id="accountRecoveryStatus" role="status" aria-live="polite"></div>
-        </div>
-    </section>
-
-    <footer class="login-page-copyright">Copyright © 2026 Saedam Youth Education &amp; Culture Center. All Rights Reserved.</footer>
-
-    <script src="{{ url_for('static', filename='js/saedam_theme_catalog.js') }}?v=20260920-chuseok" onerror="console.warn('테마 카탈로그를 불러오지 못해 내장 테마를 사용합니다.');"></script>
     <script>
-        // === 다이나믹 테마 생성 엔진 ===
-        const uiStyles = ['glass', 'solid', 'glow', 'neumorphism', 'clay'];
-        const paletteNames = ["파스텔", "비비드", "뮤트", "하이콘트라스트", "딥틴트"];
-        const effectsList = [
-            'stars', 'bubbles', 'blobs', 'orbs', 'waves', 'geometry', 'rings', 'polygons', 'lines', 'starPop', 'starSprinkle', 'glitterField', 'cometTwinkle', 'neonGeometryFlow',
-            'snowfall', 'fireflies', 'aurora', 'confetti', 'lanterns', 'rippleWaves', 'meteorShower', 'crystalPrisms', 'cosmicDust', 'floatingHearts', 'cyberLines', 'matrixDrops', 'autumnLeaves', 'circuitPaths', 'electricSparks', 'diamondPulse', 'lightPillars', 'magicRunes', 'plasmaOrbs', 'stardustTrails'
-        ]; 
-        
-        const adjectives = ["미스틱", "네온", "사이버", "오가닉", "코스믹", "딥", "퓨어", "루미너스", "크리스탈", "벨벳", "아스트랄", "스파클링", "글로우", "매직", "아우라", "일루전", "드림", "일렉트릭", "팬텀", "인피니티", "루나", "솔라", "시크릿", "로얄", "엔젤릭", "루비", "사파이어", "에메랄드", "스텔라", "다이내믹", "프리즘", "에테르", "소닉", "루시드", "비비드", "폴리곤", "매트릭스", "헥사곤", "지오메트릭", "라인"];
-        const nouns = ["오션", "블랙홀", "네뷸라", "선셋", "웨이브", "포레스트", "플레어", "갤럭시", "마블", "실버", "골드", "스톰", "이클립스", "클라우드", "라군", "펄", "스타더스트", "메트릭스", "퀘이사", "스페이스", "드롭", "플로우", "오로라", "블리즈", "스카이", "크리스탈", "오아시스", "유니버스", "홀로그램", "미라지", "오디세이", "스펙트럼", "호라이즌", "에코", "포털"];
-
-        const generatedThemes = [];
-        const hiddenThemeKeys = new Set({{ hidden_theme_keys|default([], true)|tojson }});
-
-        for (let i = 0; i < 2000; i++) {
-            const hue = Math.floor((i * 137.5) % 360);
-            const paletteStyle = i % 5;
-            const useComplementary = (i % 7 === 0);
-            const pointHue = useComplementary ? (hue + 180) % 360 : hue;
-            const effectType = effectsList[i % effectsList.length];
-            const uiStyle = uiStyles[i % uiStyles.length]; 
-            
-            let styleNameKOR = "유리";
-            if (uiStyle === 'solid') styleNameKOR = "솔리드";
-            else if (uiStyle === 'glow') styleNameKOR = "네온";
-            else if (uiStyle === 'neumorphism') styleNameKOR = "뉴모피즘";
-            else if (uiStyle === 'clay') styleNameKOR = "클레이";
-
-            let bgS, bgL, priS, priL, effS, effL;
-            switch (paletteStyle) {
-                case 0: bgS = 40; bgL = 95; priS = 70; priL = 50; effS = 70; effL = 75; break;
-                case 1: bgS = 70; bgL = 90; priS = 90; priL = 45; effS = 90; effL = 65; break;
-                case 2: bgS = 20; bgL = 92; priS = 40; priL = 45; effS = 40; effL = 70; break;
-                case 3: bgS = 10; bgL = 98; priS = 85; priL = 30; effS = 85; effL = 60; break;
-                case 4: bgS = 50; bgL = 85; priS = 65; priL = 40; effS = 65; effL = 65; break;
-            }
-
-            const pName = paletteNames[paletteStyle];
-            const name = `[${styleNameKOR}/${pName}] ${adjectives[Math.floor(Math.random() * adjectives.length)]} ${nouns[Math.floor(Math.random() * nouns.length)]}`;
-            const primary = `hsl(${pointHue}, ${priS}%, ${priL}%)`;
-            const primaryDark = `hsl(${pointHue}, ${priS}%, ${Math.max(20, priL - 10)}%)`;
-            const bg = `linear-gradient(-45deg, hsl(${hue}, ${bgS}%, ${bgL}%), hsl(${(hue + 30) % 360}, ${bgS + 10}%, ${bgL - 5}%), hsl(${(hue - 30 + 360) % 360}, ${bgS}%, ${bgL}%))`;
-            
-            let vars = {
-                "--body-bg": bg, "--primary-color": primary, "--primary-dark": primaryDark,
-                "--text-dark": "#0f172a", "--text-gray": "#64748b",
-                "--input-text": "#1e293b", "--tooltip-bg": "rgba(15, 23, 42, 0.95)", "--tooltip-text": "#ffffff",
-                "--effect-color1": `hsl(${hue}, ${effS}%, ${effL}%)`, 
-                "--effect-color2": `hsl(${(hue + 40) % 360}, ${effS}%, ${effL}%)`, 
-                "--effect-color3": `hsl(${(hue - 40 + 360) % 360}, ${effS}%, ${effL}%)`
-            };
-
-            const lineColor = `color-mix(in srgb, ${primary} 38%, #cbd5e1)`;
-            if (uiStyle === 'glass') {
-                vars["--card-bg"] = "rgba(255, 255, 255, 0.6)"; vars["--card-border"] = "rgba(255, 255, 255, 0.9)";
-                vars["--card-backdrop"] = "blur(24px)"; vars["--card-shadow"] = "0 15px 40px rgba(0, 0, 0, 0.1)";
-                vars["--input-bg"] = "rgba(255, 255, 255, 0.8)"; vars["--widget-bg"] = "rgba(255, 255, 255, 0.7)"; 
-                vars["--widget-hover"] = "rgba(255, 255, 255, 1)"; vars["--widget-border"] = "rgba(255, 255, 255, 1)";
-            } else if (uiStyle === 'solid') {
-                vars["--card-bg"] = "#ffffff"; vars["--card-border"] = lineColor;
-                vars["--card-backdrop"] = "none"; vars["--card-shadow"] = "0 20px 40px rgba(0, 0, 0, 0.1)";
-                vars["--input-bg"] = "#f1f5f9"; vars["--widget-bg"] = "#f1f5f9"; 
-                vars["--widget-hover"] = "#e2e8f0"; vars["--widget-border"] = lineColor;
-            } else if (uiStyle === 'glow') {
-                vars["--card-bg"] = "rgba(255, 255, 255, 0.8)"; vars["--card-border"] = primary;
-                vars["--card-backdrop"] = "blur(10px)"; vars["--card-shadow"] = `0 0 25px ${primary}`;
-                vars["--input-bg"] = "rgba(255,255,255,0.5)"; vars["--widget-bg"] = "rgba(255,255,255,0.5)"; 
-                vars["--widget-hover"] = "rgba(255,255,255,0.9)"; vars["--widget-border"] = primary;
-            } else if (uiStyle === 'neumorphism') {
-                const neuBg = `hsl(${hue}, ${Math.max(0, bgS - 20)}%, 90%)`;
-                const darkShadow = `hsl(${hue}, ${Math.max(0, bgS - 20)}%, 80%)`;
-                vars["--body-bg"] = neuBg; vars["--card-bg"] = neuBg; vars["--card-border"] = lineColor; vars["--card-backdrop"] = "none";
-                vars["--card-shadow"] = `12px 12px 24px ${darkShadow}, -12px -12px 24px #ffffff`;
-                vars["--input-bg"] = "rgba(255,255,255,0.45)"; vars["--widget-bg"] = neuBg; 
-                vars["--widget-hover"] = neuBg; vars["--widget-border"] = lineColor;
-            } else if (uiStyle === 'clay') {
-                const clayBg = `hsl(${hue}, ${bgS}%, 95%)`;
-                vars["--card-bg"] = clayBg; vars["--card-border"] = lineColor; vars["--card-backdrop"] = "none";
-                vars["--card-shadow"] = "10px 10px 20px rgba(0,0,0,0.1), inset -6px -6px 16px rgba(0,0,0,0.08), inset 6px 6px 16px rgba(255,255,255,0.9)";
-                vars["--input-bg"] = "rgba(255,255,255,0.55)"; vars["--widget-bg"] = clayBg; 
-                vars["--widget-hover"] = clayBg; vars["--widget-border"] = lineColor;
-            }
-            vars["--theme-line-color"] = vars["--widget-border"] || vars["--card-border"] || lineColor;
-            
-            generatedThemes.push({ name: name, type: effectType, vars: vars });
-        }
-
-        if (window.SaedamThemeCatalog) {
-            try {
-                const catalogThemes = [
-                    ...window.SaedamThemeCatalog.createThemeCatalog('gallery', 2000),
-                    ...window.SaedamThemeCatalog.createAccentThemeCatalog(500),
-                    ...window.SaedamThemeCatalog.createDeepColorThemeCatalog(500),
-                    ...window.SaedamThemeCatalog.createSeasonalThemeCatalog()
-                ];
-                if (catalogThemes.length) {
-                    generatedThemes.length = 0;
-                    catalogThemes.forEach(theme => generatedThemes.push(theme));
-                }
-            } catch (error) {
-                console.warn('테마 카탈로그 초기화 실패, 내장 테마로 계속합니다.', error);
-            }
-        }
-
-        function getLoginThemeDisplayNumber(theme, fallbackIndex) {
-            if (window.SaedamThemeCatalog && typeof window.SaedamThemeCatalog.getThemeDisplayNumber === 'function') {
-                return window.SaedamThemeCatalog.getThemeDisplayNumber(theme, fallbackIndex + 2);
-            }
-            return fallbackIndex + 2;
-        }
-
-        const loginThemeMaxNumber = generatedThemes.reduce(
-            (maximum, theme, index) => Math.max(maximum, getLoginThemeDisplayNumber(theme, index)),
-            0
-        );
-
-        for (let index = generatedThemes.length - 1; index >= 0; index--) {
-            const theme = generatedThemes[index];
-            const themeKey = theme.key || (theme.catalog && theme.catalogIndex
-                ? `${theme.catalog}:${theme.catalogIndex}`
-                : '');
-            if (hiddenThemeKeys.has(themeKey)) generatedThemes.splice(index, 1);
-        }
-
-        let currentThemeIndex = -1;
-
-        function buildLoginEffectElements(container, className, count, styleConfigurator) {
-            for (let i = 0; i < count; i++) {
-                const el = document.createElement('div');
-                el.className = className;
-                styleConfigurator(el, i);
-                container.appendChild(el);
-            }
-        }
-
-        function configureSeasonalFall(el, options = {}) {
-            const size = Math.random() * (options.sizeRange || 14) + (options.sizeMin || 10);
-            el.style.left = Math.random() * 100 + '%';
-            el.style.width = (options.width ? options.width(size) : size) + 'px';
-            el.style.height = (options.height ? options.height(size) : size) + 'px';
-            el.style.animationDuration = (Math.random() * (options.durationRange || 5) + (options.durationMin || 5)) + 's';
-            el.style.animationDelay = Math.random() * (options.delayMax || 6) + 's';
-            el.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
-            el.style.setProperty('--spin', (Math.random() * 720 + 360) + 'deg');
-            if (options.opacity) el.style.setProperty('--season-opacity', options.opacity);
-        }
-
-        function configureSummerSparkle(el) {
-            const size = Math.random() * 22 + 10;
-            el.style.left = Math.random() * 100 + '%';
-            el.style.top = Math.random() * 100 + '%';
-            el.style.width = el.style.height = size + 'px';
-            el.style.animationDuration = (Math.random() * 4 + 3) + 's';
-            el.style.animationDelay = Math.random() * 4 + 's';
-            el.style.setProperty('--drift', (Math.random() * 90 - 45) + 'px');
-        }
-
-        function configureChuseokCloud(el) {
-            const width = Math.random() * 170 + 120;
-            el.style.width = width + 'px';
-            el.style.height = (width * 0.28) + 'px';
-            el.style.top = (Math.random() * 56 + 6) + '%';
-            el.style.animationDuration = (Math.random() * 30 + 34) + 's';
-            el.style.animationDelay = (-Math.random() * 40) + 's';
-            el.style.setProperty('--cloud-opacity', (Math.random() * 0.28 + 0.3).toFixed(2));
-        }
-
-        function configureChuseokStar(el) {
-            // 화면 여기저기에서 큼직하게 반짝이도록 크기와 주기를 넓게 흩뿌린다.
-            const size = Math.random() * 44 + 26;
-            el.style.left = Math.random() * 96 + '%';
-            el.style.top = Math.random() * 92 + '%';
-            el.style.width = el.style.height = size + 'px';
-            el.style.animationDuration = (Math.random() * 3.5 + 2.5) + 's';
-            el.style.animationDelay = (-Math.random() * 6) + 's';
-        }
-
-        function renderSeasonalThemeEffect(container, effectType, buildFn) {
-            if (effectType === 'springBreeze') {
-                buildFn(container, 'seasonal-petal spring-leaf', 34, (el) => configureSeasonalFall(el, { sizeMin: 8, sizeRange: 14, durationMin: 7, durationRange: 6, opacity: 0.82 }));
-                buildFn(container, 'summer-sparkle', 10, configureSummerSparkle);
-                return true;
-            } else if (effectType === 'cherryBlossoms') {
-                buildFn(container, 'seasonal-petal cherry-petal', 52, (el) => configureSeasonalFall(el, { sizeMin: 9, sizeRange: 17, durationMin: 8, durationRange: 7, opacity: 0.92 }));
-                return true;
-            } else if (effectType === 'summerVacation') {
-                container.innerHTML = '<div class="wave" style="background: var(--effect-color1); opacity:0.2"></div><div class="wave wave-2" style="background: var(--effect-color3); opacity:0.16"></div>';
-                buildFn(container, 'summer-sparkle', 32, configureSummerSparkle);
-                return true;
-            } else if (effectType === 'chuseokMoon') {
-                buildFn(container, 'harvest-moon', 1, () => {});
-                buildFn(container, 'seasonal-petal spring-leaf', 24, (el) => configureSeasonalFall(el, { sizeMin: 10, sizeRange: 18, durationMin: 7, durationRange: 5, opacity: 0.78 }));
-                return true;
-            } else if (effectType === 'chuseokHangawi') {
-                buildFn(container, 'chuseok-fullmoon', 1, (el) => {
-                    // 새로고침할 때마다 보름달이 하늘의 다른 위치에서 떠다니도록 시작 시점을 앞당긴다.
-                    el.style.animationDelay = (-Math.random() * 46) + 's, -2s';
-                });
-                buildFn(container, 'chuseok-cloud', 7, configureChuseokCloud);
-                buildFn(container, 'chuseok-star', 22, configureChuseokStar);
-                return true;
-            } else if (effectType === 'seollalRibbons') {
-                buildFn(container, 'festival-ribbon', 38, (el) => configureSeasonalFall(el, { sizeMin: 7, sizeRange: 7, height: size => size * 3.2, durationMin: 5, durationRange: 5, opacity: 0.88 }));
-                return true;
-            } else if (effectType === 'christmasMagic') {
-                buildFn(container, 'christmas-snowflake', 30, (el, i) => {
-                    el.textContent = i % 3 === 0 ? '❄' : '✦';
-                    configureSeasonalFall(el, { sizeMin: 22, sizeRange: 28, durationMin: 7, durationRange: 7, opacity: 0.95 });
-                    el.style.fontSize = el.style.width;
-                });
-                buildFn(container, 'christmas-ornament', 18, (el) => configureSeasonalFall(el, { sizeMin: 14, sizeRange: 20, durationMin: 8, durationRange: 6, opacity: 0.86 }));
-                return true;
-            } else if (effectType === 'peperoDay') {
-                buildFn(container, 'pepero-stick', 34, (el) => configureSeasonalFall(el, { sizeMin: 7, sizeRange: 5, height: size => size * 8, durationMin: 5, durationRange: 5, opacity: 0.88 }));
-                return true;
-            } else if (effectType === 'roseDay') {
-                buildFn(container, 'seasonal-petal rose-petal', 46, (el) => configureSeasonalFall(el, { sizeMin: 11, sizeRange: 18, durationMin: 7, durationRange: 6, opacity: 0.9 }));
-                return true;
-            }
-            return false;
-        }
-
         window.addEventListener('load', function () {
             resetLoginPassword();
             try {
-                updateTime();
-                setInterval(function () {
-                    try { updateTime(); } catch (error) { console.warn('시계 갱신 실패', error); }
-                }, 1000);
-            } catch (error) {
-                console.warn('시계 초기화 실패', error);
-            }
-
-            try { initWidgets(); } catch (error) { console.warn('로그인 위젯 초기화 실패', error); }
-
-            try {
                 const saved = localStorage.getItem('saved_sd_emp');
-                if(saved) { 
-                    document.getElementById('emp_no').value = saved; 
-                    document.getElementById('remember_me').checked = true; 
+                if(saved) {
+                    document.getElementById('emp_no').value = saved;
+                    document.getElementById('remember_me').checked = true;
                 }
             } catch(e) {}
-
-            try { initRandomTheme(); } catch (error) { console.warn('랜덤 테마 초기화 실패', error); }
         });
 
         window.addEventListener('pageshow', resetLoginPassword);
-
-        function initRandomTheme() {
-            if (!generatedThemes.length) {
-                console.warn('사용 가능한 로그인 테마가 없습니다. 기본 테마를 유지합니다.');
-                return;
-            }
-
-            let newIndex = Math.floor(Math.random() * generatedThemes.length);
-            while (generatedThemes.length > 1 && newIndex === currentThemeIndex) {
-                newIndex = Math.floor(Math.random() * generatedThemes.length);
-            }
-            currentThemeIndex = newIndex;
-            
-            const t = generatedThemes[currentThemeIndex];
-            
-            for (const [key, value] of Object.entries(t.vars)) {
-                document.documentElement.style.setProperty(key, value);
-            }
-
-            try {
-                localStorage.setItem('saedam_theme', JSON.stringify(t.vars));
-                localStorage.setItem('saedam_theme_effect', t.type);
-                localStorage.setItem('saedam_theme_name', t.name);
-            } catch (error) {
-                console.warn('테마 저장을 건너뜁니다.', error);
-            }
-
-            const displayNumber = getLoginThemeDisplayNumber(t, currentThemeIndex);
-            document.getElementById('themeNameDesc').innerText = `[Theme ${displayNumber}/${loginThemeMaxNumber}] ${t.name}`;
-            const container = document.getElementById('bg-effect-container');
-            container.style.opacity = '0';
-            
-            setTimeout(() => {
-                container.innerHTML = ''; 
-                
-                if (t.type === 'none') {
-                    container.style.opacity = '1';
-                    return;
-                } else if (t.type === 'stars') {
-                    container.innerHTML = `
-                        <div class="stars-small"></div>
-                        <div class="stars-medium"></div>
-                        <div class="stars-large"></div>
-                        <div class="shooting-star" style="top:20%; right:-10%;"></div>
-                        <div class="shooting-star" style="top:50%; right:-20%; animation-delay:4s; animation-duration:12s;"></div>
-                    `;
-                } else if (t.type === 'bubbles') {
-                    for(let i=0; i<30; i++) {
-                        let b = document.createElement('div');
-                        b.className = 'bubble';
-                        b.style.left = Math.random() * 100 + '%';
-                        b.style.width = b.style.height = (Math.random() * 25 + 10) + 'px';
-                        b.style.animationDuration = (Math.random() * 8 + 4) + 's';
-                        b.style.animationDelay = (Math.random() * 5) + 's';
-                        container.appendChild(b);
-                    }
-                } else if (t.type === 'blobs') {
-                    container.innerHTML = `
-                        <div class="blob blob-1" style="background: var(--effect-color1)"></div>
-                        <div class="blob blob-2" style="background: var(--effect-color2)"></div>
-                        <div class="blob blob-3" style="background: var(--effect-color3)"></div>
-                    `;
-                } else if (t.type === 'orbs') {
-                    container.innerHTML = `
-                        <div class="glow-orb orb-1" style="background: var(--effect-color1)"></div>
-                        <div class="glow-orb orb-2" style="background: var(--effect-color2)"></div>
-                        <div class="glow-orb orb-3" style="background: var(--effect-color3)"></div>
-                        <div class="cyber-grid"></div>
-                    `;
-                } else if (t.type === 'waves') {
-                    container.innerHTML = `
-                        <div class="wave" style="background: var(--effect-color1); opacity:0.3"></div>
-                        <div class="wave wave-2" style="background: var(--effect-color2); opacity:0.2"></div>
-                        <div class="wave wave-3" style="background: var(--effect-color3); opacity:0.1"></div>
-                    `;
-                } else if (t.type === 'geometry') {
-                    for(let i=0; i<15; i++) {
-                        let el = document.createElement('div');
-                        el.className = 'shape-box';
-                        if(i%3===0) el.style.borderRadius = '50%'; 
-                        if(i%4===0) el.style.borderRadius = '30% 70% 70% 30% / 30% 30% 70% 70%';
-                        el.style.left = Math.random() * 100 + '%';
-                        let size = Math.random() * 60 + 20;
-                        el.style.width = size + 'px';
-                        el.style.height = size + 'px';
-                        el.style.animationDuration = (Math.random() * 15 + 10) + 's';
-                        el.style.animationDelay = (Math.random() * 10) + 's';
-                        el.style.borderColor = `var(--effect-color${(i%3)+1})`;
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'rings') {
-                    for(let i=0; i<6; i++) {
-                        let el = document.createElement('div');
-                        el.className = 'glass-ring';
-                        el.style.left = (Math.random() * 80 + 10) + '%';
-                        el.style.top = (Math.random() * 80 + 10) + '%';
-                        let size = Math.random() * 300 + 150;
-                        el.style.width = size + 'px';
-                        el.style.height = size + 'px';
-                        el.style.marginLeft = -(size/2) + 'px';
-                        el.style.marginTop = -(size/2) + 'px';
-                        el.style.animationDuration = (Math.random() * 4 + 4) + 's';
-                        el.style.animationDelay = -(Math.random() * 5) + 's';
-                        el.style.borderColor = `var(--effect-color${(i%3)+1})`;
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'polygons') {
-                    for(let i=0; i<15; i++) {
-                        let el = document.createElement('div');
-                        el.className = 'polygon ' + (i%2===0 ? 'poly-triangle' : 'poly-hexagon');
-                        el.style.left = Math.random() * 100 + '%';
-                        let size = Math.random() * 80 + 30;
-                        el.style.width = size + 'px';
-                        el.style.height = size + 'px';
-                        el.style.animationDuration = (Math.random() * 15 + 10) + 's';
-                        el.style.animationDelay = (Math.random() * 10) + 's';
-                        el.style.background = `var(--effect-color${(i%3)+1})`;
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'lines') {
-                    for(let i=0; i<12; i++) {
-                        let el = document.createElement('div');
-                        el.className = 'glowing-line ' + (i%2===0 ? 'line-pos' : 'line-neg');
-                        el.style.top = (Math.random() * 150 - 25) + '%';
-                        el.style.animationDuration = (Math.random() * 8 + 5) + 's';
-                        el.style.animationDelay = (Math.random() * 5) + 's';
-                        el.style.background = `linear-gradient(90deg, transparent, var(--effect-color${(i%3)+1}), transparent)`;
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'starPop') {
-                    for (let i = 0; i < 42; i++) {
-                        const star = document.createElement('div');
-                        star.className = 'spark-pop-star';
-                        star.textContent = i % 3 === 0 ? '✦' : (i % 3 === 1 ? '✧' : '✶');
-                        star.style.left = Math.random() * 96 + '%';
-                        star.style.top = Math.random() * 92 + '%';
-                        star.style.fontSize = (Math.random() * 20 + 12) + 'px';
-                        star.style.animationDuration = (Math.random() * 3.8 + 2.2) + 's';
-                        star.style.animationDelay = (Math.random() * 5) + 's';
-                        star.style.color = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                        star.style.textShadow = `
-                            0 0 1px rgba(255,255,255,1),
-                            0 0 7px rgba(255,255,255,0.95),
-                            0 0 16px var(--effect-color${(i % 3) + 1}),
-                            0 0 30px var(--primary-color)
-                        `;
-                        container.appendChild(star);
-                    }
-
-                } else if (t.type === 'starSprinkle') {
-                    for (let i = 0; i < 78; i++) {
-                        const star = document.createElement('div');
-                        star.className = 'sprinkle-star';
-                        const size = Math.random() * 8 + 5;
-                        star.style.width = size + 'px';
-                        star.style.height = size + 'px';
-                        star.style.left = Math.random() * 98 + '%';
-                        star.style.top = Math.random() * 94 + '%';
-                        star.style.animationDuration = (Math.random() * 4 + 2.8) + 's';
-                        star.style.animationDelay = (Math.random() * 6) + 's';
-                        container.appendChild(star);
-                    }
-
-                } else if (t.type === 'glitterField') {
-                    for (let i = 0; i < 95; i++) {
-                        const dot = document.createElement('div');
-                        dot.className = 'glitter-field-dot';
-                        dot.style.left = Math.random() * 100 + '%';
-                        dot.style.bottom = (Math.random() * 38 - 12) + '%';
-                        dot.style.width = dot.style.height = (Math.random() * 4 + 2) + 'px';
-                        dot.style.animationDuration = (Math.random() * 10 + 7) + 's';
-                        dot.style.animationDelay = (Math.random() * 8) + 's';
-                        dot.style.background = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                        dot.style.boxShadow = `0 0 4px rgba(255,255,255,0.95), 0 0 10px var(--effect-color${(i % 3) + 1}), 0 0 20px var(--primary-color)`;
-                        container.appendChild(dot);
-                    }
-
-                } else if (t.type === 'cometTwinkle') {
-                    for (let i = 0; i < 7; i++) {
-                        const comet = document.createElement('div');
-                        comet.className = 'clean-comet';
-                        comet.style.left = (Math.random() * 45 + 58) + '%';
-                        comet.style.top = (Math.random() * 64 + 5) + '%';
-                        comet.style.animationDuration = (Math.random() * 7 + 8) + 's';
-                        comet.style.animationDelay = (Math.random() * 7) + 's';
-                        comet.style.background = `linear-gradient(90deg, rgba(255,255,255,1), var(--primary-color), var(--effect-color${(i % 3) + 1}), transparent)`;
-                        container.appendChild(comet);
-                    }
-
-                    for (let i = 0; i < 26; i++) {
-                        const star = document.createElement('div');
-                        star.className = 'spark-pop-star';
-                        star.textContent = i % 2 === 0 ? '✦' : '✧';
-                        star.style.left = Math.random() * 96 + '%';
-                        star.style.top = Math.random() * 90 + '%';
-                        star.style.fontSize = (Math.random() * 12 + 10) + 'px';
-                        star.style.animationDuration = (Math.random() * 4 + 3) + 's';
-                        star.style.animationDelay = (Math.random() * 5) + 's';
-                        container.appendChild(star);
-                    }
-
-                } else if (t.type === 'neonGeometryFlow') {
-                    for (let i = 0; i < 14; i++) {
-                        const line = document.createElement('div');
-                        line.className = 'neon-flow-line' + (i % 2 === 0 ? '' : ' reverse');
-                        line.style.left = (Math.random() * 95 - 10) + '%';
-                        line.style.top = (Math.random() * 90) + '%';
-                        line.style.width = (Math.random() * 28 + 24) + 'vw';
-                        line.style.animationDuration = (Math.random() * 7 + 7) + 's';
-                        line.style.animationDelay = (Math.random() * 7) + 's';
-                        line.style.background = `linear-gradient(
-                            90deg,
-                            transparent,
-                            rgba(255,255,255,0.95),
-                            var(--effect-color${(i % 3) + 1}),
-                            transparent
-                        )`;
-                        line.style.boxShadow = `
-                            0 0 10px rgba(255,255,255,0.75),
-                            0 0 22px var(--effect-color${(i % 3) + 1})
-                        `;
-                        container.appendChild(line);
-                    }
-
-                    const shapeTypes = ['diamond', 'triangle', 'slash'];
-
-                    for (let i = 0; i < 22; i++) {
-                        const shape = document.createElement('div');
-                        const type = shapeTypes[i % shapeTypes.length];
-                        shape.className = 'geo-flow-shape ' + type;
-
-                        const size = Math.random() * 24 + 12;
-                        shape.style.width = size + 'px';
-                        shape.style.height = type === 'slash' ? '8px' : size + 'px';
-                        shape.style.left = Math.random() * 96 + '%';
-                        shape.style.top = Math.random() * 88 + '%';
-
-                        shape.style.background = `linear-gradient(
-                            135deg,
-                            rgba(255,255,255,0.82),
-                            var(--effect-color${(i % 3) + 1}),
-                            rgba(255,255,255,0.28)
-                        )`;
-
-                        shape.style.boxShadow = `
-                            0 0 10px rgba(255,255,255,0.45),
-                            0 0 24px var(--effect-color${((i + 1) % 3) + 1})
-                        `;
-
-                        shape.style.animationDuration = (Math.random() * 5 + 4) + 's';
-                        shape.style.animationDelay = (Math.random() * 6) + 's';
-
-                        container.appendChild(shape);
-                    }
-                } else if (t.type === 'snowfall') {
-                    for (let i = 0; i < 60; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'snow-flake';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 4 + 2) + 'px';
-                        el.style.animationDuration = (Math.random() * 5 + 4) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'fireflies') {
-                    for (let i = 0; i < 25; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'firefly';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 5 + 3) + 'px';
-                        el.style.color = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 3 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'aurora') {
-                    for (let i = 0; i < 3; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'aurora-band';
-                        el.style.top = (i * 20 - 10) + '%';
-                        el.style.background = `var(--effect-color${i + 1})`;
-                        el.style.animationDelay = (i * 2) + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'confetti') {
-                    for (let i = 0; i < 40; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'confetti-piece';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.width = (Math.random() * 8 + 4) + 'px';
-                        el.style.height = (Math.random() * 15 + 8) + 'px';
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 4 + 3) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'lanterns') {
-                    for (let i = 0; i < 15; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'lantern';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.width = (Math.random() * 15 + 10) + 'px';
-                        el.style.height = (Math.random() * 25 + 15) + 'px';
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 8 + 6) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'rippleWaves') {
-                    for (let i = 0; i < 6; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'ripple-ring';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 100 + 50) + 'px';
-                        el.style.borderColor = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 3 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'meteorShower') {
-                    for (let i = 0; i < 20; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'meteor';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.background = `linear-gradient(to bottom, transparent, var(--effect-color${(i % 3) + 1}), #fff)`;
-                        el.style.animationDuration = (Math.random() * 2 + 1) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'crystalPrisms') {
-                    for (let i = 0; i < 12; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'crystal-prism';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 40 + 20) + 'px';
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 10 + 5) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'cosmicDust') {
-                    for (let i = 0; i < 30; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'cosmic-dust';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 80 + 30) + 'px';
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 4 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'floatingHearts') {
-                    for (let i = 0; i < 20; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'floating-heart';
-                        el.textContent = '\u2661';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.color = i % 2 === 0 ? 'var(--primary-color)' : `var(--effect-color${(i % 3) + 1})`;
-                        el.style.fontSize = (Math.random() * 20 + 10) + 'px';
-                        el.style.animationDuration = (Math.random() * 6 + 4) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'cyberLines') {
-                    for (let i = 0; i < 10; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'cyber-line';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 3 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'matrixDrops') {
-                    for (let i = 0; i < 25; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'matrix-drop';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 4 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'autumnLeaves') {
-                    for (let i = 0; i < 25; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'autumn-leaf';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 20 + 10) + 'px';
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 6 + 4) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'circuitPaths') {
-                    for (let i = 0; i < 15; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'circuit-path';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 3 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'electricSparks') {
-                    for (let i = 0; i < 20; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'electric-spark';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.width = (Math.random() * 30 + 10) + 'px';
-                        el.style.height = '2px';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDelay = Math.random() * 2 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'diamondPulse') {
-                    for (let i = 0; i < 15; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'diamond-pulse';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 40 + 20) + 'px';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 2 + 1) + 's';
-                        el.style.animationDelay = Math.random() * 2 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'lightPillars') {
-                    for (let i = 0; i < 8; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'light-pillar';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.width = (Math.random() * 80 + 40) + 'px';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 5 + 3) + 's';
-                        el.style.animationDelay = Math.random() * 4 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'magicRunes') {
-                    const runes = ['\u2726', '\u2727', '\u25c7', '\u25cb', '\u25b3', '\u2736'];
-                    for (let i = 0; i < 18; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'magic-rune';
-                        el.textContent = runes[Math.floor(Math.random() * runes.length)];
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 4 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 4 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'plasmaOrbs') {
-                    for (let i = 0; i < 12; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'plasma-orb';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 50 + 20) + 'px';
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 3 + 2) + 's';
-                        el.style.animationDelay = Math.random() * 3 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (t.type === 'stardustTrails') {
-                    for (let i = 0; i < 25; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'stardust-trail';
-                        el.style.left = Math.random() * 100 + '%';
-                        el.style.top = Math.random() * 100 + '%';
-                        el.style.width = el.style.height = (Math.random() * 6 + 3) + 'px';
-                        el.style.color = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.background = `var(--effect-color${(i % 3) + 1})`;
-                        el.style.animationDuration = (Math.random() * 5 + 3) + 's';
-                        el.style.animationDelay = Math.random() * 5 + 's';
-                        container.appendChild(el);
-                    }
-                } else if (renderSeasonalThemeEffect(container, t.type, buildLoginEffectElements)) {
-                } else {
-                    container.innerHTML = `
-                        <div class="blob blob-1" style="background: var(--effect-color1)"></div>
-                        <div class="blob blob-2" style="background: var(--effect-color2)"></div>
-                        <div class="blob blob-3" style="background: var(--effect-color3)"></div>
-                    `;
-                }
-                
-                container.style.opacity = '1';
-            }, 300); 
-        }
-
-        function updateTime() {
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            const dateOptions = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
-            
-            document.getElementById('liveTime').textContent = `${hours}:${minutes}:${seconds}`;
-            document.getElementById('liveDate').textContent = now.toLocaleDateString('ko-KR', dateOptions);
-        }
-
-        function initWidgets() {
-            const quotes = [
-                "성공은 매일 반복한 작은 노력들의 합이다.", "미래는 현재 우리가 무엇을 하는가에 달려 있다.",
-                "시작하는 방법은 그만 말하고 이제 행동하는 것이다.", "멈추지 않는 이상, 얼마나 천천히 가는지는 중요하지 않다."
-            ];
-            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-            document.getElementById('widget-quote').textContent = randomQuote;
-            document.getElementById('quote-wrapper').setAttribute('data-tooltip', randomQuote);
-
-        }
 
         function resetLoginPassword() {
             const passwordInput = document.getElementById('password');
@@ -1543,7 +226,6 @@
             passwordInput.defaultValue = '';
         }
 
-        let accountRecoveryShadowTimer = null;
         let accountRecoveryFocusTimer = null;
 
         function toggleAccountRecovery(forceOpen) {
@@ -1551,33 +233,16 @@
             const trigger = document.getElementById('accountRecoveryTrigger');
             if (!panel || !trigger) return;
             const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
-            if (accountRecoveryShadowTimer) clearTimeout(accountRecoveryShadowTimer);
             if (accountRecoveryFocusTimer) clearTimeout(accountRecoveryFocusTimer);
-            panel.classList.remove('shadow-ready');
-            if (shouldOpen) {
-                const loginCard = document.getElementById('loginCard');
-                const loginTop = loginCard ? loginCard.getBoundingClientRect().top : 20;
-                document.body.style.setProperty('--login-anchor-top', `${Math.max(20, loginTop)}px`);
-            }
             panel.classList.toggle('open', shouldOpen);
             panel.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
             trigger.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
             if (shouldOpen) {
-                document.body.classList.add('recovery-open');
-                accountRecoveryShadowTimer = setTimeout(() => {
-                    if (panel.classList.contains('open')) panel.classList.add('shadow-ready');
-                }, 560);
                 accountRecoveryFocusTimer = setTimeout(() => {
                     document.getElementById('recoveryName')?.focus({preventScroll:true});
                 }, 350);
-            } else {
-                if (panel.contains(document.activeElement)) trigger.focus({preventScroll:true});
-                accountRecoveryShadowTimer = setTimeout(() => {
-                    if (!panel.classList.contains('open')) {
-                        document.body.classList.remove('recovery-open');
-                        document.body.style.removeProperty('--login-anchor-top');
-                    }
-                }, 560);
+            } else if (panel.contains(document.activeElement)) {
+                trigger.focus({preventScroll:true});
             }
         }
 
@@ -1650,7 +315,7 @@
                     try {
                         document.getElementById('remember_me').checked ? localStorage.setItem('saved_sd_emp', emp_no) : localStorage.removeItem('saved_sd_emp');
                     } catch (e) {}
-                    setTimeout(() => location.href = '/', 500); 
+                    setTimeout(() => location.href = '/', 500);
                 } else {
                     const err = await res.json(); alert(err.message || '로그인에 실패했습니다.');
                 }

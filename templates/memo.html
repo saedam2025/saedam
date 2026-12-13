@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% block body_class %}memo-body{% endblock %}
+
 {% block content %}
 <style>
     /* =====================================================
@@ -343,6 +345,19 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
     }
 
+    /* === 새 창에 맞춘 화면(PC): 상단 주메뉴를 없애고 도구 줄 + 보드가 창 전체를 채운다 ===
+       휴대폰처럼 좁은 화면(900px 이하)은 평소처럼 상단 메뉴를 그대로 둔다. */
+    @media (min-width: 901px) {
+        body.memo-body > .app-wrapper > .navbar,
+        body.memo-body .navbar { display: none !important; }
+        body.memo-body .main-content { padding-top: 0 !important; }
+        body.memo-body .content-container { max-width: none !important; padding: 14px 20px 18px !important; }
+        body.memo-body .memo-page { display: flex; flex-direction: column; height: calc(100vh - 32px); min-height: 735px; }
+        body.memo-body .memo-toolbar { flex: 0 0 auto; margin-bottom: 12px; }
+        body.memo-body .whiteboard-shell { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+        body.memo-body #whiteboard { flex: 1 1 auto; height: auto; min-height: 630px; }
+    }
+
     /* === 드래그 가능한 아이템 공통 === */
     .draggable-item {
         position: absolute;
@@ -438,6 +453,17 @@
 
     .postit textarea::selection {
         background: color-mix(in srgb, var(--memo-primary) 20%, transparent);
+    }
+
+    /* 공통 평면 디자인(saedam_ui.css)의 "입력칸 = 흰 바탕·테두리·둥근 모서리" 규칙이 포스트잇 글칸에 흰 종이를 덧씌우므로
+       포스트잇 안의 글칸만 투명하게 되돌린다(특이도를 키워 공통 규칙의 focus 파란 링까지 이긴다). */
+    html body.ui-flat.ui-flat.ui-flat .postit textarea,
+    html body.ui-flat.ui-flat.ui-flat .postit textarea:focus {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        outline: 0 !important;
     }
 
     /* === 포스트잇 모양 선택 === */

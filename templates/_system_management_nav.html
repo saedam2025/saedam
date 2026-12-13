@@ -1,7 +1,7 @@
 <style>
     .system-management-nav {
         display: grid;
-        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-template-columns: repeat(9, minmax(0, 1fr));
         gap: 8px;
         width: 100%;
     }
@@ -50,6 +50,7 @@
     }
 </style>
 
+<h1 class="system-management-title"><i class="fa-solid fa-gears" aria-hidden="true"></i>시스템관리</h1>
 <nav class="system-management-nav" aria-label="시스템관리 메뉴">
     {% if menu_access.get('admin_people', false) %}
     <a class="system-management-link{% if request.path.startswith('/user') %} is-active{% endif %}" href="{{ url_for('user_mgmt.index') }}"><i class="fa-solid fa-user-gear" aria-hidden="true"></i>인사관리</a>
@@ -71,6 +72,9 @@
     {% endif %}
     {% if menu_access.get('admin_solapi_settings', false) %}
     <a class="system-management-link{% if request.path.startswith('/admin/solapi-settings') %} is-active{% endif %}" href="{{ url_for('admin.solapi_settings_page') }}"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i>솔라피설정</a>
+    {% endif %}
+    {% if menu_access.get('admin_mail_accounts', false) %}
+    <a class="system-management-link{% if request.path.startswith('/admin/mail-accounts') %} is-active{% endif %}" href="{{ url_for('mail_accounts.page') }}"><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i>메일계정 관리</a>
     {% endif %}
     {% if menu_access.get('admin_settings', false) %}
     <a class="system-management-link{% if request.path.startswith('/admin/settings') %} is-active{% endif %}" href="{{ url_for('admin.settings') }}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i>Admin설정</a>

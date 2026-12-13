@@ -225,6 +225,25 @@
         .receipt-image-viewer-actions { top: 4px; right: 4px; }
         .receipt-image-viewer-img { max-width: 96vw; max-height: calc(100vh - 125px); }
     }
+
+    /* =====================================================
+       2026-12 통계 줄 · 구역 구분선
+       - 큼직한 통계 카드 4장 → 한 줄짜리 얇은 통계 띠(숫자는 작고 또렷하게)
+       - 제목 / 통계 / 검색·메뉴 줄 / 표를 가는 선과 옅은 바탕으로 나눈다
+       ===================================================== */
+    body.ui-flat.ui-flat .content-container .expense-shell .expense-header { padding-bottom: 16px !important; margin-bottom: 16px !important; border-bottom: 1px solid #d5dde9 !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .summary-grid { display: flex !important; flex-wrap: wrap; gap: 0 !important; margin: 0 0 14px !important; border: 1px solid #dfe6f0 !important; border-radius: 12px !important; background: #ffffff !important; overflow: hidden; }
+    body.ui-flat.ui-flat .content-container .expense-shell .summary-cell { flex: 1 1 0; min-width: 190px; height: auto !important; flex-direction: row !important; justify-content: center !important; align-items: center !important; gap: 12px; padding: 11px 16px !important; border: 0 !important; border-left: 1px solid #e9eef5 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; transform: none !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .summary-cell:first-child { border-left: 0 !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .summary-label { margin: 0 !important; font-size: .78rem !important; font-weight: 600 !important; letter-spacing: -0.01em; color: #8b97a9 !important; white-space: nowrap; }
+    body.ui-flat.ui-flat .content-container .expense-shell .summary-value { font-size: 1.2rem !important; font-weight: 800 !important; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+    body.ui-flat.ui-flat .content-container .expense-shell .stat-unit, body.ui-flat.ui-flat .content-container .expense-shell .summary-unit { margin-left: 2px; font-size: .74rem !important; font-weight: 700 !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .progress-bar-container { width: 84px !important; height: 5px !important; margin: 0 !important; background: #e6ebf3 !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .filter-panel { margin: 0 0 12px !important; padding: 10px 14px !important; border: 1px solid #d5dde9 !important; border-radius: 10px !important; background: #f5f8fc !important; box-shadow: none !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .summary-cell.waiting .summary-value { color: #f08a24; }
+    body.ui-flat.ui-flat .content-container .expense-shell .filter-panel { margin: 0 0 12px !important; padding: 10px 14px !important; border: 1px solid #d5dde9 !important; border-radius: 10px !important; background: #f5f8fc !important; box-shadow: none !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .expense-table-wrap { border: 1px solid #d5dde9 !important; border-radius: 10px !important; background: #ffffff !important; box-shadow: none !important; }
+    body.ui-flat.ui-flat .content-container .expense-shell .expense-table th { background: #eef2f8 !important; border-bottom: 1px solid #d5dde9 !important; }
 </style>
 
 <div class="expense-page">

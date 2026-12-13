@@ -1,6 +1,14 @@
 {% extends 'base.html' %}
 
+{% block body_class %}hub-clean{% endblock %}
+{% block site_footer %}{# 휴대폰 메인은 서브페이지가 아니라 공통 저작권 글귀를 넣지 않는다 #}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+{% endblock %}
+
 {% block content %}
+<script>document.documentElement.classList.add('rv-on');</script>
 <script>
 window.SAEDAM_CHAT_PUSH_CONFIG = {
     swUrl: {{ url_for('chat.chat_push_service_worker') | tojson }},
@@ -13,339 +21,465 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
 </script>
 <script src="{{ url_for('static', filename='js/chat_push.js', v='20260820-1') }}"></script>
 
+{# 히어로 숫자: 오늘 일정 · 안 읽은 메시지는 서버에서 바로 센다(결재 대기는 업무 현황을 불러온 뒤 채운다) #}
+{% set today_state = namespace(count=0, unread=0) %}
+{% for cat in cats %}{% for item in today_grouped.get(cat, []) %}{% set today_state.count = today_state.count + 1 %}{% endfor %}{% endfor %}
+{% for room in chat_partners %}{% set today_state.unread = today_state.unread + (room.unread or 0) %}{% endfor %}
+
 <style>
+    /* =====================================================
+       휴대폰 메인 (2026-12 재디자인) — PC 메인과 같은 흰 바탕·테두리 없는 디자인
+       - 테마는 적용하지 않는다(base.html 에서 메인 화면은 테마 제외)
+       - 상단 프로필·이름 없음. 프로필 수정은 [내 정보] 바로가기에서 연다.
+       ===================================================== */
     .navbar { display: none !important; }
     .content-container {
         max-width: none !important;
         padding: 0 0 calc(92px + env(safe-area-inset-bottom)) !important;
     }
-    .main-content { background: #f4f7fb !important; }
-    .mobile-home {
-        --mobile-blue: var(--primary-color, #2563eb);
-        --mobile-text: var(--text-dark, #0f172a);
-        --mobile-muted: var(--text-gray, #64748b);
+    .main-content { background: #ffffff !important; }
+    :root {
+        /* 이 화면에 포함되는 조각(업무 현황 등)이 쓰는 변수 */
+        --text-main: #0b1b33; --text-sub: #5b6b82; --text-muted: #8b97a9;
+        --blue-primary: #1b6ec2; --primary-color: #1b6ec2; --primary-light: #eaf2fc;
+    }
+    .mh {
+        --ink: #0b1b33; --sub: #5b6b82; --mute: #8b97a9; --hair: #edf1f7; --soft: #f4f8fd;
+        --blue: #1b6ec2; --blue-2: #2aa5e0; --green: #5ab34a; --coral: #ef4b4b;
         width: 100%;
         max-width: 720px;
         min-height: 100vh;
         margin: 0 auto;
-        color: var(--mobile-text);
-        background: #f4f7fb;
-        font-family: 'Pretendard', sans-serif;
+        padding: 0 20px;
+        box-sizing: border-box;
+        color: var(--ink);
+        background: #ffffff;
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+        letter-spacing: -0.012em;
     }
-    .mobile-hero {
-        position: relative;
-        overflow: hidden;
-        padding: calc(18px + env(safe-area-inset-top)) 20px 26px;
-        color: #fff;
-        background: linear-gradient(145deg, color-mix(in srgb, var(--mobile-blue) 92%, #0f172a), var(--mobile-blue) 60%, #0f766e);
-        border-radius: 0 0 28px 28px;
-        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
-    }
-    .mobile-hero::after {
-        content: '';
-        position: absolute;
-        width: 190px;
-        height: 190px;
-        right: -75px;
-        top: -95px;
-        border-radius: 50%;
-        background: rgba(255,255,255,0.13);
-    }
-    .mobile-topbar,
-    .mobile-profile-row,
-    .mobile-attendance,
-    .mobile-section-head,
-    .mobile-list-row,
-    .mobile-bottom-nav {
-        display: flex;
-        align-items: center;
-    }
-    .mobile-topbar { justify-content: space-between; position: relative; z-index: 1; }
-    .mobile-brand { display: flex; align-items: center; gap: 9px; font-size: .82rem; font-weight: 800; letter-spacing: .08em; }
-    .mobile-brand img { width: 78px; height: 28px; object-fit: contain; border-radius: 8px; background: #fff; padding: 3px 6px; }
-    .mobile-top-actions { display: flex; gap: 8px; }
-    .mobile-icon-button {
-        width: 38px;
-        height: 38px;
-        border: 1px solid rgba(255,255,255,.28);
-        border-radius: 12px;
-        color: #fff;
-        background: rgba(255,255,255,.13);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        font-size: 1rem;
-        transition: color .2s ease, background-color .2s ease, border-color .2s ease;
-    }
-    .mobile-icon-button[aria-pressed="true"] {
-        color: #fff;
-        background: rgba(255,255,255,.2);
-    }
-    .mobile-icon-button[aria-pressed="false"] {
-        color: #94a3b8;
-        border-color: rgba(203,213,225,.42);
-        background: rgba(15,23,42,.18);
-    }
-    .mobile-icon-button:disabled { opacity: .65; }
-    .mobile-profile-row { gap: 14px; margin-top: 24px; position: relative; z-index: 1; }
-    .mobile-avatar {
-        width: 58px;
-        height: 58px;
-        flex: 0 0 58px;
-        border: 3px solid rgba(255,255,255,.8);
-        border-radius: 20px;
-        background: #fff;
-        color: #334155;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        font-size: 1.8rem;
-        box-shadow: 0 8px 20px rgba(15,23,42,.18);
-    }
-    .mobile-avatar img { width: 100%; height: 100%; object-fit: contain; }
-    .mobile-greeting { min-width: 0; flex: 1; }
-    .mobile-greeting small { display: block; margin-bottom: 4px; color: rgba(255,255,255,.76); font-size: .76rem; }
-    .mobile-greeting strong { display: block; font-size: 1.25rem; letter-spacing: -.03em; }
-    .mobile-greeting span { display: block; margin-top: 4px; color: rgba(255,255,255,.82); font-size: .78rem; }
-    .mobile-attendance { gap: 10px; margin-top: 20px; position: relative; z-index: 1; }
-    .mobile-attendance button {
-        min-height: 44px;
-        flex: 1;
-        border: 1px solid rgba(255,255,255,.28);
-        border-radius: 14px;
-        color: #fff;
-        background: rgba(255,255,255,.13);
-        font: inherit;
-        font-size: .87rem;
-        font-weight: 800;
-        cursor: pointer;
-    }
-    .mobile-attendance button:first-child { color: var(--mobile-blue); background: #fff; }
-    .mobile-attendance i { margin-right: 6px; }
-    .mobile-body { padding: 20px 16px 0; }
-    .mobile-section { margin-bottom: 16px; padding: 18px; border: 1px solid #e4eaf2; border-radius: 22px; background: #fff; box-shadow: 0 8px 24px rgba(15,23,42,.055); }
-    .mobile-section-head { justify-content: space-between; gap: 12px; margin-bottom: 15px; }
-    .mobile-section-title { display: flex; align-items: center; gap: 9px; font-size: 1rem; font-weight: 900; letter-spacing: -.025em; }
-    .mobile-section-title i { color: var(--mobile-blue); }
-    .mobile-section-link { border: 0; padding: 4px; color: var(--mobile-muted); background: none; text-decoration: none; font-size: .76rem; font-weight: 700; cursor: pointer; }
-    .mobile-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-    .mobile-quick {
-        min-width: 0;
-        padding: 13px 4px 11px;
-        border: 1px solid #e7edf5;
-        border-radius: 16px;
-        color: var(--mobile-text);
-        background: #f8fafc;
-        text-align: center;
-        text-decoration: none;
-        font-size: .71rem;
-        font-weight: 800;
-    }
-    .mobile-quick i { width: 36px; height: 36px; margin: 0 auto 7px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--mobile-blue); background: color-mix(in srgb, var(--mobile-blue) 11%, #fff); font-size: 1rem; }
-    .mobile-notification-host { min-height: 120px; }
-    .mobile-notification-host .noti-grid-container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    .mobile-notification-host .noti-main-card { align-items: stretch !important; gap: 10px; padding: 12px !important; }
-    .mobile-notification-host .noti-main-card > div:last-child { justify-content: space-between; gap: 8px !important; }
-    .mobile-notification-host .noti-card-value { font-size: .83rem !important; }
-    .mobile-notification-host .design-card { min-height: 92px; }
-    .mobile-date-chip { padding: 5px 9px; border-radius: 999px; color: var(--mobile-blue); background: color-mix(in srgb, var(--mobile-blue) 9%, #fff); font-size: .7rem; font-weight: 800; }
-    .mobile-list { display: flex; flex-direction: column; }
-    .mobile-list-row { min-height: 48px; gap: 11px; padding: 9px 0; border-bottom: 1px solid #edf1f6; color: var(--mobile-text); text-decoration: none; }
-    .mobile-list-row:last-child { border-bottom: 0; }
-    .mobile-list-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: var(--mobile-blue); background: #eff6ff; font-size: .86rem; }
-    .mobile-list-main { min-width: 0; flex: 1; }
-    .mobile-list-main strong { display: block; overflow: hidden; color: var(--mobile-text); text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; }
-    .mobile-list-main span { display: block; margin-top: 3px; overflow: hidden; color: var(--mobile-muted); text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; }
-    .mobile-list-meta { flex: 0 0 auto; color: #94a3b8; font-size: .7rem; }
-    .mobile-unread { min-width: 20px; padding: 3px 6px; border-radius: 999px; color: #fff; background: #ef4444; text-align: center; font-size: .65rem; font-weight: 900; }
-    .mobile-empty { padding: 24px 8px; color: #94a3b8; text-align: center; font-size: .8rem; }
-    .mobile-desktop-link { display: block; margin: 22px 0 2px; color: #94a3b8; text-align: center; text-decoration: none; font-size: .72rem; }
-    .mobile-bottom-nav {
-        position: fixed;
-        z-index: 2500;
-        left: 50%;
-        bottom: 0;
-        width: min(100%, 720px);
-        min-height: 66px;
+    .mh * { box-sizing: border-box; }
+    .mh a { color: inherit; text-decoration: none; }
+    .mh button { font-family: inherit; }
+
+    .rv-on .rv { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2, .7, .2, 1), transform .6s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+    .rv-on .rv.in { opacity: 1; transform: none; }
+
+    /* ── 맨 위 줄 ── */
+    .mh-top { display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 0 4px; }
+    .mh-logo img { display: block; height: 30px; width: auto; }
+    .mh-top-actions { display: flex; gap: 4px; }
+    .mh-ic { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--sub); font-size: 1.05rem; cursor: pointer; transition: background .15s ease, color .15s ease; }
+    .mh-ic:active { background: var(--soft); }
+    .mh-ic[aria-pressed="true"] { color: var(--blue); background: var(--soft); }
+    .mh-ic:disabled { opacity: .6; }
+
+    /* ── 히어로 ── */
+    .mh-hero { position: relative; padding: 14px 0 6px; }
+    .mh-date { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 9px; border-radius: 999px; background: var(--soft); color: var(--blue); font-size: .74rem; font-weight: 700; }
+    .mh-title { margin: 16px 0 0; max-width: 78%; font-size: 1.9rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
+    .mh-title em { font-style: normal; background: linear-gradient(100deg, var(--blue), var(--blue-2) 55%, var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .mh-lead { margin: 12px 0 0; max-width: 78%; word-break: keep-all; font-size: .88rem; font-weight: 500; line-height: 1.55; color: var(--sub); }
+    .mh-lead b { color: var(--ink); font-weight: 700; }
+    .mh-art { position: absolute; right: -18px; top: 2px; width: 150px; height: 190px; pointer-events: none; }
+    .mh-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mh-art img { position: absolute; left: 50%; bottom: 0; width: 132px; height: auto; transform: translateX(-50%); animation: mhFloat 5s ease-in-out infinite; filter: drop-shadow(0 12px 12px rgba(27, 110, 194, .15)); }
+    @keyframes mhFloat { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+
+    .mh-actions { display: flex; gap: 8px; margin-top: 22px; }
+    .mh-btn { flex: 1; height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: .92rem; font-weight: 700; cursor: pointer; transition: transform .15s ease; }
+    .mh-btn:active { transform: scale(.97); }
+    .mh-btn.is-primary { color: #fff; background: linear-gradient(135deg, var(--blue), var(--blue-2)); box-shadow: 0 14px 24px -12px rgba(27, 110, 194, .75); }
+
+    .mh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 24px; }
+    .st { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 4px 0; }
+    .st-ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; font-size: .9rem; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+    .st-num { font-size: 1.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .st-num small { margin-left: 2px; font-size: .74rem; font-weight: 700; color: var(--sub); letter-spacing: 0; }
+    .st-lab { display: block; margin-top: 4px; font-size: .72rem; font-weight: 600; color: var(--mute); }
+    .st.is-hot .st-num { color: var(--c); }
+
+    /* ── 바로 가기 아이콘 ── */
+    .mh-quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 4px; margin-top: 34px; }
+    .qm-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--sub); font-size: .7rem; font-weight: 700; cursor: pointer; transition: transform .2s ease; }
+    .qm-item:active { transform: scale(.94); }
+    .qm-ico { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 18px; font-size: 1.1rem; color: #fff; background: var(--g); box-shadow: 0 14px 20px -14px var(--s, rgba(27, 110, 194, .7)); }
+
+    /* ── 섹션 ── */
+    .mh-sec { margin-top: 52px; }
+    .sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .sh-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .sh-ico { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; font-size: .92rem; color: #fff; background: var(--g, linear-gradient(135deg, #1b6ec2, #2aa5e0)); box-shadow: 0 10px 16px -10px var(--s, rgba(27, 110, 194, .7)); }
+    .sh h2 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.035em; }
+    .sh-sub { display: block; margin-top: 2px; font-size: .72rem; font-weight: 500; color: var(--mute); letter-spacing: 0; }
+    .sh-more { display: inline-flex; align-items: center; gap: 5px; padding: 6px 0 6px 8px; border: 0; background: none; font-size: .78rem; font-weight: 700; color: var(--sub); cursor: pointer; }
+
+    .mh-list { display: flex; flex-direction: column; }
+    .mh-row { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 11px 0; }
+    .mh-row + .mh-row { box-shadow: 0 -1px 0 var(--hair); }
+    .mh-row:active { background: var(--soft); }
+    .mh-row-ico { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 50%; font-size: .85rem; color: var(--blue); background: #eaf2fc; }
+    .mh-row-main { min-width: 0; flex: 1; }
+    .mh-row-main strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 700; }
+    .mh-row-main span { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .74rem; font-weight: 500; color: var(--mute); }
+    .mh-row-meta { flex: 0 0 auto; font-size: .72rem; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; }
+    i.mh-row-meta { font-weight: 900; font-size: .7rem; color: #b6c1d1; }  /* 아이콘 글꼴은 굵기 900이어야 보인다 */
+    .mh-unread { min-width: 22px; padding: 3px 7px; border-radius: 999px; color: #fff; background: var(--coral); text-align: center; font-size: .68rem; font-weight: 800; }
+    .mh-empty { padding: 30px 8px; text-align: center; font-size: .84rem; color: var(--mute); }
+    .mh-notification-host { min-height: 120px; }
+
+    /* ── 갤러리: 옆으로 넘기는 사진 ── */
+    .mh-gallery { display: flex; gap: 10px; margin: 0 -20px; padding: 0 20px 4px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .mh-gallery::-webkit-scrollbar { display: none; }
+    .mh-photo { position: relative; flex: 0 0 62%; max-width: 300px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; background: linear-gradient(135deg, #dcecff, #eaf8e3); scroll-snap-align: start; }
+    .mh-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mh-photo .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; font-weight: 700; color: #fff; background: linear-gradient(180deg, transparent, rgba(8, 20, 40, .66)); }
+    .mh-photo .fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; color: rgba(27, 110, 194, .5); }
+    .mh-photo .new { position: absolute; top: 12px; left: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(239, 75, 75, .95); color: #fff; font-size: .62rem; font-weight: 800; }
+
+    /* ── 맨 아래 한눈에 보기 띠(PC 메인의 슬림 위젯 띠와 같은 내용): 사용순위 · 이번 주 일정 · 기타 정보 · 내 정보 ── */
+    .ms { position: relative; display: flex; flex-direction: column; border: 1px solid #dfe7f2; border-radius: 22px; }
+    .ms-seg { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; }
+    .ms-seg + .ms-seg::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: #e3eaf4; }
+    .hs-tile { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; font-size: .92rem; color: #fff; background: var(--g, linear-gradient(135deg, #1b6ec2, #2aa5e0)); box-shadow: 0 10px 16px -11px var(--s, rgba(27, 110, 194, .7)); }
+    .hs-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .hs-cap { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .05em; color: var(--mute); white-space: nowrap; }
+    .hs-cap b { margin-left: 5px; font-weight: 700; letter-spacing: 0; color: var(--blue); }
+    .hs-muted { font-size: .82rem; font-weight: 500; color: var(--mute); }
+    /* 사용순위: 오른쪽에서 왼쪽으로 1위~10위가 계속 흐른다(마우스를 올리면 멈춤) */
+    .hs-rank-list { position: relative; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
+    .hs-rank-track { display: flex; align-items: center; width: max-content; animation: hsMarquee var(--dur, 30s) linear infinite; will-change: transform; }
+    .hs-rank-list:hover .hs-rank-track { animation-play-state: paused; }
+    @keyframes hsMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    /* 사용순위 글씨: 칩·테두리 없이 순위 숫자 + 이름 + 점수를 점으로 이어 흘린다 */
+    .hs-rk { flex: 0 0 auto; position: relative; display: inline-flex; align-items: center; gap: 6px; margin-right: 26px; font-size: .86rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .hs-rk::after { content: ''; position: absolute; right: -14px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: #c9d4e4; }
+    .hs-medal { font-size: .95rem; font-weight: 800; font-style: italic; color: #a4b0c2; font-variant-numeric: tabular-nums; }
+    .hs-rk.r1 .hs-medal { color: #f0a000; }
+    .hs-rk.r2 .hs-medal { color: #8d9bb0; }
+    .hs-rk.r3 .hs-medal { color: #c27a3c; }
+    .hs-rk-name { white-space: nowrap; }
+    .hs-rk-pt { font-size: .74rem; font-weight: 700; color: var(--blue); }
+    .hs-rk.is-me .hs-rk-name { color: var(--blue); }
+    .hs-rank-list .hs-muted { display: block; padding: 3px 0; }
+    @media (prefers-reduced-motion: reduce) { .hs-rank-track { animation: none; } .hs-rank-list { overflow-x: auto; scrollbar-width: none; } }
+    .ms-week { align-items: flex-start; }
+    .hs-days { display: flex; gap: 3px; }
+    .hs-day { flex: 1 1 0; min-width: 0; padding: 4px 0 5px; border-radius: 12px; text-align: center; cursor: pointer; }
+    .hs-dow { display: block; font-size: .64rem; font-weight: 700; color: var(--mute); line-height: 1.2; }
+    .hs-num { display: block; font-size: 1.02rem; font-weight: 800; line-height: 1.25; }
+    .hs-dots { display: flex; justify-content: center; gap: 3px; height: 6px; margin-top: 2px; }
+    .hs-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--c, var(--blue)); }
+    .hs-day.is-past { opacity: .5; }
+    .hs-day.is-holiday .hs-dow, .hs-day.is-holiday .hs-num, .hs-day.is-sun .hs-num, .hs-day.is-sun .hs-dow { color: var(--coral); }
+    .hs-day.is-sat .hs-dow, .hs-day.is-sat .hs-num { color: #3b82f6; }
+    .hs-day.is-today { background: linear-gradient(160deg, #1b6ec2, #2aa5e0); box-shadow: 0 10px 16px -10px rgba(27, 110, 194, .8); opacity: 1; }
+    .hs-day.is-today .hs-dow, .hs-day.is-today .hs-num { color: #fff; }
+    .hs-day.is-today .hs-dots i { background: #fff; }
+    .hs-next { display: flex; flex-direction: column; gap: 3px; padding-top: 8px; border-top: 1px dashed #d5deec; }
+    .hs-next-t { font-size: .84rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hs-next-t em { font-style: normal; color: var(--blue); margin-right: 6px; }
+    .hs-next-t small { margin-left: 6px; font-size: .74rem; font-weight: 600; color: var(--mute); }
+    .hs-rows { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .hs-row { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .84rem; white-space: nowrap; }
+    .hs-row i { flex: 0 0 auto; width: 15px; text-align: center; font-size: .8rem; color: var(--mute); }
+    .hs-row .hs-live { font-size: .5rem; color: #22c55e; animation: hsLive 1.8s ease-in-out infinite; }
+    .hs-k, .hs-u { flex: 0 0 auto; color: var(--sub); font-weight: 600; }
+    .hs-row b { flex: 0 0 auto; font-weight: 800; color: var(--ink); }
+    .hs-row #hsHoliday { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .hs-gap { flex: 0 0 auto; width: 1px; height: 12px; margin: 0 5px; background: #d5deec; }
+    .hs-d { flex: 0 0 auto; padding: 1px 7px; border-radius: 999px; background: #fdecec; color: var(--coral); font-size: .72rem; font-weight: 800; }
+    .hs-d.is-near { background: #fff3dc; color: #c27a0a; }
+    .hs-plus { color: var(--green); font-weight: 800; }
+    @keyframes hsLive { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+    .mh-desktop-link { display: block; margin: 44px 0 6px; text-align: center; font-size: .74rem; color: var(--mute); }
+
+    /* ── 아래 메뉴 ── */
+    .mh-nav {
+        position: fixed; z-index: 2500; left: 50%; bottom: 0;
+        width: min(100%, 720px); min-height: 66px;
         padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
         transform: translateX(-50%);
-        justify-content: space-around;
-        border-top: 1px solid #dfe6ef;
-        background: rgba(255,255,255,.96);
-        backdrop-filter: blur(16px);
-        box-shadow: 0 -8px 30px rgba(15,23,42,.08);
+        display: flex; align-items: center; justify-content: space-around;
+        background: rgba(255, 255, 255, .92);
+        -webkit-backdrop-filter: saturate(1.8) blur(16px); backdrop-filter: saturate(1.8) blur(16px);
+        box-shadow: 0 -10px 30px -18px rgba(15, 35, 70, .35);
         box-sizing: border-box;
     }
-    .mobile-nav-item { min-width: 64px; border: 0; color: #7c8a9e; background: none; text-align: center; text-decoration: none; font: inherit; cursor: pointer; }
-    .mobile-nav-item i { display: block; margin-bottom: 4px; font-size: 1.05rem; }
-    .mobile-nav-item span { display: block; font-size: .67rem; font-weight: 800; }
-    .mobile-nav-item.active { color: var(--mobile-blue); }
-    .mobile-more-backdrop { display: none; position: fixed; z-index: 2700; inset: 0; background: rgba(15,23,42,.4); }
-    .mobile-more-backdrop.open { display: block; }
-    .mobile-more-sheet { position: absolute; left: 50%; bottom: 0; width: min(100%, 720px); padding: 12px 18px calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); border-radius: 28px 28px 0 0; background: #fff; box-sizing: border-box; }
-    .mobile-sheet-handle { width: 42px; height: 5px; margin: 0 auto 18px; border-radius: 999px; background: #d8e0ea; }
-    .mobile-more-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .mobile-more-grid a { padding: 14px 4px; border-radius: 15px; color: #334155; background: #f5f7fa; text-align: center; text-decoration: none; font-size: .7rem; font-weight: 800; }
-    .mobile-more-grid i { display: block; margin-bottom: 7px; color: var(--mobile-blue); font-size: 1rem; }
+    .mh-nav-item { min-width: 64px; border: 0; background: none; color: #8b97a9; text-align: center; text-decoration: none; font: inherit; cursor: pointer; transition: color .15s ease; }
+    .mh-nav-item i { display: block; margin-bottom: 4px; font-size: 1.1rem; }
+    .mh-nav-item span { display: block; font-size: .66rem; font-weight: 700; }
+    .mh-nav-item.active { color: var(--blue, #1b6ec2); }
+    .mh-more-backdrop { display: none; position: fixed; z-index: 2700; inset: 0; background: rgba(11, 27, 51, .4); }
+    .mh-more-backdrop.open { display: block; }
+    .mh-more-sheet { position: absolute; left: 50%; bottom: 0; width: min(100%, 720px); padding: 12px 22px calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); border-radius: 28px 28px 0 0; background: #fff; box-sizing: border-box; animation: mhSheet .28s cubic-bezier(.2, .8, .3, 1) both; }
+    @keyframes mhSheet { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .mh-sheet-handle { width: 42px; height: 5px; margin: 0 auto 18px; border-radius: 999px; background: #d8e0ea; }
+    .mh-more-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; margin-top: 6px; }
+    .mh-more-grid a { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #334155; font-size: .7rem; font-weight: 700; text-decoration: none; }
+    .mh-more-grid i { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: #1b6ec2; background: #eaf2fc; font-size: 1rem; }
+
     @media (max-width: 370px) {
-        .mobile-quick-grid, .mobile-more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .mobile-body { padding-left: 12px; padding-right: 12px; }
-        .mobile-section { padding: 15px; }
+        .mh { padding: 0 16px; }
+        .mh-title { font-size: 1.65rem; }
+        .mh-art { width: 120px; right: -14px; }
+        .mh-art img { width: 108px; }
+        .mh-gallery { margin: 0 -16px; padding: 0 16px 4px; }
+        .ms-seg { padding: 12px 12px; gap: 10px; }
+        .hs-tile { width: 34px; height: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .mh *, .mh *::before, .mh *::after { animation: none !important; transition: none !important; }
+        .rv-on .rv { opacity: 1; transform: none; }
+        .mh-more-sheet { animation: none; }
     }
 </style>
 
-<div class="mobile-home">
-    <header class="mobile-hero">
-        <div class="mobile-topbar">
-            <div class="mobile-brand">
-                <img src="{{ url_for('static', filename='logo01.gif') }}" alt="새담">
-                <span>INTRANET</span>
-            </div>
-            <div class="mobile-top-actions">
-                <button id="mobilePushButton" class="mobile-icon-button" type="button" aria-pressed="false" onclick="toggleMobilePush()" title="메시지 푸시 알림">
-                    <i id="mobilePushIcon" class="fa-solid fa-mobile-screen"></i>
-                </button>
-                <a class="mobile-icon-button" href="{{ url_for('logout') }}" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></a>
-            </div>
+<div class="mh">
+    <div class="mh-top">
+        <a class="mh-logo" href="/"><img src="{{ url_for('static', filename='logo01.gif') }}" alt="새담"></a>
+        <div class="mh-top-actions">
+            <button id="mobilePushButton" class="mh-ic" type="button" aria-pressed="false" onclick="toggleMobilePush()" title="메시지 푸시 알림">
+                <i id="mobilePushIcon" class="fa-solid fa-mobile-screen"></i>
+            </button>
+            <a class="mh-ic" href="{{ url_for('logout') }}" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></a>
+        </div>
+    </div>
+
+    {# ───────── 히어로 ───────── #}
+    <header class="mh-hero">
+        <div class="mh-art" aria-hidden="true">
+            <svg viewBox="0 0 150 190" fill="none">
+                <defs><linearGradient id="mhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ebff"/><stop offset="1" stop-color="#e9f8e1"/></linearGradient></defs>
+                <circle cx="82" cy="108" r="62" fill="url(#mhg)"/>
+                <circle cx="82" cy="108" r="74" stroke="#c9dff7" stroke-width="1.4" stroke-dasharray="2 8" stroke-linecap="round"/>
+                <circle cx="22" cy="40" r="6" fill="#8fd16a"/>
+                <circle cx="136" cy="30" r="5" fill="#ffd36b"/>
+                <path d="M30 120l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd36b"/>
+            </svg>
+            <img src="/static/girl_ok.png" alt="">
+        </div>
+        <span class="mh-date rv"><i class="fa-regular fa-calendar"></i><span id="mobileTodayLabel">&nbsp;</span></span>
+        <h1 class="mh-title rv" style="--d:.05s"><span id="mobileGreeting">안녕하세요</span>,<br><em>새담과 함께</em><br>시작해요</h1>
+        <p class="mh-lead rv" id="mobileLead" style="--d:.1s">오늘의 업무를 확인하세요.</p>
+
+        <div class="mh-actions rv" style="--d:.15s">
+            <button type="button" class="mh-btn is-primary" onclick="recordMobileAttendance('in')"><i class="fa-solid fa-right-to-bracket"></i>출근하기</button>
+            <button type="button" class="mh-btn" onclick="recordMobileAttendance('out')"><i class="fa-solid fa-right-from-bracket"></i>퇴근하기</button>
         </div>
 
-        <div class="mobile-profile-row" onclick="openMyInfoModal()" role="button" tabindex="0">
-            <div class="mobile-avatar">
-                {% if current_user_profile_path %}
-                <img src="{{ current_user_profile_path }}" alt="내 프로필">
-                {% elif user_profile_paths and user_profile_paths.get(current_user) %}
-                <img src="{{ user_profile_paths.get(current_user) }}" alt="내 프로필">
-                {% else %}
-                {{ user_icons.get(current_user, '👤') if user_icons else '👤' }}
-                {% endif %}
-            </div>
-            <div class="mobile-greeting">
-                <small id="mobileTodayLabel">오늘도 좋은 하루 보내세요</small>
-                <strong>{{ current_user }}님</strong>
-                <span>{{ session.get('department', '소속미지정') }} · {{ session.get('position', '직급미지정') }}</span>
-            </div>
-            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-        </div>
-
-        <div class="mobile-attendance">
-            <button type="button" onclick="recordMobileAttendance('in')"><i class="fa-solid fa-arrow-right-to-bracket"></i>출근</button>
-            <button type="button" onclick="recordMobileAttendance('out')"><i class="fa-solid fa-arrow-right-from-bracket"></i>퇴근</button>
+        <div class="mh-stats rv" style="--d:.2s">
+            <a class="st" id="chipPending" href="/approval" style="--c:#ef4b4b;">
+                <span class="st-ico"><i class="fa-solid fa-file-signature"></i></span>
+                <span><span class="st-num"><span id="hubPending">0</span><small>건</small></span><span class="st-lab">결재 대기</span></span>
+            </a>
+            <a class="st {{ 'is-hot' if today_state.count }}" id="chipToday" href="#mobile-schedule" style="--c:#1b6ec2;">
+                <span class="st-ico"><i class="fa-regular fa-calendar-check"></i></span>
+                <span><span class="st-num"><span id="hubTodayCount" data-value="{{ today_state.count }}">{{ today_state.count }}</span><small>건</small></span><span class="st-lab">오늘 일정</span></span>
+            </a>
+            <a class="st {{ 'is-hot' if today_state.unread }}" id="chipUnread" href="#mobile-chat" style="--c:#2fa56a;">
+                <span class="st-ico"><i class="fa-regular fa-comment-dots"></i></span>
+                <span><span class="st-num"><span id="hubUnread" data-value="{{ today_state.unread }}">{{ today_state.unread }}</span><small>건</small></span><span class="st-lab">안 읽은 메시지</span></span>
+            </a>
         </div>
     </header>
 
-    <main class="mobile-body">
-        <section class="mobile-section" id="mobile-notifications">
-            <div class="mobile-section-head">
-                <div class="mobile-section-title"><i class="fa-solid fa-grid-2"></i>빠른 업무</div>
-            </div>
-            <div class="mobile-quick-grid">
-                {% if menu_access.get('approval_main', true) %}<a class="mobile-quick" href="/approval"><i class="fa-solid fa-file-signature"></i>사내결재</a>{% endif %}
-                {% if menu_access.get('school_workspace', true) %}<a class="mobile-quick" href="/school"><i class="fa-solid fa-school"></i>학교업무</a>{% endif %}
-                {% if menu_access.get('board_noti', true) %}<a class="mobile-quick" href="/board/noti"><i class="fa-solid fa-bullhorn"></i>공지사항</a>{% endif %}
-                {% if menu_access.get('attendance_main', true) %}<a class="mobile-quick" href="/attendance"><i class="fa-solid fa-clock"></i>근태관리</a>{% endif %}
-                {% if menu_access.get('contacts_main', true) %}<a class="mobile-quick" href="/contacts"><i class="fa-solid fa-address-book"></i>연락망</a>{% endif %}
-                {% if menu_access.get('memo_main', true) %}<a class="mobile-quick" href="{{ url_for('memo.memo_board') }}"><i class="fa-solid fa-chalkboard"></i>메모장</a>{% endif %}
-                {% if menu_access.get('expense_main', true) %}<a class="mobile-quick" href="/expense"><i class="fa-solid fa-receipt"></i>지출결의</a>{% endif %}
-                {% if menu_access.get('gallery_main', true) %}<a class="mobile-quick" href="/gall2"><i class="fa-regular fa-images"></i>갤러리</a>{% endif %}
-                {% if menu_access.get('ai_agent_main', true) %}<a class="mobile-quick" href="{{ url_for('ai_agent.index') }}"><i class="fa-solid fa-robot"></i>AI에이전트</a>{% endif %}
+    {# ───────── 바로 가기 아이콘 ───────── #}
+    <nav class="mh-quick" aria-label="빠른 업무">
+        {% if menu_access.get('approval_main', true) %}<a class="qm-item rv" href="/approval" style="--g:linear-gradient(135deg,#2f80ed,#56ccf2); --s:rgba(47,128,237,.7);"><span class="qm-ico"><i class="fa-solid fa-file-signature"></i></span>사내결재</a>{% endif %}
+        {% if menu_access.get('expense_main', true) %}<a class="qm-item rv" href="/expense" style="--g:linear-gradient(135deg,#f0568c,#ff9a9e); --s:rgba(240,86,140,.7); --d:.03s;"><span class="qm-ico"><i class="fa-solid fa-receipt"></i></span>지출결의</a>{% endif %}
+        {% if menu_access.get('school_workspace', true) %}<a class="qm-item rv" href="/school" style="--g:linear-gradient(135deg,#f59e0b,#fcd34d); --s:rgba(245,158,11,.7); --d:.06s;"><span class="qm-ico"><i class="fa-solid fa-school"></i></span>학교업무</a>{% endif %}
+        {% if menu_access.get('board_noti', true) %}<a class="qm-item rv" href="/board/noti" style="--g:linear-gradient(135deg,#8b5cf6,#c4b5fd); --s:rgba(139,92,246,.7); --d:.09s;"><span class="qm-ico"><i class="fa-solid fa-bullhorn"></i></span>공지사항</a>{% endif %}
+        {% if menu_access.get('attendance_main', true) %}<a class="qm-item rv" href="/attendance" style="--g:linear-gradient(135deg,#16a34a,#86efac); --s:rgba(22,163,74,.7); --d:.12s;"><span class="qm-ico"><i class="fa-solid fa-clock-rotate-left"></i></span>근태관리</a>{% endif %}
+        {% if menu_access.get('contacts_main', true) %}<a class="qm-item rv" href="/contacts" style="--g:linear-gradient(135deg,#06b6d4,#67e8f9); --s:rgba(6,182,212,.7); --d:.15s;"><span class="qm-ico"><i class="fa-solid fa-address-book"></i></span>연락망</a>{% endif %}
+        {% if menu_access.get('memo_main', true) %}<a class="qm-item rv" href="{{ url_for('memo.memo_board') }}" style="--g:linear-gradient(135deg,#4f46e5,#818cf8); --s:rgba(79,70,229,.7); --d:.18s;"><span class="qm-ico"><i class="fa-solid fa-chalkboard"></i></span>메모장</a>{% endif %}
+        {% if menu_access.get('gallery_main', true) %}<a class="qm-item rv" href="/gall2" style="--g:linear-gradient(135deg,#ec4899,#f9a8d4); --s:rgba(236,72,153,.7); --d:.21s;"><span class="qm-ico"><i class="fa-regular fa-images"></i></span>갤러리</a>{% endif %}
+        {% if menu_access.get('ai_agent_main', true) %}<a class="qm-item rv" href="{{ url_for('ai_agent.index') }}" style="--g:linear-gradient(135deg,#0b1b33,#3b5b8c); --s:rgba(11,27,51,.6); --d:.24s;"><span class="qm-ico"><i class="fa-solid fa-robot"></i></span>AI에이전트</a>{% endif %}
+        <button type="button" class="qm-item rv" onclick="openMyInfoModal()" style="--g:linear-gradient(135deg,#64748b,#cbd5e1); --s:rgba(100,116,139,.6); --d:.27s;"><span class="qm-ico"><i class="fa-solid fa-user-gear"></i></span>내 정보</button>
+    </nav>
+
+    <main>
+        {# ───────── 업무 현황 ───────── #}
+        <section class="mh-sec rv" id="mobile-notifications">
+            <header class="sh">
+                <div class="sh-title">
+                    <span class="sh-ico" style="--g:linear-gradient(135deg,#ef4b4b,#ff8a7a); --s:rgba(239,75,75,.7);"><i class="fa-solid fa-bell"></i></span>
+                    <div><h2>업무 현황</h2><span class="sh-sub">전자결재 · 처리 대기</span></div>
+                </div>
+                <button class="sh-more" type="button" onclick="loadMobileNotifications()"><i class="fa-solid fa-rotate-right"></i> 새로고침</button>
+            </header>
+            <div id="mobileNotificationArea" class="mh-notification-host">
+                <div class="mh-empty"><i class="fa-solid fa-spinner fa-spin"></i> 업무 현황을 불러오는 중입니다.</div>
             </div>
         </section>
 
-        <section class="mobile-section">
-            <div class="mobile-section-head">
-                <div class="mobile-section-title"><i class="fa-solid fa-bell"></i>업무 알림</div>
-                <button class="mobile-section-link" type="button" onclick="loadMobileNotifications()"><i class="fa-solid fa-rotate-right"></i> 새로고침</button>
-            </div>
-            <div id="mobileNotificationArea" class="mobile-notification-host">
-                <div class="mobile-empty"><i class="fa-solid fa-spinner fa-spin"></i> 업무 알림을 불러오는 중입니다.</div>
-            </div>
-        </section>
-
-        <section class="mobile-section" id="mobile-schedule">
-            <div class="mobile-section-head">
-                <div class="mobile-section-title"><i class="fa-regular fa-calendar-check"></i>오늘 일정</div>
-                <span class="mobile-date-chip" id="mobileDateChip">오늘</span>
-            </div>
-            <div class="mobile-list">
-                {% set schedule_state = namespace(count=0) %}
+        {# ───────── 오늘 일정 ───────── #}
+        <section class="mh-sec rv" id="mobile-schedule">
+            <header class="sh">
+                <div class="sh-title">
+                    <span class="sh-ico"><i class="fa-regular fa-calendar-check"></i></span>
+                    <div><h2>오늘 일정</h2><span class="sh-sub" id="mobileDateChip">오늘</span></div>
+                </div>
+                <a class="sh-more" href="/school/calendar">일정표 <i class="fa-solid fa-arrow-right"></i></a>
+            </header>
+            <div class="mh-list">
                 {% for cat in cats %}
                     {% for item in today_grouped.get(cat, []) %}
-                    {% set schedule_state.count = schedule_state.count + 1 %}
-                    <a class="mobile-list-row" href="/school/calendar">
-                        <span class="mobile-list-icon"><i class="fa-solid fa-calendar-day"></i></span>
-                        <span class="mobile-list-main">
+                    <a class="mh-row" href="/school/calendar">
+                        <span class="mh-row-ico"><i class="fa-solid fa-calendar-day"></i></span>
+                        <span class="mh-row-main">
                             <strong>{{ item.extendedProps.task_title or item.title }}</strong>
                             <span>{{ cat }} · {{ item.extendedProps.owner }}{% if item.extendedProps.task_time %} · {{ item.extendedProps.task_time }}{% endif %}</span>
                         </span>
-                        <i class="fa-solid fa-chevron-right mobile-list-meta"></i>
+                        <i class="fa-solid fa-chevron-right mh-row-meta"></i>
                     </a>
                     {% endfor %}
                 {% endfor %}
-                {% if schedule_state.count == 0 %}<div class="mobile-empty">오늘 등록된 일정이 없습니다.</div>{% endif %}
+                {% if today_state.count == 0 %}<div class="mh-empty">오늘 등록된 일정이 없습니다.</div>{% endif %}
             </div>
         </section>
 
-        <section class="mobile-section">
-            <div class="mobile-section-head">
-                <div class="mobile-section-title"><i class="fa-solid fa-bullhorn"></i>공지사항</div>
-                <a class="mobile-section-link" href="/board/noti">전체보기 <i class="fa-solid fa-chevron-right"></i></a>
-            </div>
-            <div class="mobile-list">
+        {# ───────── 공지사항 ───────── #}
+        <section class="mh-sec rv">
+            <header class="sh">
+                <div class="sh-title">
+                    <span class="sh-ico" style="--g:linear-gradient(135deg,#f59e0b,#fbbf24); --s:rgba(245,158,11,.7);"><i class="fa-solid fa-bullhorn"></i></span>
+                    <div><h2>새담공지사항</h2><span class="sh-sub">새로운 소식을 확인하세요</span></div>
+                </div>
+                <a class="sh-more" href="/board/noti">전체보기 <i class="fa-solid fa-arrow-right"></i></a>
+            </header>
+            <div class="mh-list">
                 {% for post in board_posts[:5] %}
-                <a class="mobile-list-row" href="/board/noti/read/{{ post.id if post.id else post['id'] }}">
-                    <span class="mobile-list-icon"><i class="fa-regular fa-file-lines"></i></span>
-                    <span class="mobile-list-main">
+                <a class="mh-row mh-notice" data-date="{{ ((post.created_at or post.date or '')|string)[:10] }}" href="/board/noti/read/{{ post.id if post.id else post['id'] }}">
+                    <span class="mh-row-ico"><i class="fa-regular fa-file-lines"></i></span>
+                    <span class="mh-row-main">
                         <strong>{{ post.title }}</strong>
                         <span>{{ post.author }}</span>
                     </span>
-                    <span class="mobile-list-meta">{{ (post.created_at or post.date)[:10] }}</span>
+                    <span class="mh-row-meta">{{ ((post.created_at or post.date or '')|string)[:10] }}</span>
                 </a>
                 {% else %}
-                <div class="mobile-empty">등록된 공지사항이 없습니다.</div>
+                <div class="mh-empty">등록된 공지사항이 없습니다.</div>
                 {% endfor %}
             </div>
         </section>
 
-        <section class="mobile-section" id="mobile-chat">
-            <div class="mobile-section-head">
-                <div class="mobile-section-title"><i class="fa-regular fa-comments"></i>최근 메시지</div>
-                <button class="mobile-section-link" type="button" onclick="toggleMobileMore(true)">업무 메뉴 <i class="fa-solid fa-grid-2"></i></button>
+        {# ───────── 사내 갤러리 ───────── #}
+        {% if gallery_preview_items %}
+        <section class="mh-sec rv">
+            <header class="sh">
+                <div class="sh-title">
+                    <span class="sh-ico" style="--g:linear-gradient(135deg,#ec4899,#f9a8d4); --s:rgba(236,72,153,.7);"><i class="fa-regular fa-image"></i></span>
+                    <div><h2>사내 갤러리</h2><span class="sh-sub">함께한 순간들</span></div>
+                </div>
+                <a class="sh-more" href="{{ url_for('gall2.index') }}">전체보기 <i class="fa-solid fa-arrow-right"></i></a>
+            </header>
+            <div class="mh-gallery">
+                {% for item in gallery_preview_items[:6] %}
+                <a class="mh-photo" href="{{ url_for('gall2.index', post_id=item.id) }}" title="{{ item.title }}">
+                    {% if item.thumb_name %}
+                    <img src="{{ url_for('gall2.serve_thumb', filename=item.thumb_name) }}" alt="{{ item.title }}" loading="lazy">
+                    {% else %}
+                    <span class="fallback"><i class="fa-regular fa-image"></i></span>
+                    {% endif %}
+                    {% if loop.first %}<span class="new">NEW</span>{% endif %}
+                    <span class="cap">{{ item.title }}</span>
+                </a>
+                {% endfor %}
             </div>
-            <div class="mobile-list">
+        </section>
+        {% endif %}
+
+        {# ───────── 최근 메시지 ───────── #}
+        <section class="mh-sec rv" id="mobile-chat">
+            <header class="sh">
+                <div class="sh-title">
+                    <span class="sh-ico" style="--g:linear-gradient(135deg,#2fa56a,#6fe0b6); --s:rgba(47,165,106,.7);"><i class="fa-regular fa-comment-dots"></i></span>
+                    <div><h2>최근 메시지</h2><span class="sh-sub">사내메신저</span></div>
+                </div>
+                <button class="sh-more" type="button" onclick="toggleMobileMore(true)">전체 메뉴 <i class="fa-solid fa-grip"></i></button>
+            </header>
+            <div class="mh-list">
                 {% for room in chat_partners[:5] %}
-                <a class="mobile-list-row" href="{{ url_for('chat_popup', partner=room.name) }}">
-                    <span class="mobile-list-icon"><i class="fa-solid {{ 'fa-user-group' if ',' in room.name else 'fa-user' }}"></i></span>
-                    <span class="mobile-list-main"><strong>{{ room.name }}</strong><span>대화방 열기</span></span>
-                    {% if room.unread %}<span class="mobile-unread">{{ room.unread }}</span>{% else %}<i class="fa-solid fa-chevron-right mobile-list-meta"></i>{% endif %}
+                <a class="mh-row" href="{{ url_for('chat_popup', partner=room.name) }}">
+                    <span class="mh-row-ico"><i class="fa-solid {{ 'fa-user-group' if ',' in room.name else 'fa-user' }}"></i></span>
+                    <span class="mh-row-main"><strong>{{ room.name }}</strong><span>대화방 열기</span></span>
+                    {% if room.unread %}<span class="mh-unread">{{ room.unread }}</span>{% else %}<i class="fa-solid fa-chevron-right mh-row-meta"></i>{% endif %}
                 </a>
                 {% else %}
-                <div class="mobile-empty">최근 대화가 없습니다.</div>
+                <div class="mh-empty">최근 대화가 없습니다.</div>
                 {% endfor %}
             </div>
         </section>
 
-        <a class="mobile-desktop-link" href="/?view=desktop"><i class="fa-solid fa-display"></i> PC 화면으로 보기</a>
+        {# ───────── 한눈에 보기: 사용순위 · 이번 주 일정 · 기타 정보 · 내 정보 ───────── #}
+        <section class="mh-sec rv" id="mobile-glance">
+            <header class="sh">
+                <div class="sh-title">
+                    <span class="sh-ico" style="--g:linear-gradient(135deg,#1b6ec2,#2aa5e0);"><i class="fa-solid fa-gauge-high"></i></span>
+                    <div><h2>한눈에 보기</h2><span class="sh-sub">순위 · 이번 주 일정 · 소식</span></div>
+                </div>
+            </header>
+            <div class="ms" id="mobileStrip">
+                <div class="ms-seg">
+                    <span class="hs-tile" style="--g:linear-gradient(135deg,#f5a524,#ffcf5c); --s:rgba(245,165,36,.7);"><i class="fa-solid fa-trophy"></i></span>
+                    <div class="hs-body">
+                        <span class="hs-cap">오늘의 사용순위</span>
+                        <div class="hs-rank-list" id="hsRankList"><span class="hs-muted">불러오는 중…</span></div>
+                    </div>
+                </div>
+                <div class="ms-seg ms-week">
+                    <span class="hs-tile"><i class="fa-solid fa-calendar-week"></i></span>
+                    <div class="hs-body">
+                        <span class="hs-cap">이번 주 일정<b id="hsWeekRange"></b></span>
+                        <div class="hs-days" id="hsDays"></div>
+                        <div class="hs-next" id="hsNext"></div>
+                    </div>
+                </div>
+                <div class="ms-seg">
+                    <span class="hs-tile" style="--g:linear-gradient(135deg,#06b6d4,#5eead4); --s:rgba(6,182,212,.7);"><i class="fa-solid fa-circle-info"></i></span>
+                    <div class="hs-rows">
+                        <div class="hs-row" id="hsActiveRow">
+                            <i class="fa-solid fa-circle hs-live"></i><span class="hs-k">접속 중</span>
+                            <span class="hs-k">임직원</span><b id="hsActiveStaff">-</b><span class="hs-u">명</span>
+                            <span class="hs-gap"></span>
+                            <span class="hs-k">센터장</span><b id="hsActiveDirector">-</b><span class="hs-u">명</span>
+                        </div>
+                        <div class="hs-row" id="hsPostsRow">
+                            <i class="fa-regular fa-file-lines"></i><span class="hs-k">오늘 등록 게시물</span><b id="hsTodayPosts">-</b><span class="hs-u">개</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="ms-seg">
+                    <span class="hs-tile" style="--g:linear-gradient(135deg,#5ab34a,#a3e38f); --s:rgba(90,179,74,.7);"><i class="fa-solid fa-coins"></i></span>
+                    <div class="hs-rows">
+                        <div class="hs-row"><span class="hs-k">내 포인트</span><b id="hsPoints">P0점</b></div>
+                        <div class="hs-row"><span class="hs-k">오늘</span><b class="hs-plus" id="hsToday">+0</b><span class="hs-gap"></span><span class="hs-k">순위</span><b id="hsMyRank">-</b></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <a class="mh-desktop-link" href="/?view=desktop"><i class="fa-solid fa-display"></i> PC 화면으로 보기</a>
     </main>
 </div>
 
-<nav class="mobile-bottom-nav" aria-label="모바일 주요 메뉴">
-    <a class="mobile-nav-item active" href="/"><i class="fa-solid fa-house"></i><span>홈</span></a>
-    <a class="mobile-nav-item" href="#mobile-schedule"><i class="fa-regular fa-calendar"></i><span>일정</span></a>
-    <a class="mobile-nav-item" href="#mobile-chat"><i class="fa-regular fa-comment-dots"></i><span>메시지</span></a>
-    <a class="mobile-nav-item" href="#mobile-notifications"><i class="fa-regular fa-bell"></i><span>알림</span></a>
-    <button class="mobile-nav-item" type="button" onclick="toggleMobileMore(true)"><i class="fa-solid fa-bars"></i><span>전체메뉴</span></button>
+<nav class="mh-nav" aria-label="모바일 주요 메뉴">
+    <a class="mh-nav-item active" href="/"><i class="fa-solid fa-house"></i><span>홈</span></a>
+    <a class="mh-nav-item" href="#mobile-schedule"><i class="fa-regular fa-calendar"></i><span>일정</span></a>
+    <a class="mh-nav-item" href="#mobile-chat"><i class="fa-regular fa-comment-dots"></i><span>메시지</span></a>
+    <a class="mh-nav-item" href="#mobile-notifications"><i class="fa-regular fa-bell"></i><span>알림</span></a>
+    <button class="mh-nav-item" type="button" onclick="toggleMobileMore(true)"><i class="fa-solid fa-bars"></i><span>전체메뉴</span></button>
 </nav>
 
-<div id="mobileMoreBackdrop" class="mobile-more-backdrop" onclick="if(event.target===this) toggleMobileMore(false)">
-    <div class="mobile-more-sheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">
-        <div class="mobile-sheet-handle"></div>
-        <div class="mobile-section-head">
-            <div class="mobile-section-title">전체 메뉴</div>
-            <button class="mobile-section-link" type="button" onclick="toggleMobileMore(false)"><i class="fa-solid fa-xmark"></i> 닫기</button>
+<div id="mobileMoreBackdrop" class="mh-more-backdrop" onclick="if(event.target===this) toggleMobileMore(false)">
+    <div class="mh-more-sheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">
+        <div class="mh-sheet-handle"></div>
+        <div class="sh" style="margin-bottom:10px;">
+            <div class="sh-title"><h2>전체 메뉴</h2></div>
+            <button class="sh-more" type="button" onclick="toggleMobileMore(false)"><i class="fa-solid fa-xmark"></i> 닫기</button>
         </div>
-        <div class="mobile-more-grid">
+        <div class="mh-more-grid">
             {% if menu_access.get('approval_main', true) %}<a href="/approval"><i class="fa-solid fa-file-signature"></i>사내결재</a>{% endif %}
             {% if menu_access.get('school_workspace', true) %}<a href="/school"><i class="fa-solid fa-school"></i>학교관리</a>{% endif %}
             {% if menu_access.get('board_noti', true) %}<a href="/board/noti"><i class="fa-solid fa-clipboard-list"></i>게시판</a>{% endif %}
@@ -360,11 +494,69 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
 </div>
 
 <script>
+    const REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const heroStats = { hubPending: null, hubTodayCount: null, hubUnread: null };
+
     function toggleMobileMore(open) {
         const backdrop = document.getElementById('mobileMoreBackdrop');
         if (!backdrop) return;
         backdrop.classList.toggle('open', !!open);
         document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    function countUp(el, to) {
+        if (!el) return;
+        to = Number(to) || 0;
+        if (REDUCE_MOTION || to === 0) { el.textContent = to; return; }
+        const t0 = performance.now(), dur = 700;
+        const step = now => {
+            const p = Math.min(1, (now - t0) / dur);
+            el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+
+    // 히어로 숫자를 갱신하고 안내 문구를 다시 쓴다
+    function setHeroStat(valueId, chipId, count) {
+        const el = document.getElementById(valueId);
+        if (el && heroStats[valueId] !== count) countUp(el, count);
+        heroStats[valueId] = count;
+        const chip = document.getElementById(chipId);
+        if (chip) chip.classList.toggle('is-hot', count > 0);
+        updateHeroLead();
+    }
+
+    function updateHeroLead() {
+        const lead = document.getElementById('mobileLead');
+        if (!lead) return;
+        const parts = [];
+        if (heroStats.hubPending) parts.push(`결재 <b>${heroStats.hubPending}건</b>`);
+        if (heroStats.hubTodayCount) parts.push(`오늘 일정 <b>${heroStats.hubTodayCount}건</b>`);
+        if (heroStats.hubUnread) parts.push(`안 읽은 메시지 <b>${heroStats.hubUnread}건</b>`);
+        lead.innerHTML = parts.length
+            ? `오늘 확인할 업무가 있어요 — ${parts.join(' · ')}`
+            : '급한 업무가 없어요. 여유로운 하루 보내세요.';
+    }
+
+    function initMobileMotion() {
+        const targets = document.querySelectorAll('.rv');
+        if (REDUCE_MOTION || !('IntersectionObserver' in window)) {
+            targets.forEach(el => el.classList.add('in'));
+            return;
+        }
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+            });
+        }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+        targets.forEach(el => io.observe(el));
+        window.setTimeout(() => {
+            targets.forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.bottom > 0 && r.top < window.innerHeight) el.classList.add('in');
+            });
+        }, 1500);
     }
 
     async function recordMobileAttendance(type) {
@@ -387,8 +579,11 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
             const response = await fetch('/widget/notifications', {headers: {'X-Requested-With': 'XMLHttpRequest'}});
             if (!response.ok) throw new Error('notification request failed');
             area.innerHTML = await response.text();
+            const nw = area.querySelector('.nw');
+            setHeroStat('hubPending', 'chipPending', nw ? (parseInt(nw.dataset.pending, 10) || 0) : 0);
+            area.querySelectorAll('[data-count]').forEach(el => countUp(el, parseInt(el.dataset.count, 10) || 0));
         } catch (error) {
-            area.innerHTML = '<div class="mobile-empty">업무 알림을 불러오지 못했습니다.<br>새로고침 버튼을 눌러 다시 시도해주세요.</div>';
+            area.innerHTML = '<div class="mh-empty">업무 현황을 불러오지 못했습니다.<br>새로고침 버튼을 눌러 다시 시도해주세요.</div>';
         } finally {
             area.dataset.loading = 'false';
         }
@@ -419,14 +614,155 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
         }
     }
 
+    /* ───────── 한눈에 보기 띠 (PC 메인과 같은 자료: 순위 API·달력 일정·공휴일·접속자) ───────── */
+    const STRIP_EVENTS = {{ events | tojson | safe }};
+    const STRIP_HOLIDAYS = {{ holidays_dict | tojson | safe }};
+    const STRIP_USER = {{ current_user | tojson | safe }};
+    const DAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function stripEsc(value) {
+        return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+    function stripDate(date) {
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+    function stripRange(ev) {
+        const start = String(ev.start || '').split('T')[0];
+        let end = String(ev.end || start).split('T')[0];
+        if (start && end && ev.allDay && end > start) {   // 종일 일정의 end는 마지막 날의 다음 날이다
+            const d = new Date(`${end}T00:00:00`);
+            d.setDate(d.getDate() - 1);
+            end = stripDate(d);
+        }
+        if (!end || end < start) end = start;
+        return { start, end };
+    }
+    function stripInfo(ev) {
+        const p = ev.extendedProps || {};
+        return {
+            title: p.task_title || ev.title || '일정',
+            time: p.task_time || '',
+            color: ev.backgroundColor || ev.color || '#1b6ec2'
+        };
+    }
+
+    function renderStripRank(result) {
+        const list = document.getElementById('hsRankList');
+        if (!list) return;
+        const rankings = Array.isArray(result.rankings) ? result.rankings : [];
+        const top = rankings.filter(r => Number(r.today_points) > 0).slice(0, 10);
+        if (!top.length) {
+            list.innerHTML = '<span class="hs-muted">오늘 첫 활동의 주인공이 되어 보세요</span>';
+        } else {
+            const chips = top.map(r => `<span class="hs-rk r${r.rank}${r.name === STRIP_USER ? ' is-me' : ''}"><span class="hs-medal">${r.rank}</span><span class="hs-rk-name">${stripEsc(r.name)}</span><span class="hs-rk-pt">+${Number(r.today_points).toLocaleString()}</span></span>`).join('');
+            list.innerHTML = `<div class="hs-rank-track" style="--dur:${Math.max(14, top.length * 3.5)}s">${chips}${chips}</div>`;   // 두 번 이어 붙여 끊김 없이 흐른다
+        }
+        const today = Number(result.today_points || 0);
+        document.getElementById('hsToday').textContent = `${today >= 0 ? '+' : ''}${today.toLocaleString()}`;
+        document.getElementById('hsPoints').textContent = `P${Number(result.balance || 0).toLocaleString()}점`;
+        const idx = rankings.findIndex(r => r.name === STRIP_USER);
+        document.getElementById('hsMyRank').textContent = (idx >= 0 && Number(rankings[idx].today_points) > 0) ? `${idx + 1}위` : (today > 0 ? '10위 밖' : '-');
+    }
+
+    async function loadStripRank() {
+        try {
+            const res = await fetch('/api/points/rankings', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+            if (!res.ok) return;
+            renderStripRank(await res.json());
+        } catch (e) { console.error(e); }
+    }
+
+    function renderStripWeek() {
+        const box = document.getElementById('hsDays');
+        if (!box) return;
+        const today = stripDate(new Date());
+        const monday = new Date();
+        monday.setHours(0, 0, 0, 0);
+        monday.setDate(monday.getDate() + (monday.getDay() === 0 ? -6 : 1 - monday.getDay()));
+        let html = '', first = null, last = null;
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            const ds = stripDate(d);
+            const dayEvents = STRIP_EVENTS.filter(ev => { const r = stripRange(ev); return r.start && r.start <= ds && ds <= r.end; });
+            const weekend = d.getDay() === 0 || d.getDay() === 6;
+            if (weekend && !dayEvents.length) continue;   // 토·일은 일정이 있을 때만
+            if (!first) first = d;
+            last = d;
+            const colors = [...new Set(dayEvents.map(ev => stripInfo(ev).color))].slice(0, 3);
+            const cls = ['hs-day'];
+            if (ds === today) cls.push('is-today'); else if (ds < today) cls.push('is-past');
+            if (d.getDay() === 0) cls.push('is-sun');
+            if (d.getDay() === 6) cls.push('is-sat');
+            if (STRIP_HOLIDAYS[ds]) cls.push('is-holiday');
+            html += `<div class="${cls.join(' ')}" onclick="location.href='/school/calendar'">`
+                + `<span class="hs-dow">${DAY_KO[d.getDay()]}</span><span class="hs-num">${d.getDate()}</span>`
+                + `<span class="hs-dots">${colors.map(c => `<i style="--c:${stripEsc(c)}"></i>`).join('')}</span></div>`;
+        }
+        box.innerHTML = html;
+        const range = document.getElementById('hsWeekRange');
+        if (range && first) range.textContent = `${first.getMonth() + 1}/${first.getDate()} ~ ${last.getMonth() + 1}/${last.getDate()}`;
+
+        const upcoming = STRIP_EVENTS
+            .map(ev => { const r = stripRange(ev); return { ev, eff: r.start < today ? today : r.start, end: r.end }; })
+            .filter(item => item.end >= today)
+            .sort((a, b) => a.eff.localeCompare(b.eff) || String((a.ev.extendedProps || {}).task_time || '').localeCompare(String((b.ev.extendedProps || {}).task_time || '')));
+        const nextBox = document.getElementById('hsNext');
+        if (!upcoming.length) {
+            nextBox.innerHTML = '<span class="hs-cap">가까운 일정</span><span class="hs-muted">예정된 일정이 없어요</span>';
+            return;
+        }
+        const item = upcoming[0], info = stripInfo(item.ev), nd = new Date(`${item.eff}T00:00:00`);
+        const label = item.eff === today ? '오늘' : `${nd.getMonth() + 1}/${nd.getDate()}(${DAY_KO[nd.getDay()]})`;
+        nextBox.innerHTML = `<span class="hs-cap">가까운 일정</span><span class="hs-next-t"><em>${label}</em>${stripEsc(info.title)}${info.time ? `<small>${stripEsc(info.time)}</small>` : ''}</span>`;
+    }
+
+    // 접속 중인 사람 수(최근 5분 이내 활동): 임직원 | 센터장 (PC 메인과 같은 자료)
+    async function loadStripActive() {
+        try {
+            const res = await fetch('/get_active_users', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            const names = Array.isArray(data.active_users) ? data.active_users : [];
+            const c = data.counts || { staff: names.length, director: 0, other: 0 };
+            document.getElementById('hsActiveStaff').textContent = c.staff;
+            document.getElementById('hsActiveDirector').textContent = c.director;
+        } catch (e) { console.error(e); }
+    }
+
+    // 오늘 등록된 게시물 수(게시판 기준, 한국시간)
+    async function loadStripPosts() {
+        try {
+            const res = await fetch('/api/main/today-posts', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            document.getElementById('hsTodayPosts').textContent = Number(data.count || 0).toLocaleString();
+        } catch (e) { console.error(e); }
+    }
+
+    function initMobileStrip() {
+        if (!document.getElementById('mobileStrip')) return;
+        renderStripWeek();
+        loadStripRank();
+        loadStripActive();
+        loadStripPosts();
+        setInterval(loadStripActive, 60000);
+        setInterval(loadStripPosts, 300000);
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const now = new Date();
+        const hour = now.getHours();
         const fullDate = new Intl.DateTimeFormat('ko-KR', {month: 'long', day: 'numeric', weekday: 'short'}).format(now);
-        const greeting = document.getElementById('mobileTodayLabel');
-        const chip = document.getElementById('mobileDateChip');
-        if (greeting) greeting.textContent = `${fullDate}, 오늘도 좋은 하루 보내세요`;
-        if (chip) chip.textContent = fullDate;
+        document.getElementById('mobileGreeting').textContent = hour < 12 ? '좋은 아침입니다' : (hour < 18 ? '안녕하세요' : '오늘도 수고하셨어요');
+        document.getElementById('mobileTodayLabel').textContent = fullDate;
+        document.getElementById('mobileDateChip').textContent = fullDate;
+
+        initMobileMotion();
+        setHeroStat('hubTodayCount', 'chipToday', parseInt(document.getElementById('hubTodayCount').dataset.value, 10) || 0);
+        setHeroStat('hubUnread', 'chipUnread', parseInt(document.getElementById('hubUnread').dataset.value, 10) || 0);
         loadMobileNotifications();
+        initMobileStrip();
         window.addEventListener('chat-push-state-changed', updateMobilePushButton);
         updateMobilePushButton();
         if (window.SaedamChatPush) window.SaedamChatPush.init().catch(function (error) { console.warn(error); });

@@ -1,191 +1,220 @@
 <style>
     /* =========================================================
-       새담 인트라넷 [나의 업무 알림] 프리미엄 카드형 디자인 
+       업무 현황 위젯 (전자결재 대기현황 + 처리 대기 항목) — 테두리 없는 디자인
+       - 메인(PC)·모바일 메인이 같은 조각을 불러 쓰므로 .nw- 접두사로 격리한다.
+       - 위젯 자체 폭에 맞추는 컨테이너 쿼리(@container)로 배치를 바꾼다.
        ========================================================= */
-    .noti-widget-wrapper {
-        background: transparent !important;
-        display: flex;
-        flex-direction: column;
-        gap: 8px; 
-        height: 100%;
-        width: 100%;
-        box-sizing: border-box;
+    .nw {
+        --nw-ink: #0b1b33;
+        --nw-muted: #7a8699;
+        --nw-hair: #edf1f7;
+        --nw-blue: #1b6ec2;
+        --nw-alert: #ef4b4b;
+        --nw-warn: #e08a00;
+        --nw-ok: #3aa655;
+        container-type: inline-size;
+        container-name: nw;
+        color: var(--nw-ink);
+        font-family: inherit;
     }
-    
-    /* 상단 통합 결재 카드 */
-    .noti-main-card {
-        background: var(--widget-bg) !important;
-        border: 1px solid var(--card-border) !important;
-        border-radius: 14px; 
-        padding: 12px 20px; 
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-        box-sizing: border-box;
-        width: 100%;
-    }
+    .nw * { box-sizing: border-box; }
+    .nw a { color: inherit; text-decoration: none; }
 
-    .noti-main-card:hover {
-        border-color: var(--primary-color) !important;
-        background: #ffffff !important; 
-        box-shadow: 0 4px 6px rgba(37, 99, 235, 0.05);
-        transform: translateY(-2px);
-    }
+    .nw-body { display: flex; flex-direction: column; gap: 26px; }
 
-    .noti-title-icon {
-        width: 32px; 
-        height: 32px;
-        background: linear-gradient(135deg, var(--primary-color), #3b82f6);
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        font-size: 1rem;
-        box-shadow: 0 4px 8px rgba(16, 185, 129, 0.2);
-    }
-
-    /* 하단 4열 그리드 레이아웃 */
-    .noti-grid-container {
+    /* ── 큰 결재 요약 ── */
+    .nw-hero {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 10px; 
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .design-card {
-        background: var(--widget-bg) !important;
-        border: 1px solid var(--card-border) !important;
-        border-radius: 12px;
-        padding: 12px 8px; 
-        text-align: center;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-        position: relative;
-        display: flex;
-        flex-direction: column;
+        grid-template-columns: 112px minmax(0, 1fr);
         align-items: center;
-        box-sizing: border-box;
+        gap: 20px;
     }
-
-    .design-card:hover {
-        border-color: var(--primary-color) !important;
-        background: #ffffff !important;
-        box-shadow: 0 4px 6px rgba(37, 99, 235, 0.05);
-        transform: translateY(-2px);
+    .nw-art { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+    .nw-art::before {
+        content: '';
+        position: absolute; inset: 6px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--nw-blob, #fde8e8) 70%);
     }
-
-    .card-icon {
-        font-size: 1.6rem; 
-        margin-bottom: 6px; 
-        display: inline-block;
-        background: linear-gradient(135deg, var(--primary-color), #34d399);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+    .nw-art img { position: relative; width: 108px; height: 108px; object-fit: contain; animation: nwFloat 4.2s ease-in-out infinite; }
+    .nw-hero.is-alert { --nw-blob: #ffe6e3; }
+    .nw-hero.is-clear { --nw-blob: #dff3e4; }
+    .nw-hero-label { font-size: .86rem; font-weight: 700; color: var(--nw-muted); }
+    .nw-hero-num { display: flex; align-items: baseline; gap: 4px; margin: 2px 0 4px; font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .nw-hero-num small { font-size: 1.05rem; font-weight: 700; letter-spacing: 0; }
+    .nw-hero.is-alert .nw-hero-num { color: var(--nw-alert); }
+    .nw-hero.is-clear .nw-hero-num { color: var(--nw-ok); }
+    .nw-hero-hint { font-size: .84rem; font-weight: 500; color: var(--nw-muted); }
+    .nw-hero-cta {
+        display: inline-flex; align-items: center; gap: 8px;
+        margin-top: 12px; padding: 9px 16px;
+        border-radius: 999px;
+        font-size: .82rem; font-weight: 700;
+        background: var(--nw-ink); color: #fff;
+        transition: transform .18s ease, gap .18s ease, background .18s ease;
     }
+    .nw-hero.is-alert .nw-hero-cta { background: var(--nw-alert); box-shadow: 0 10px 20px -10px rgba(239, 75, 75, .7); }
+    .nw-hero.is-clear .nw-hero-cta { background: #eaf6ed; color: #23813c; }
+    .nw-hero:hover .nw-hero-cta { transform: translateY(-1px); gap: 11px; }
 
-    .card-label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: var(--text-dark);
-        margin-bottom: 2px;
+    /* ── 내가 올린 결재 ── */
+    .nw-progress {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 14px 0;
+        border-top: 1px solid var(--nw-hair);
+        border-bottom: 1px solid var(--nw-hair);
+        font-size: .88rem; font-weight: 600;
     }
+    .nw-progress span { margin-left: 8px; font-size: .74rem; font-weight: 500; color: var(--nw-muted); }
+    .nw-progress b { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .nw-progress i { color: #a7b3c6; margin-right: 8px; }
+    .nw-progress:hover b { color: var(--nw-blue); }
 
-    .card-sub {
-        font-size: 0.75rem;
-        color: var(--text-gray);
-        font-weight: 500;
+    /* ── 결재 대기 문서 목록 ── */
+    .nw-docs-title { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: .78rem; font-weight: 700; color: var(--nw-muted); }
+    .nw-docs { margin: 0; padding: 0; list-style: none; }
+    .nw-docs li + li { border-top: 1px solid var(--nw-hair); }
+    .nw-doc {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+        padding: 12px 6px; margin: 0 -6px; border-radius: 12px;
+        transition: background .15s ease;
     }
+    .nw-doc:hover { background: #f5f8fd; }
+    .nw-doc-type { padding: 4px 10px; border-radius: 999px; font-size: .7rem; font-weight: 700; color: var(--nw-blue); background: #eaf2fc; white-space: nowrap; }
+    .nw-doc-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .nw-doc-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-weight: 700; }
+    .nw-doc-main em { font-style: normal; font-size: .74rem; color: var(--nw-muted); }
+    .nw-doc-stage { padding: 3px 9px; border-radius: 999px; font-size: .68rem; font-weight: 700; color: #b45309; background: #fff3dc; white-space: nowrap; }
+    .nw-doc > i { font-size: .7rem; color: #b6c1d1; transition: transform .15s ease, color .15s ease; }
+    .nw-doc:hover > i { transform: translateX(3px); color: var(--nw-blue); }
+    .nw-more { margin-top: 8px; font-size: .8rem; font-weight: 700; color: var(--nw-blue); }
+    .nw-more:hover { text-decoration: underline; }
 
-    .count-highlight {
-        font-weight: 800;
-        color: #ef4444;
-        margin: 0 2px;
+    /* ── 그 밖의 처리 대기 항목 ── */
+    .nw-side-title { margin-bottom: 8px; font-size: .78rem; font-weight: 700; color: var(--nw-muted); }
+    .nw-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
+    .nw-row {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+        padding: 10px 8px; margin: 0 -8px; border-radius: 14px;
+        transition: background .15s ease, transform .15s ease;
     }
-
-    .count-normal {
-        font-weight: 800;
-        color: var(--primary-color);
-        margin: 0 2px;
+    .nw-row:hover { background: #f5f8fd; transform: translateX(2px); }
+    .nw-row-icon {
+        width: 38px; height: 38px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%; font-size: .92rem;
+        color: var(--tone, var(--nw-blue));
+        background: color-mix(in srgb, var(--tone, var(--nw-blue)) 12%, #fff);
+        transition: transform .2s ease;
     }
-
-    .noti-badge {
-        position: absolute;
-        top: 6px;
-        right: 6px;
-        background: #ef4444;
-        color: white;
-        font-size: 0.6rem;
-        font-weight: 800;
-        padding: 2px 5px;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+    .nw-row:hover .nw-row-icon { transform: scale(1.1) rotate(-6deg); }
+    .nw-row-label { font-size: .86rem; font-weight: 700; line-height: 1.25; }
+    .nw-row-sub { display: block; margin-top: 2px; font-size: .72rem; font-weight: 500; color: var(--nw-muted); }
+    .nw-pill {
+        min-width: 34px; padding: 3px 10px; border-radius: 999px; text-align: center;
+        font-size: .8rem; font-weight: 800; font-variant-numeric: tabular-nums;
+        color: #a2aec0; background: #f2f5f9;
     }
+    .nw-row.has-count .nw-pill { color: #fff; background: var(--nw-alert); }
+    .nw-row.has-count.tone-warn .nw-pill { background: var(--nw-warn); }
 
-    @media (max-width: 1300px) {
-        .noti-grid-container { grid-template-columns: repeat(2, 1fr); }
-        .noti-main-card { flex-direction: column; align-items: flex-start; gap: 8px; }
+    @keyframes nwFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @container nw (max-width: 440px) {
+        .nw-hero { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; }
+        .nw-art { width: 88px; height: 88px; }
+        .nw-art img { width: 84px; height: 84px; }
+        .nw-hero-num { font-size: 2.5rem; }
+        .nw-rows { grid-template-columns: minmax(0, 1fr); }
+        .nw-doc > i { display: none; }
+        .nw-doc { grid-template-columns: auto minmax(0, 1fr) auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .nw-art img { animation: none; }
+        .nw-hero-cta, .nw-row, .nw-doc, .nw-row-icon { transition: none; }
     }
 </style>
 
-<div class="noti-widget-wrapper">
-    <a href="/approval" class="noti-main-card">
-        <div style="display: flex; align-items: center; gap: 15px;">
-            <div class="noti-title-icon">
-                <i class="fa-solid fa-file-signature"></i>
-            </div>
-            <div>
-                <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-dark);">전자결재 대기현황</div>
-                <div style="font-size: 0.75rem; color: var(--text-gray);">승인이 필요한 문서가 있습니다.</div>
-            </div>
-        </div>
-        <div style="display: flex; gap: 20px;">
-            <div class="noti-card-value" style="font-size: 1.05rem; font-weight: 700;">
-                수신대기 <span class="count-highlight">{{ data.approval_vacation | default(0) }}</span>건
-            </div>
-            <div class="noti-card-value" style="font-size: 1.05rem; font-weight: 700;">
-                결재진행 <span class="count-highlight">{{ data.approval_draft | default(0) }}</span>건
-            </div>
-        </div>
-    </a>
+{% set pending = data.approval_vacation | default(0) %}
+{% set draft = data.approval_draft | default(0) %}
+{% set docs = data.approval_docs | default([]) %}
 
-    <div class="noti-grid-container">
-        <a href="/school/tasks" class="design-card">
-            <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24); -webkit-background-clip: text;">
-                <i class="fa-solid fa-bullhorn"></i>
+<div class="nw" data-pending="{{ pending }}" data-draft="{{ draft }}">
+    <div class="nw-body">
+
+        {# ── 전자결재 대기현황 ── #}
+        <section aria-label="전자결재 대기현황">
+            <a href="/approval" class="nw-hero {{ 'is-alert' if pending > 0 else 'is-clear' }}">
+                <span class="nw-art"><img src="/static/{{ 'girl_ok.png' if pending > 0 else 'girl_good.png' }}" alt=""></span>
+                <div>
+                    <div class="nw-hero-label">내가 결재할 문서</div>
+                    <div class="nw-hero-num"><span data-count="{{ pending }}">{{ pending }}</span><small>건</small></div>
+                    <div class="nw-hero-hint">
+                        {% if pending > 0 %}승인이 필요한 문서가 기다리고 있어요.{% else %}지금 결재할 문서가 없습니다.{% endif %}
+                    </div>
+                    <span class="nw-hero-cta">
+                        {% if pending > 0 %}결재하러 가기 <i class="fa-solid fa-arrow-right"></i>{% else %}<i class="fa-solid fa-check"></i> 모두 처리됨{% endif %}
+                    </span>
+                </div>
+            </a>
+        </section>
+
+        <a href="/approval" class="nw-progress">
+            <div><i class="fa-solid fa-hourglass-half"></i>내가 올린 결재 진행중<span>기안 문서 기준</span></div>
+            <b>{{ draft }}건</b>
+        </a>
+
+        {% if docs %}
+        <section aria-label="결재 대기 문서">
+            <div class="nw-docs-title"><span>결재 대기 문서</span><span>최근 순</span></div>
+            <ul class="nw-docs">
+                {% for doc in docs %}
+                <li>
+                    <a class="nw-doc" href="/approval/?open_doc={{ doc.id }}" title="{{ doc.title }}">
+                        <span class="nw-doc-type">{{ doc.doc_type }}</span>
+                        <span class="nw-doc-main">
+                            <b>{{ doc.title }}</b>
+                            <em>{{ doc.drafter }}{% if doc.date %} · {{ doc.date }}{% endif %}</em>
+                        </span>
+                        <span class="nw-doc-stage">{{ doc.stage }}</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if pending > docs|length %}
+            <a class="nw-more" href="/approval" style="display:inline-block;">외 {{ pending - docs|length }}건 더 보기 →</a>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {# ── 그 밖의 처리 대기 ── #}
+        <section aria-label="처리 대기 항목">
+            <div class="nw-side-title">처리 대기 항목</div>
+            <div class="nw-rows">
+                <a href="/school/tasks" class="nw-row tone-warn {{ 'has-count' if (data.board_new | default(0)) > 0 }}" style="--tone:#e08a00;">
+                    <span class="nw-row-icon"><i class="fa-solid fa-school"></i></span>
+                    <span><span class="nw-row-label">학교업무</span><span class="nw-row-sub">접수된 요청</span></span>
+                    <span class="nw-pill">{{ data.board_new | default(0) }}</span>
+                </a>
+
+                <a href="/document/admin" class="nw-row {{ 'has-count' if (data.cert_wait | default(0)) > 0 }}" style="--tone:#7c3aed;">
+                    <span class="nw-row-icon"><i class="fa-solid fa-id-card"></i></span>
+                    <span><span class="nw-row-label">증명서 발급</span><span class="nw-row-sub">발급 대기</span></span>
+                    <span class="nw-pill">{{ data.cert_wait | default(0) }}</span>
+                </a>
+
+                <a href="/verified-contract/admin" class="nw-row {{ 'has-count' if (data.contract_miss | default(0)) > 0 }}" style="--tone:#0f9d8a;">
+                    <span class="nw-row-icon"><i class="fa-solid fa-file-signature"></i></span>
+                    <span><span class="nw-row-label">인증전자계약</span><span class="nw-row-sub">서명 미완료</span></span>
+                    <span class="nw-pill">{{ data.contract_miss | default(0) }}</span>
+                </a>
+
+                <a href="/expense" class="nw-row {{ 'has-count' if (data.expense_wait | default(0)) > 0 }}" style="--tone:#e0527a;">
+                    <span class="nw-row-icon"><i class="fa-solid fa-receipt"></i></span>
+                    <span><span class="nw-row-label">지출결의</span><span class="nw-row-sub">처리 대기</span></span>
+                    <span class="nw-pill">{{ data.expense_wait | default(0) }}</span>
+                </a>
             </div>
-            <span class="card-label">학교업무</span>
-            <span class="card-sub">접수 <span class="count-normal">{{ data.board_new | default(0) }}</span>건</span>
-        </a>
-        
-        <a href="/document/admin" class="design-card">
-            {% if (data.cert_wait | default(0)) > 0 %}<div class="noti-badge">WAIT</div>{% endif %}
-            <div class="card-icon"><i class="fa-solid fa-id-card"></i></div>
-            <span class="card-label">증명서발급</span>
-            <span class="card-sub">대기 <span class="count-highlight">{{ data.cert_wait | default(0) }}</span>건</span>
-        </a>
-        
-        <a href="/verified-contract/admin" class="design-card">
-            <div class="card-icon" style="background: linear-gradient(135deg, #3b82f6, #60a5fa); -webkit-background-clip: text;">
-                <i class="fa-solid fa-file-signature"></i>
-            </div>
-            <span class="card-label">인증전자계약</span>
-            <span class="card-sub">미완료 <span class="count-highlight">{{ data.contract_miss | default(0) }}</span>건</span>
-        </a>
-        
-        <a href="/expense" class="design-card">
-            {% if (data.expense_wait | default(0)) > 0 %}<div class="noti-badge">WAIT</div>{% endif %}
-            <div class="card-icon" style="background: linear-gradient(135deg, #0f766e, #14b8a6); -webkit-background-clip: text;">
-                <i class="fa-solid fa-receipt"></i>
-            </div>
-            <span class="card-label">지출결의</span>
-            <span class="card-sub">대기 <span class="count-normal">{{ data.expense_wait | default(0) }}</span>건</span>
-        </a>
+        </section>
     </div>
 </div>

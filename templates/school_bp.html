@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 
 {% block body_class %}{% if view_type == 'detail' %}school-detail-page{% endif %}{% endblock %}
+{% block site_footer %}{# 센터장 업무공간(detail)은 자체 저작권 글귀(.cw-foot)가 있어 공통 글귀를 빼고, 목록 화면에만 넣는다 #}{% if view_type != 'detail' %}{{ super() }}{% endif %}{% endblock %}
+
+{% block extra_css %}{% if view_type == 'detail' %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/center_workspace.css', v='20261212-3') }}">
+{% endif %}{% endblock %}
 
 {% block content %}
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -30,9 +36,7 @@
 
     /* 전체 배경 및 폰트 설정 */
     .dashboard-container { padding: 20px 0; background-color: transparent; color: var(--school-text); letter-spacing: -0.02em; position: relative; z-index: 2; }
-    /* 센터장 전용 업무공간 상세 화면의 최상단 누적 여백을 40% 줄인다. */
-    .school-detail-page .main-content { padding-top: 8.4px; }
-    .school-detail-page .content-container { padding-top: 12.6px; }
+    /* 센터장 전용 업무공간 상세 화면의 맨 위 여백은 인트라넷 메인화면과 같게 base 의 공통 값(20px + 30px)을 그대로 쓴다. */
     .dashboard-container.school-detail-spacing { padding-top: 8.4px; padding-bottom: 10px; }
     .dashboard-container.school-detail-spacing .school-container { padding-top: 10.5px; padding-bottom: 12.5px; }
     .dashboard-container.school-detail-spacing .school-workspace-shell { padding-top: 13px; padding-bottom: 12px; }
@@ -889,8 +893,8 @@
         .school-detail-page .menu-item { width: 38px; height: 38px; padding: 0; justify-content: center; gap: 0; border-radius: 9px; font-size: 0; box-sizing: border-box; }
         .school-detail-page .menu-item i { font-size: .95rem; }
         .school-detail-page .user-section { display: none; }
-        .school-detail-page .main-content { padding-top: 0; overflow-x: hidden; }
-        .school-detail-page .content-container { padding: 4.8px 10px 24px !important; overflow-x: hidden; }
+        .school-detail-page .main-content { overflow-x: hidden; }
+        .school-detail-page .content-container { padding-right: 10px !important; padding-bottom: 24px !important; padding-left: 10px !important; overflow-x: hidden; }
         .dashboard-container.school-detail-spacing { padding: 0; }
         .dashboard-container.school-detail-spacing .school-container { min-height: 0; padding: 0; }
 
@@ -1064,7 +1068,7 @@
                         {% for s in schools %}
                         <tr class="main-row" style="{{ 'background-color: rgba(0,0,0,0.03); opacity: 0.7;' if s.is_active == 0 else '' }}" 
                             data-school-id="{{ s.id }}"
-                            onclick="window.location.href='{{ url_for('school.school_detail', school_key=s.access_key) }}'"
+                            onclick="openSchoolWorkspace(event, '{{ url_for('school.school_detail', school_key=s.access_key) }}', '{{ s.access_key }}')"
                             data-year="{{ s.year }}"
                             data-name="{{ s.school_name }}"
                             data-contract-subject="{{ s.contract_subject }}"
@@ -1233,114 +1237,300 @@
 
         {% elif view_type == 'detail' %}
         
-        {% set active_cat = namespace(name='게시판') %}
+        {% set active_cat = namespace(name='게시판', icon='fa-list-ul') %}
         {% for cat in school_categories %}
             {% if cat.id|string == category|string %}
                 {% set active_cat.name = cat.name %}
+                {% set active_cat.icon = cat.icon %}
             {% endif %}
         {% endfor %}
 
-        <div class="school-top-banner">
-            <div class="school-top-icon" aria-hidden="true">
-                <img src="{{ url_for('static', filename='logo_mark.png') }}" alt="사단법인 새담청소년교육문화원">
-            </div>
-            <div class="school-top-content">
-                <span class="school-top-eyebrow"><i class="fa-solid fa-building-columns"></i>사단법인 새담청소년교육문화원</span>
-                <h2 class="school-top-title">{{ school.school_name }} 센터장 전용 업무공간</h2>
-                <div class="school-top-meta">
-                    <span><i class="fa-solid fa-location-dot"></i>{{ school.school_address or school.office_location or '학교 주소 미등록' }}</span>
-                    <span><i class="fa-solid fa-book-open"></i>계약과목 {{ school.contract_subject or '미등록' }}</span>
-                    <span><i class="fa-solid fa-phone"></i>{{ school.school_phone or school.office_phone or '연락처 미등록' }}</span>
-                    <span><i class="fa-solid fa-envelope"></i>{{ school.school_email or '대표이메일 미등록' }}</span>
-                </div>
-            </div>
-            <div class="school-top-actions">
-                <div class="school-system-state" role="status"><span class="school-system-dot"></span><span>학교 시스템 준비 완료</span></div>
-            </div>
-        </div>
         <div class="school-toast-region" id="schoolToastRegion" aria-live="polite" aria-atomic="false"></div>
 
-        <div class="school-workspace-shell">
-            <aside class="school-left-rail">
-                <div class="school-profile-card">
-                    <div class="school-profile-main">
-                        <button type="button" class="school-profile-avatar" onclick="openMyInfoModal()" title="개인정보 설정" aria-label="개인정보 설정 열기">
-                            {% set login_profile_path = school_current_profile_path or current_user_profile_path or session.get('profile_path') %}
-                            {% set login_profile_icon = school_current_profile_icon or session.get('profile_icon') %}
-                            {% if login_profile_path %}
-                                <img src="{{ login_profile_path }}" alt="{{ current_user or session.get('user_name') }} 프로필">
-                            {% elif login_profile_icon %}
-                                <span class="school-profile-emoji" aria-label="등록한 프로필 아이콘">{{ login_profile_icon }}</span>
-                            {% else %}
-                                <i class="fa-solid fa-user-tie"></i>
-                            {% endif %}
-                        </button>
-                        <div class="school-profile-info">
-                            <div class="school-profile-name-row">
-                                <button type="button" class="school-profile-name" onclick="openMyInfoModal()" title="개인정보 설정">{{ current_user or session.get('user_name', '사용자') }}</button>
-                                <span class="user-point-badge js-current-user-points school-profile-point" title="내 보유 포인트">P0점</span>
-                            </div>
-                            <div class="school-profile-role-row">
-                                <div class="school-profile-role">{{ session.get('department', school.school_name) }} | {{ session.get('position', school.director_pos or '센터장') }}</div>
-                                <a class="school-profile-logout" href="{{ url_for('logout') }}" title="로그아웃" aria-label="로그아웃">
-                                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="school-profile-actions">
-                        <button type="button" class="school-profile-action-btn primary" onclick="recordAttendance('in')"><i class="fa-solid fa-right-to-bracket"></i> 출근</button>
-                        <button type="button" class="school-profile-action-btn" onclick="recordAttendance('out')"><i class="fa-solid fa-right-from-bracket"></i> 퇴근</button>
-                        <a class="school-profile-action-btn whiteboard" href="{{ url_for('memo.memo_board') }}" target="_blank" rel="noopener" onclick="return openSchoolCategoryWindow(event, this.href);" title="개인화이트보드 새 창 열기" aria-label="개인화이트보드 새 창 열기"><i class="fa-solid fa-chalkboard" style="font-size:1.1rem; color:var(--text-main);"></i></a>
-                    </div>
+        {# ───────── 센터장 전용 업무공간: 인트라넷 메인화면과 같은 디자인 ───────── #}
+        {% set ws = work_status %}
+        {% macro menu_url(cid) %}{{ url_for('school.school_detail', school_key=school.access_key, category=cid) }}{% endmacro %}
+        {% set waiting_url = menu_url(ws.boards.rows[0].id) if ws.boards.rows else menu_url('community') %}
+        {% set me_name = current_user or session.get('user_name', '사용자') %}
+        {% set me_photo = school_current_profile_path or current_user_profile_path or session.get('profile_path') %}
+        {% set me_icon = school_current_profile_icon or session.get('profile_icon') %}
+        {% set default_style = ['linear-gradient(135deg,#1b6ec2,#2aa5e0)', 'rgba(27,110,194,.7)'] %}
+        {% set active_style = category_styles.get(category, default_style) %}
+        {# 처음 화면(홈) ↔ 메뉴 화면: 메뉴 아이콘을 누르면 ?category=… 로 열려 아이콘이 작게 줄고 그 아래에 메뉴 화면이 나온다 #}
+        <div class="cw {{ 'cw-mode-menu' if menu_mode else 'cw-mode-home' }}{{ ' cw-view-embed' if embed_view else '' }}" id="cwRoot" style="--cw-board-g: {{ active_style[0] }};">
+
+            {# 상단 메인메뉴·통합검색 대신: 로고 + 사용자 + 로그아웃만 둔다 #}
+            <header class="cw-top">
+                <a class="cw-brand" href="{{ url_for('school.school_detail', school_key=school.access_key) }}" title="처음 화면">
+                    <img src="{{ url_for('static', filename='logo01.gif') }}" alt="사단법인 새담청소년교육문화원">
+                    <span>센터장 전용 업무공간</span>
+                </a>
+                <div class="cw-who">
+                    <button type="button" class="cw-me" onclick="openMyInfoModal()" title="개인정보 설정" aria-label="개인정보 설정 열기">
+                        <span class="cw-avatar">
+                            {% if me_photo %}<img src="{{ me_photo }}" alt="{{ me_name }} 프로필">
+                            {% elif me_icon %}<span aria-hidden="true">{{ me_icon }}</span>
+                            {% else %}<i class="fa-solid fa-user-tie"></i>{% endif %}
+                        </span>
+                        <span class="cw-me-text">
+                            <span class="cw-me-name">{{ me_name }}</span>
+                            <span class="cw-me-role">{{ session.get('department', school.school_name) }} | {{ session.get('position', school.director_pos or '센터장') }}</span>
+                        </span>
+                    </button>
+                    <span class="cw-pt" title="내 보유 포인트"><i class="fa-solid fa-coins" aria-hidden="true"></i><b class="js-current-user-points">P0점</b></span>
+                    <a class="cw-wb" href="{{ url_for('memo.memo_board') }}" target="_blank" rel="noopener" onclick="return openMemoWindow(event, this.href);" title="개인화이트보드 열기" aria-label="개인화이트보드 열기"><i class="fa-solid fa-chalkboard"></i></a>
                 </div>
+            </header>
 
-                <div class="memo-section school-calendar-card" style="padding: 20px; display: flex; flex-direction: column; min-height: 0;">
-                    <div class="school-weekly-summary-header">
-                        <i class="fa-solid fa-list-check" style="color:var(--school-blue);"></i> 나의 주간 업무 요약
+            {# ───────── 1. 히어로: 인사 · 출퇴근 · 오늘 요약 + 그래픽 ───────── #}
+            <section class="cw-hero">
+                <div class="cw-copy">
+                    <span class="cw-date"><i class="fa-regular fa-calendar"></i><span id="cwDate">&nbsp;</span></span>
+                    <h1 class="cw-title"><i class="fa-solid fa-layer-group cw-title-ico" aria-hidden="true"></i><span class="cw-title-txt"><span id="cwGreeting">안녕하세요</span>, {{ me_name }}님 <em>새담 업무공간</em>입니다</span></h1>
+                    {% set lead_parts = [] %}
+                    {% if ws.notices.count %}{% set _ = lead_parts.append(('확인 안 한 본부공지', ws.notices.count)) %}{% endif %}
+                    {% if ws.boards.waiting %}{% set _ = lead_parts.append(('처리 중인 접수', ws.boards.waiting)) %}{% endif %}
+                    {% if ws.team_review %}{% set _ = lead_parts.append(('팀장 확인 대기', ws.team_review)) %}{% endif %}
+                    {% if today_task_count %}{% set _ = lead_parts.append(('오늘 내 일정', today_task_count)) %}{% endif %}
+                    <p class="cw-lead" id="cwLead">
+                        {% if lead_parts %}오늘 확인할 업무가 있어요 —
+                            {% for label, n in lead_parts %}{% if not loop.first %} · {% endif %}{{ label }} <b>{{ n }}건</b>{% endfor %}
+                        {% else %}급한 업무가 없어요. 아래 메뉴에서 필요한 업무를 골라 주세요.{% endif %}
+                    </p>
+
+                    <div class="cw-actions">
+                        <button type="button" class="cw-btn is-primary" onclick="recordAttendance('in')"><i class="fa-solid fa-right-to-bracket"></i> 출근하기</button>
+                        <button type="button" class="cw-btn" onclick="recordAttendance('out')"><i class="fa-solid fa-right-from-bracket"></i> 퇴근하기</button>
+                        <a class="cw-btn is-plain" href="{{ url_for('logout') }}"><i class="fa-solid fa-power-off"></i> 로그아웃</a>
                     </div>
 
-                    <div class="school-weekly-summary-list">
-                        <div class="school-weekly-summary-box">
-                            {% if weekly_task_groups %}
-                                {% for group in weekly_task_groups %}
-                                <div class="school-weekly-day">
-                                    <div class="school-weekly-date">
-                                        <div class="school-weekly-date-number">{{ group.date_label }}</div>
-                                        <div class="school-weekly-date-day">{{ group.day_name }}</div>
-                                    </div>
-                                    <div class="school-weekly-events">
-                                        {% for event in group.events %}
-                                        <div class="school-weekly-event" title="{{ event.category }}{% if event.title %} · {{ event.title }}{% endif %}{% if event.time %} ({{ event.time }}){% endif %}">
-                                            <span class="school-weekly-category" style="background:{{ event.color }};">{{ event.category }}</span>
-                                            {% if event.title %}<span class="school-weekly-title">{{ event.title }}</span>{% endif %}
-                                            {% if event.time %}<span class="school-weekly-time">{{ event.time }}</span>{% endif %}
-                                        </div>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            {% else %}
-                                <div class="school-weekly-empty">예정된 업무가 없습니다.</div>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <div class="school-calendar-link-wrap">
-                        <a href="{{ url_for('school.full_calendar') }}" class="btn btn-primary" style="display: flex; justify-content: center; align-items: center; width: 100%; padding: 12px; border-radius: 8px; font-size: 0.95rem; text-decoration: none; box-sizing: border-box; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                            <i class="fas fa-calendar-alt" style="margin-right: 8px;"></i> 전사 메인 달력 보기
+                    <div class="cw-stats">
+                        <a class="cw-st{% if today_task_count %} is-hot{% endif %}" href="#cwWeek" style="--c:#1b6ec2;">
+                            <span class="cw-st-ico"><i class="fa-regular fa-calendar-check"></i></span>
+                            <span class="cw-st-body"><span class="cw-st-num">{{ today_task_count }}<small>건</small></span><span class="cw-st-lab">오늘 내 일정</span></span>
+                        </a>
+                        {% if ws.has_community %}
+                        <a class="cw-st{% if ws.notices.count %} is-hot{% endif %}" href="{{ menu_url('community') }}" style="--c:#ef4b4b;">
+                            <span class="cw-st-ico"><i class="fa-solid fa-bullhorn"></i></span>
+                            <span class="cw-st-body"><span class="cw-st-num">{{ ws.notices.count }}<small>건</small></span><span class="cw-st-lab">확인할 본부공지</span></span>
+                        </a>
+                        {% endif %}
+                        <a class="cw-st{% if ws.boards.waiting %} is-hot{% endif %}" href="{{ waiting_url }}" style="--c:#f5a524;">
+                            <span class="cw-st-ico"><i class="fa-solid fa-hourglass-half"></i></span>
+                            <span class="cw-st-body"><span class="cw-st-num">{{ ws.boards.waiting }}<small>건</small></span><span class="cw-st-lab">처리 중인 접수</span></span>
+                        </a>
+                        <a class="cw-st" id="cwChipUnread" href="#cwChat" style="--c:#2fa56a;">
+                            <span class="cw-st-ico"><i class="fa-regular fa-comment-dots"></i></span>
+                            <span class="cw-st-body"><span class="cw-st-num"><span id="cwUnread">0</span><small>건</small></span><span class="cw-st-lab">안 읽은 메시지</span></span>
                         </a>
                     </div>
                 </div>
-            </aside>
 
-            <main class="school-main-rail">
+                <div class="cw-art" aria-hidden="true">
+                    <svg class="cw-bg" viewBox="0 0 500 330" fill="none">
+                        <defs>
+                            <linearGradient id="cwg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ebff"/><stop offset="1" stop-color="#e9f8e1"/></linearGradient>
+                            <linearGradient id="cwg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b6ec2"/><stop offset="1" stop-color="#2aa5e0"/></linearGradient>
+                            <pattern id="cwdots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.7" fill="#b8d3f2"/></pattern>
+                        </defs>
+                        <circle cx="260" cy="170" r="140" fill="url(#cwg1)"/>
+                        <circle cx="260" cy="170" r="168" stroke="#c9dff7" stroke-width="1.6" stroke-dasharray="2 10" stroke-linecap="round"/>
+                        <path d="M372 70c30 5 54 29 58 60 3 30-16 54-46 61-26 6-56-7-65-33-10-32 20-94 53-88z" fill="#fff4cf" opacity=".9"/>
+                        <rect x="22" y="44" width="98" height="98" fill="url(#cwdots)"/>
+                        <rect x="388" y="222" width="84" height="84" fill="url(#cwdots)"/>
+                        <circle cx="430" cy="56" r="13" fill="#8fd16a"/>
+                        <circle cx="62" cy="268" r="9" fill="#2aa5e0"/>
+                        <circle cx="468" cy="168" r="7" fill="#ffd36b"/>
+                        <path d="M104 196l6 13 13 6-13 6-6 13-6-13-13-6 13-6z" fill="#ffd36b"/>
+                        <path d="M402 280l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="url(#cwg2)" opacity=".85"/>
+                    </svg>
+                    <div class="cw-logo"><div class="cw-lf"><img src="{{ url_for('static', filename='logo01.gif') }}" alt=""></div></div>
+                    <i class="cw-sp" style="--x:23%; --y:28%; --s:16px; --c:#ffd36b; --dl:0s;"></i>
+                    <i class="cw-sp" style="--x:72%; --y:22%; --s:13px; --c:#2aa5e0; --dl:.35s;"></i>
+                    <i class="cw-sp" style="--x:82%; --y:54%; --s:18px; --c:#ff9ec0; --dl:.7s;"></i>
+                    <i class="cw-sp" style="--x:30%; --y:76%; --s:14px; --c:#8fd16a; --dl:.5s;"></i>
+                    <i class="cw-sp" style="--x:64%; --y:80%; --s:17px; --c:#ffd36b; --dl:.15s;"></i>
+                    <i class="cw-sp" style="--x:48%; --y:19%; --s:11px; --c:#ff9ec0; --dl:.9s;"></i>
+                    <i class="cw-sp" style="--x:15%; --y:54%; --s:12px; --c:#2aa5e0; --dl:1.1s;"></i>
+                    <span class="cw-fb" style="--c:#1b6ec2; left:3%; top:15%;"><i class="fa-regular fa-calendar-check"></i></span>
+                    <span class="cw-fb" style="--c:#f5a524; right:8%; top:4%; --dl:-1.2s;"><i class="fa-solid fa-bell"></i></span>
+                    <span class="cw-fb sm" style="--c:#2fa56a; right:0; top:46%; --dl:-2.4s;"><i class="fa-regular fa-comment-dots"></i></span>
+                    <span class="cw-fb sm" style="--c:#8b5cf6; left:0; bottom:20%; --dl:-.6s;"><i class="fa-solid fa-clipboard-check"></i></span>
+                </div>
+            </section>
+
+            {# ───────── 2. 가운데 아이콘 메뉴: 센터장이 쓸 수 있는 업무만 ───────── #}
+            {% set qm_total = school_categories|length + 5 %}
+            {% set home_url = url_for('school.school_detail', school_key=school.access_key) %}
+            <nav class="cw-qm" aria-label="센터장 업무 메뉴" style="--cols:{{ qm_total if qm_total <= 9 else ((qm_total + 1) // 2) }}; --n:{{ qm_total }};">
+                <a class="cw-qm-item cw-qm-home{% if not menu_mode %} is-active{% endif %}" href="{{ home_url }}" data-qm="home" data-nav="1" title="처음 화면으로" style="--g:linear-gradient(135deg,#1b6ec2,#2aa5e0); --s:rgba(27,110,194,.7);"><span class="cw-qm-ico"><i class="fa-solid fa-house"></i></span>처음 화면</a>
+                {% for cat in school_categories %}
+                {% set st = category_styles.get(cat.id, default_style) %}
+                {% if cat.id == 'expense' %}{% set cat_url = url_for('school.school_detail', school_key=school.access_key, view='expense') %}
+                {% else %}{% set cat_url = cat.url if cat.url|default('') else url_for('school.school_detail', school_key=school.access_key, category=cat.id) %}{% endif %}
+                {% set is_cur = (embed_view == 'expense') if cat.id == 'expense' else (menu_mode and not embed_view and cat.id|string == category|string) %}
+                <a class="cw-qm-item{% if is_cur %} is-active{% endif %}" href="{{ cat_url }}" data-qm="{{ cat.id }}"{% if cat.id == 'expense' or (not cat.new_window|default(false) and not cat.url|default('')) %} data-nav="1"{% elif cat.new_window|default(false) %} target="_blank" rel="noopener" onclick="return openSchoolCategoryWindow(event, this.href);"{% endif %} style="--g:{{ st[0] }}; --s:{{ st[1] }};">
+                    <span class="cw-qm-ico"><i class="fa-solid {{ cat.icon }}"></i>
+                        {% if cat.id == 'community' and ws.notices.count %}<span class="cw-qm-badge" title="확인하지 않은 본부공지">{{ ws.notices.count }}</span>
+                        {% elif cat.id == 'team_review' and ws.team_review %}<span class="cw-qm-badge" title="팀장 확인 대기">{{ ws.team_review }}</span>{% endif %}
+                    </span>
+                    <span class="cw-qm-label">{{ cat.name }}</span>
+                </a>
+                {% endfor %}
+                <a class="cw-qm-item{% if embed_view == 'calendar' %} is-active{% endif %}" data-qm="calendar" data-nav="1" href="{{ url_for('school.school_detail', school_key=school.access_key, view='calendar') }}" style="--g:linear-gradient(135deg,#0ea5e9,#7dd3fc); --s:rgba(14,165,233,.7);"><span class="cw-qm-ico"><i class="fa-solid fa-calendar-days"></i></span>학교일정표</a>
+                <a class="cw-qm-item{% if embed_view == 'gallery' %} is-active{% endif %}" data-qm="gallery" data-nav="1" href="{{ url_for('school.school_detail', school_key=school.access_key, view='gallery') }}" style="--g:linear-gradient(135deg,#ec4899,#f9a8d4); --s:rgba(236,72,153,.7);"><span class="cw-qm-ico"><i class="fa-solid fa-images"></i></span>학교갤러리</a>
+                <a class="cw-qm-item" data-qm="whiteboard" href="{{ url_for('memo.memo_board') }}" target="_blank" rel="noopener" onclick="return openMemoWindow(event, this.href);" style="--g:linear-gradient(135deg,#14b8a6,#99f6e4); --s:rgba(20,184,166,.7);"><span class="cw-qm-ico"><i class="fa-solid fa-chalkboard"></i></span>개인화이트보드</a>
+                <button type="button" class="cw-qm-item" data-qm="myinfo" onclick="openMyInfoModal()" style="--g:linear-gradient(135deg,#64748b,#cbd5e1); --s:rgba(100,116,139,.6);"><span class="cw-qm-ico"><i class="fa-solid fa-user-gear"></i></span>내 정보</button>
+            </nav>
+
+            {# ───────── 홈 화면: 인트라넷 메인과 같은 구성(메뉴를 고르면 이 부분은 사라지고 고른 메뉴 화면이 나온다) ───────── #}
+            <div class="cw-home">
+
+                {# 3. 본부공지사항 | 이번 주 일정 #}
+                <div class="cw-grid cw-g-a">
+                    <section class="cw-sec" id="cwNotice">
+                        <header class="cw-sh">
+                            <div class="cw-sh-title">
+                                <span class="cw-sh-ico" style="--g:linear-gradient(135deg,#ef4b4b,#ff8a7a); --s:rgba(239,75,75,.7);"><i class="fa-solid fa-bullhorn"></i></span>
+                                <div><h2>본부공지사항</h2><span class="cw-sh-sub">아직 확인하지 않은 글에는 N 표시가 붙어요</span></div>
+                            </div>
+                            {% if ws.has_community %}<a class="cw-more" href="{{ menu_url('community') }}">더보기 <i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+                        </header>
+                        {% if ws.notices['latest'] %}
+                        <ul class="cw-list">
+                            {% for n in ws.notices['latest'] %}
+                            <li><a class="cw-li" href="{{ menu_url('community') }}" title="{{ n.title }}">
+                                <span class="cw-li-title">{% if n.unconfirmed %}<span class="cw-n">N</span>{% endif %}<span>{{ n.title }}</span></span>
+                                <span class="cw-li-meta">{{ n.date }}</span>
+                            </a></li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="cw-empty"><i class="fa-regular fa-bell-slash"></i> 등록된 본부공지가 없어요.</div>
+                        {% endif %}
+                    </section>
+
+                    <section class="cw-sec" id="cwWeek">
+                        <header class="cw-sh">
+                            <div class="cw-sh-title">
+                                <span class="cw-sh-ico"><i class="fa-solid fa-calendar-week"></i></span>
+                                <div><h2>이번 주 일정</h2><span class="cw-sh-sub">{{ ws.week.range }} · 우리 학교 일정과 내 일정</span></div>
+                            </div>
+                            <a class="cw-more" href="{{ url_for('school.school_detail', school_key=school.access_key, view='calendar') }}">학교일정표 <i class="fa-solid fa-arrow-right"></i></a>
+                        </header>
+                        <div class="cw-wk-scroll">
+                            <div class="cw-wk">
+                                {% for day in ws.week.days %}
+                                <div class="cw-wk-day{% if day.is_today %} is-today{% endif %}{% if day.is_past %} is-past{% endif %}{% if day.is_sat %} is-sat{% endif %}{% if day.is_sun %} is-sun{% endif %}">
+                                    <div class="cw-wk-head"><span class="cw-wk-dow">{{ day.dow }}</span><span class="cw-wk-num">{{ day.num }}</span></div>
+                                    <div class="cw-wk-evs">
+                                        {% for ev in day.events %}
+                                        <div class="cw-wk-ev" style="--ev:{{ ev.color }};" title="{{ ev.title }}{% if ev.note %} · {{ ev.note }}{% endif %}{% if ev.time %} ({{ ev.time }}){% endif %}">
+                                            <span class="cw-wk-title">{{ ev.title }}</span>
+                                            {% if ev.time %}<span class="cw-wk-time">{{ ev.time }}</span>{% endif %}
+                                        </div>
+                                        {% endfor %}
+                                        {% if day.more %}<span class="cw-wk-more">+{{ day.more }}건 더</span>{% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                {# 4. 사내메신저 | 바로가기 | 학교갤러리 (한 줄에 3칸) #}
+                <div class="cw-grid cw-g-c">
+                    <section class="cw-sec" id="cwChat">
+                        <div class="school-chat-card">
+                            {% include 'chat_widget.html' %}
+                        </div>
+                    </section>
+
+                    <section class="cw-sec" id="cwLinks">
+                        <div class="school-link-card">
+                            {% set can_manage_weblinks = can_register_center_weblinks|default(false) %}
+                            <header class="cw-sh">
+                                <div class="cw-sh-title">
+                                    <span class="cw-sh-ico" style="--g:linear-gradient(135deg,#06b6d4,#67e8f9); --s:rgba(6,182,212,.7);"><i class="fa-solid fa-link"></i></span>
+                                    <div><h2>바로가기</h2><span class="cw-sh-sub">Web / File Link</span></div>
+                                </div>
+                                {% if can_manage_weblinks %}
+                                <button type="button" class="cw-ic-btn" onclick="document.getElementById('weblinkModal').style.display='block'" title="링크 추가" aria-label="링크 추가"><i class="fa-solid fa-plus"></i></button>
+                                {% endif %}
+                            </header>
+                            <div id="school-weblink-container" class="school-link-grid">
+                                {% for link in weblinks %}
+                                {% set weblink_target = url_for('school.serve_center_weblink_file', link_id=link.id) if link.type == 'file' else link.url %}
+                                <div class="school-link-item" data-id="{{ link.id }}" onclick="window.open('{{ weblink_target }}', '_blank')" title="{{ link.title }}">
+                                    {% if link.can_delete %}
+                                    <button type="button" class="school-link-delete" onclick="event.stopPropagation(); deleteWebLink({{ link.id }});" title="삭제"><i class="fa-solid fa-xmark"></i></button>
+                                    {% endif %}
+
+                                    <span class="school-link-ico">
+                                        {% if link.favicon_url == 'FILE' %}
+                                            <i class="fa-solid fa-file-arrow-down"></i>
+                                        {% else %}
+                                            <img src="{{ link.favicon_url }}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><i class="fa-solid fa-globe" style="display:none;"></i>
+                                        {% endif %}
+                                    </span>
+                                    <span class="school-link-title">{{ link.title[:6] }}{% if link.title|length > 6 %}…{% endif %}</span>
+                                </div>
+                                {% else %}
+                                <div class="school-link-empty">등록된 링크가 없습니다.</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="cw-sec" id="cwGallery">
+                        <header class="cw-sh">
+                            <div class="cw-sh-title">
+                                <span class="cw-sh-ico" style="--g:linear-gradient(135deg,#ec4899,#f9a8d4); --s:rgba(236,72,153,.7);"><i class="fa-solid fa-images"></i></span>
+                                <div><h2>학교갤러리</h2><span class="cw-sh-sub">모든 센터가 함께 쓰는 사진첩</span></div>
+                            </div>
+                            <div class="cw-sh-tools">
+                                <button type="button" class="cw-ic-btn" onclick="location.reload()" title="새로고침" aria-label="새로고침"><i class="fa-solid fa-rotate-right"></i></button>
+                                <button type="button" class="cw-ic-btn" onclick="location.href='{{ url_for('school.school_detail', school_key=school.access_key, view='gallery') }}'" title="사진 추가" aria-label="사진 추가"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </header>
+                        {% if gallery_preview_items %}
+                        <div class="cw-gl-grid">
+                            {% for item in gallery_preview_items[:4] %}
+                            <a class="cw-gl-tile" href="{{ url_for('school.school_detail', school_key=school.access_key, view='gallery', post_id=item.id) }}" title="{{ item.title }}">
+                                {% if item.thumb_name %}
+                                <img src="{{ url_for('gall2.school_gallery_serve_thumb', school_key=school.access_key, filename=item.thumb_name) }}" alt="{{ item.title }}" loading="lazy">
+                                {% else %}
+                                <span class="cw-gl-fallback"><i class="fa-regular fa-image"></i></span>
+                                {% endif %}
+                                {% if loop.first %}<span class="cw-gl-new">NEW</span>{% endif %}
+                                <span class="cw-gl-cap">{{ item.title }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="cw-gl-empty"><i class="fa-regular fa-images"></i><div>등록된 학교갤러리 사진이 없습니다.</div></div>
+                        {% endif %}
+                    </section>
+                </div>
+            </div>
+
+            {# ───────── 메뉴 화면: 고른 메뉴의 글 목록·읽기·글쓰기(홈에서는 숨김) ───────── #}
+            {# 학교일정표·지출결의서·학교갤러리: 메뉴 아이콘 아래 화면 안에 그 화면을 끼워 넣는다(상단바 등은 base.html이 감춘다) #}
+            {% if embed_view %}
+            <section class="cw-embed-sec" id="cwEmbed">
+                <iframe id="cwFrame" name="cwFrame" title="{{ {'calendar': '학교일정표', 'gallery': '학교갤러리', 'expense': '지출결의서'}[embed_view] }}"
+                        src="{% if embed_view == 'calendar' %}{{ url_for('school.full_calendar') }}{% elif embed_view == 'gallery' %}{{ url_for('gall2.school_gallery', school_key=school.access_key, post_id=gallery_post_id) if gallery_post_id else url_for('gall2.school_gallery', school_key=school.access_key) }}{% else %}{{ url_for('expense.submit_expense_center') }}{% endif %}"
+                        scrolling="no" loading="eager"></iframe>
+            </section>
+            {% endif %}
+            <section class="cw-board-sec" id="cwBoard">
+            <div class="school-main-rail">
                 <div class="board-section">
                 <div id="boardListView">
                     <div class="board-list-header">
-                        <h2><i class="fas fa-list-ul"></i> {{ active_cat.name }}</h2>
+                        <h2><i class="fa-solid {{ active_cat.icon }}"></i> {{ active_cat.name }}</h2>
                         <div class="board-list-actions">
-                            <button type="button" class="btn board-menu-btn" onclick="$('#boardDropdownMenu').slideToggle(250);"><i class="fas fa-bars"></i> 게시판 메뉴</button>
                             {% if can_delete_current_board %}
                             <button class="btn btn-danger" onclick="submitMultiDelete()">선택삭제</button>
                             {% endif %}
@@ -1353,17 +1543,6 @@
                         </div>
                     </div>
 
-                    <div id="boardDropdownMenu">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                            {% for cat in school_categories %}
-                            {% set category_url = cat.url if cat.url|default('') else url_for('school.school_detail', school_key=school.access_key, category=cat.id) %}
-                            <a href="{{ category_url }}"{% if cat.new_window|default(false) %} target="_blank" rel="noopener" onclick="return openSchoolCategoryWindow(event, this.href);"{% endif %} style="display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 8px; text-decoration: none; color: var(--school-text); background: var(--school-soft); font-size: 0.85rem; font-weight: 700; transition: 0.2s;">
-                                <i class="fas {{ cat.icon }}" style="color: var(--school-blue); width: 24px; text-align: center; font-size: 1.1rem;"></i>
-                                {{ cat.name }}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
                     
                     <form id="multiDeleteForm" action="{{ url_for('school.delete_multi') }}" method="POST">
                         <input type="hidden" name="school_id" value="{{ school.id }}">
@@ -1471,7 +1650,7 @@
                 </div>
 
                 <div id="boardReadView" class="board-modal-shell" style="display:none;" aria-hidden="true">
-                    <section class="board-modal-panel board-read-modal-panel" role="dialog" aria-modal="true" aria-labelledby="readTitle" tabindex="-1">
+                    <section class="board-modal-panel board-read-modal-panel" role="region" aria-labelledby="readTitle" tabindex="-1">
                     <button type="button" class="board-modal-close" onclick="showBoardList()" title="닫기" aria-label="게시물 닫기"><i class="fa-solid fa-xmark"></i></button>
                     <div class="read-card">
                         <div class="read-header">
@@ -1528,7 +1707,7 @@
                 </div>
 
                 <div id="boardWriteView" class="board-modal-shell" style="display:none;" aria-hidden="true">
-    <section class="board-modal-panel board-write-modal-panel" role="dialog" aria-modal="true" aria-labelledby="postFormTitle">
+    <section class="board-modal-panel board-write-modal-panel" role="region" aria-labelledby="postFormTitle">
                     <button type="button" class="board-modal-close" onclick="showBoardList()" title="닫기" aria-label="글쓰기 닫기"><i class="fa-solid fa-xmark"></i></button>
                     <div class="board-write-modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--school-navy); padding-bottom: 15px;">
                         <h2 id="postFormTitle" style="margin:0; color:var(--school-navy); font-size: 1.5rem; font-weight:800;"><i class="fas fa-pen-nib" style="color:var(--school-blue);"></i> 글쓰기</h2>
@@ -1580,97 +1759,142 @@
                     </section>
                 </div>
                 </div>
-
-                <div class="school-link-card">
-                    {% set can_manage_weblinks = can_register_center_weblinks|default(false) %}
-                    <div class="school-link-header">
-                        <span><i class="fas fa-link" style="color: var(--school-blue); margin-right: 5px;"></i> Web / File Link</span>
-                        {% if can_manage_weblinks %}
-                        <button type="button" class="school-link-add" onclick="document.getElementById('weblinkModal').style.display='block'" title="링크 추가">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
-                        {% endif %}
-                    </div>
-                    <div id="school-weblink-container" class="school-link-grid">
-                        {% for link in weblinks %}
-                        {% set weblink_target = url_for('school.serve_center_weblink_file', link_id=link.id) if link.type == 'file' else link.url %}
-                        <div class="school-link-item" data-id="{{ link.id }}" onclick="window.open('{{ weblink_target }}', '_blank')" title="{{ link.title }}">
-                            {% if link.can_delete %}
-                            <button type="button" class="school-link-delete" onclick="event.stopPropagation(); deleteWebLink({{ link.id }});" title="삭제"><i class="fa-solid fa-xmark"></i></button>
-                            {% endif %}
-
-                            {% if link.favicon_url == 'FILE' %}
-                                <div class="school-link-icon-img" style="color:var(--school-blue);"><i class="fa-solid fa-file-arrow-down"></i></div>
-                            {% else %}
-                                <img src="{{ link.favicon_url }}" alt="icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width:16px; height:16px; border-radius:4px; object-fit:cover;">
-                                <div class="school-link-icon-img" style="display:none; color:var(--school-blue);"><i class="fa-solid fa-globe"></i></div>
-                            {% endif %}
-
-                            <span class="school-link-title">{{ link.title[:4] }}{% if link.title|length >= 5 %}..{% endif %}</span>
-                        </div>
-                        {% else %}
-                        <div class="school-link-empty">등록된 링크가 없습니다.</div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </main>
-
-            <aside class="school-side-rail">
-                <div class="school-chat-card">
-                    {% with hide_chat_title_icon = true %}
-                        {% include 'chat_widget.html' %}
-                    {% endwith %}
-                </div>
-
-                <div class="widget-card gallery-widget company-gallery-card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--school-border); padding-bottom: 10px;">
-                        <h3 style="margin: 0; font-size: 1.05rem; color: var(--school-navy); font-weight: 800; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-images" style="color: var(--school-blue);"></i> 학교갤러리
-                        </h3>
-                        <div style="display: flex; gap: 8px;">
-                            <button type="button" class="gallery-action-btn" onclick="location.reload()" title="새로고침">
-                                <i class="fa-solid fa-rotate-right"></i>
-                            </button>
-                            <button type="button" class="gallery-action-btn" onclick="location.href='{{ url_for('gall2.school_gallery', school_key=school.access_key) }}'" title="사진 추가">
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
-                        </div>
-                    </div>
-                    {% if gallery_preview_items %}
-                    <div class="company-gallery-list">
-                        {% for item in gallery_preview_items %}
-                        <div class="company-gallery-item" onclick="location.href='{{ url_for('gall2.school_gallery', school_key=school.access_key, post_id=item.id) }}'">
-                            {% if item.thumb_name %}
-                            <img class="company-gallery-thumb" src="{{ url_for('gall2.school_gallery_serve_thumb', school_key=school.access_key, filename=item.thumb_name) }}" alt="{{ item.title }}" loading="lazy">
-                            {% else %}
-                            <div class="company-gallery-thumb fallback"><i class="fa-regular fa-image"></i></div>
-                            {% endif %}
-                            <div style="min-width: 0;">
-                                <div class="company-gallery-title">
-                                    {% if loop.first %}<span style="color: #ef4444; font-size: 0.65rem; font-weight: 900; margin-right: 5px; animation: blinkNew 1.5s infinite;">new</span>{% endif %}
-                                    {{ item.title }}
-                                </div>
-                                <div class="company-gallery-meta">{{ item.created_at[:10] if item.created_at else '' }} · 사진 {{ item.photo_count or 0 }}장</div>
-                            </div>
-                
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="company-gallery-empty">
-                        <i class="fa-regular fa-images" style="font-size: 2.3rem; color: var(--school-blue);"></i>
-                        <div>등록된 학교갤러리 사진이 없습니다.</div>
-                    </div>
-                    {% endif %}
-                </div>
-            </aside>
+            </div>
+            </section>
         </div>
         {% endif %}
     </div>
 </div>
 
 {% if view_type == 'detail' %}
-<footer class="school-page-copyright">Copyright © 2026 Saedam Youth Education &amp; Culture Center. All Rights Reserved.</footer>
+<script>
+    /* 센터장 전용 업무공간 첫 화면: 인사말·날짜, 안 읽은 메시지 숫자(메신저 위젯의 배지를 따라간다) */
+    document.addEventListener('DOMContentLoaded', function () {
+        var now = new Date(), hour = now.getHours();
+        var greet = document.getElementById('cwGreeting');
+        if (greet) greet.textContent = hour < 12 ? '좋은 아침입니다' : (hour < 18 ? '안녕하세요' : '오늘도 수고하셨습니다');
+        var date = document.getElementById('cwDate');
+        if (date) date.textContent = now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+        var badge = document.getElementById('unreadBadge');
+        var out = document.getElementById('cwUnread');
+        var chip = document.getElementById('cwChipUnread');
+        if (badge && out) {
+            var sync = function () {
+                var visible = badge.style.display !== 'none';
+                var count = visible ? (parseInt(badge.textContent, 10) || 0) : 0;
+                out.textContent = count;
+                if (chip) chip.classList.toggle('is-hot', count > 0);
+            };
+            new MutationObserver(sync).observe(badge, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+            sync();
+        }
+    });
+
+    /* 메뉴 이름이 길어 줄이 바뀌는 아이콘은 글자 크기를 줄여 한 줄로 맞춘다 */
+    (function () {
+        function fitLabels() {
+            [].forEach.call(document.querySelectorAll('.cw-qm-label'), function (el) {
+                el.style.fontSize = '';
+                var size = parseFloat(window.getComputedStyle(el).fontSize) || 12;
+                var guard = 0;
+                while (el.scrollWidth > el.clientWidth + 1 && size > 8 && guard++ < 30) {
+                    size -= 0.5;
+                    el.style.fontSize = size + 'px';
+                }
+            });
+        }
+        fitLabels();
+        window.addEventListener('load', fitLabels);
+        window.addEventListener('resize', fitLabels);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
+    })();
+
+    /* 끼워 넣은 화면(일정표·지출결의서·갤러리)의 높이를 내용에 맞춘다 */
+    (function () {
+        var frame = document.getElementById('cwFrame');
+        if (!frame) return;
+        function fit() {
+            try {
+                var doc = frame.contentDocument;
+                if (!doc || !doc.body) return;
+                var h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
+                if (h && Math.abs(h - frame.offsetHeight) > 4) frame.style.height = h + 'px';
+            } catch (err) { /* 다른 주소로 가면 높이를 못 읽는다 */ }
+        }
+        /* 팝업 창이 화면 전체 높이의 한가운데(안 보이는 곳)에 뜨지 않도록, 지금 보이는 구간을 알려 준다 */
+        function showWindow() {
+            try {
+                var doc = frame.contentDocument;
+                if (!doc || !doc.documentElement) return;
+                var r = frame.getBoundingClientRect();
+                var top = Math.max(0, -r.top);
+                var bottom = Math.min(r.height, window.innerHeight - r.top);
+                doc.documentElement.style.setProperty('--cw-vy', Math.round(top) + 'px');
+                doc.documentElement.style.setProperty('--cw-vh', Math.round(Math.max(240, bottom - top)) + 'px');
+            } catch (err) { /* 읽을 수 없으면 그대로 둔다 */ }
+        }
+        frame.addEventListener('load', function () { fit(); showWindow(); setTimeout(fit, 400); setTimeout(fit, 1500); });
+        window.addEventListener('scroll', showWindow, { passive: true });
+        window.addEventListener('resize', showWindow);
+        setInterval(function () { fit(); showWindow(); }, 800);
+    })();
+
+    /* 메뉴 아이콘을 누르면 아이콘이 작게 줄어들며(처음 화면→메뉴) 그 아래에 메뉴 화면이 나온다.
+       화면이 새로 열리므로, 누르는 순간 아이콘 위치·크기를 기억해 두었다가 새 화면에서 거기서부터 제자리로 움직인다. */
+    (function () {
+        var qm = document.querySelector('.cw-qm'), root = document.getElementById('cwRoot');
+        if (!qm || !root) return;
+        var KEY = 'cwQmFrom';
+        var items = [].slice.call(qm.querySelectorAll('.cw-qm-item[data-qm]'));
+        function snapshot() {
+            var data = {};
+            items.forEach(function (el) {
+                var r = el.getBoundingClientRect();
+                data[el.getAttribute('data-qm')] = { cx: r.left + r.width / 2 + window.pageXOffset, cy: r.top + r.height / 2 + window.pageYOffset, w: r.width };
+            });
+            return data;
+        }
+        qm.addEventListener('click', function (e) {
+            var link = e.target.closest ? e.target.closest('a.cw-qm-item[data-nav]') : null;
+            if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), r: snapshot() })); } catch (err) { /* 저장 못 하면 애니메이션만 없이 이동 */ }
+        });
+        var saved = null;
+        try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (err) { saved = null; }
+        if (!saved || !saved.r || Date.now() - saved.t > 6000) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        root.classList.add('cw-anim');
+        var moves = [];
+        items.forEach(function (el) {
+            var from = saved.r[el.getAttribute('data-qm')];
+            if (!from) { el.classList.add('cw-qm-pop'); return; }
+            var r = el.getBoundingClientRect();
+            var cx = r.left + r.width / 2 + window.pageXOffset, cy = r.top + r.height / 2 + window.pageYOffset;
+            var scale = r.width ? Math.max(0.35, Math.min(3, from.w / r.width)) : 1;
+            el.style.transition = 'none';
+            el.style.transformOrigin = '50% 50%';
+            el.style.transform = 'translate(' + (from.cx - cx) + 'px,' + (from.cy - cy) + 'px) scale(' + scale + ')';
+            moves.push(el);
+        });
+        if (!moves.length) return;
+        void qm.offsetWidth;
+        window.requestAnimationFrame(function () {
+            moves.forEach(function (el, i) {
+                el.style.transition = 'transform .5s cubic-bezier(.22,.9,.28,1) ' + (i * 12) + 'ms';
+                el.style.transform = '';
+            });
+            window.setTimeout(function () {
+                moves.forEach(function (el) { el.style.transition = ''; el.style.transform = ''; el.style.transformOrigin = ''; });
+            }, 500 + moves.length * 12 + 60);
+        });
+    })();
+</script>
+{% endif %}
+{% if view_type == 'detail' %}
+<footer class="school-page-copyright cw-foot">
+    <span class="cw-foot-mark" aria-hidden="true"></span>
+    <p class="cw-foot-text">Copyright © 2026 <strong>Saedam Youth Education &amp; Culture Center</strong>. All Rights Reserved.</p>
+</footer>
 {% endif %}
 
 {% if view_type == 'detail' and center_event %}
@@ -2050,7 +2274,7 @@
             <i class="fa-solid fa-link" style="color:var(--school-blue); margin-right:8px;"></i>링크 등록
         </h3>
         <form id="weblinkForm">
-            <input type="text" id="weblinkTitle" class="modal-input" placeholder="표시될 이름" required>
+            <input type="text" id="weblinkTitle" class="modal-input" placeholder="표시될 이름 (6자까지 보여요)" required>
             <div style="margin-bottom: 15px; padding: 12px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0; display: flex; gap: 20px; font-size: 0.9rem; font-weight: 600;">
                 <label style="cursor:pointer; display:flex; align-items:center; gap:5px;"><input type="radio" name="weblinkType" value="url" checked onchange="toggleWeblinkType()"> URL 링크</label>
                 <label style="cursor:pointer; display:flex; align-items:center; gap:5px;"><input type="radio" name="weblinkType" value="file" onchange="toggleWeblinkType()"> 파일 업로드</label>
@@ -2083,6 +2307,21 @@
     const canCommentCurrentBoard = {{ 'true' if can_comment_current_board|default(false) else 'false' }};
     const isTeamReviewBoard = {{ 'true' if is_team_review_board|default(false) else 'false' }};
     const schoolToastStorageKey = 'schoolWorkspaceToast';
+
+    // 학교업무공간 목록에서 학교를 누르면 그 학교 센터장 업무공간을 새 브라우저 창(사용 가능한 화면 전체 크기)으로 연다.
+    // 같은 학교를 다시 누르면 열려 있는 창을 다시 쓰고, 팝업이 막혔거나 휴대폰(폭 900px 이하)이면 지금 창에서 연다.
+    function openSchoolWorkspace(event, url, key) {
+        const small = window.innerWidth <= 900;
+        if (small) { window.location.href = url; return false; }
+        const width = Math.max(1100, window.screen.availWidth || 1440);
+        const height = Math.max(760, window.screen.availHeight || 900);
+        const features = `popup=yes,width=${width},height=${height},left=0,top=0,scrollbars=yes,resizable=yes`;
+        const popup = window.open(url, 'saedamSchoolWork_' + String(key || '').replace(/[^A-Za-z0-9_]/g, ''), features);
+        if (!popup) { window.location.href = url; return false; }
+        try { popup.moveTo(0, 0); popup.resizeTo(width, height); } catch (error) {}
+        try { popup.focus(); } catch (error) {}
+        return false;
+    }
 
     function openSchoolCategoryWindow(event, url) {
         if (event) event.preventDefault();
@@ -2709,31 +2948,31 @@
         const writeView = document.getElementById('boardWriteView');
         const modalView = viewId === 'boardReadView' ? readView : (viewId === 'boardWriteView' ? writeView : null);
 
-        if(listView) listView.style.display = 'block';
+        // 글 읽기·글쓰기·수정은 팝업 없이 같은 자리(목록이 있던 곳)에서 바뀌어 나온다.
+        if(listView) listView.style.display = modalView ? 'none' : 'block';
         [readView, writeView].forEach(view => {
             if(!view) return;
             const isActive = view === modalView;
-            view.style.display = isActive ? 'flex' : 'none';
+            view.style.display = isActive ? 'block' : 'none';
             view.setAttribute('aria-hidden', isActive ? 'false' : 'true');
         });
 
-        document.body.classList.toggle('board-modal-open', Boolean(modalView));
-        if(modalView) {
-            if(modalView.parentElement !== document.body) document.body.appendChild(modalView);
-            const panel = modalView.querySelector('.board-modal-panel');
-            if(panel) {
-                panel.scrollTop = 0;
-                requestAnimationFrame(() => panel.focus());
-            }
+        document.body.classList.toggle('board-inline-open', Boolean(modalView));
+        // 화면이 아래로 내려가 있었다면 게시판 맨 위로 올려 준다
+        const board = document.getElementById('cwBoard');
+        if(board) {
+            const top = board.getBoundingClientRect().top;
+            if(top < 0) window.scrollBy(0, top - 12);
         }
     }
 
     function showBoardList() { showView('boardListView'); }
 
-    // 글보기·글쓰기 모달은 배경 클릭이나 드래그 후 클릭으로 닫지 않는다.
-    // 닫기, 취소, 목록으로 같은 명시적 버튼에서만 화면을 전환한다.
+    // 글 읽기 화면은 Esc로 목록에 돌아갈 수 있다(글쓰기·수정은 쓰던 내용을 잃지 않게 취소 버튼으로만 나간다).
     document.addEventListener('keydown', function(event) {
-        if(event.key === 'Escape' && document.body.classList.contains('board-modal-open')) showBoardList();
+        const readView = document.getElementById('boardReadView');
+        if(event.key === 'Escape' && readView && readView.style.display === 'block'
+           && !document.querySelector('.tox-dialog-wrap, .tox-tinymce-aux:not(:empty)')) showBoardList();
     });
 
     function renderConfirmationTooltip(data) {

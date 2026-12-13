@@ -53,61 +53,78 @@
 
     .dashboard-layout {
         display: grid;
-        grid-template-columns: 240px 1fr;
-        gap: 25px;
+        grid-template-columns: 236px 1fr;
+        gap: 24px;
         align-items: start;
     }
 
+    /* 왼쪽 분류 메뉴: 색 아이콘 타일 + 글자 + 건수. 선택하면 연한 파랑 바탕에 파란 타일 */
     .category-sidebar {
-        background: var(--input-bg);
-        /* 1) 유리 효과 제거 */
+        background: transparent;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
-        border: 1px solid var(--border-color);
-        border-radius: 20px;
-        padding: 20px 15px;
-        box-shadow: var(--shadow-md);
+        border: 0;
+        border-right: 1px solid #e6ecf4;
+        border-radius: 0;
+        padding: 4px 18px 4px 0;
+        box-shadow: none;
         position: sticky;
         top: 20px;
     }
-
-    .category-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
+    .category-sidebar .cat-head {
+        display: flex; align-items: center; gap: 8px;
+        margin: 0 0 10px; padding: 0 10px;
+        font-size: .74rem; font-weight: 800; letter-spacing: .06em; color: #8a97ab;
     }
-
-    .category-list li {
-        margin-bottom: 6px;
-    }
+    .category-sidebar .cat-head::after { content: ''; flex: 1; height: 1px; background: #e6ecf4; }
+    .category-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+    .category-list li { margin: 0; --tone: #1b6ec2; --tone-bg: #e8f1fc; }
+    .category-list li:nth-child(8n+2) { --tone: #e0623b; --tone-bg: #fdece6; }
+    .category-list li:nth-child(8n+3) { --tone: #2f9e6b; --tone-bg: #e5f6ee; }
+    .category-list li:nth-child(8n+4) { --tone: #7c5cdb; --tone-bg: #efeafc; }
+    .category-list li:nth-child(8n+5) { --tone: #d9930d; --tone-bg: #fdf3dc; }
+    .category-list li:nth-child(8n+6) { --tone: #0f9bb0; --tone-bg: #e1f6f9; }
+    .category-list li:nth-child(8n+7) { --tone: #d6458a; --tone-bg: #fce8f1; }
+    .category-list li:nth-child(8n+8) { --tone: #5b6b86; --tone-bg: #eceff4; }
 
     .category-btn {
+        position: relative;
         width: 100%;
         text-align: left;
         background: transparent;
-        border: none;
-        padding: 12px 16px;
-        border-radius: 12px;
-        color: var(--text-gray);
+        border: 0;
+        padding: 8px 10px;
+        border-radius: 14px;
+        color: #3c4a60;
+        font-size: .9rem;
         font-weight: 600;
         cursor: pointer;
         display: flex;
         align-items: center;
         gap: 12px;
-        transition: all 0.3s;
+        transition: background .15s ease, color .15s ease;
     }
-
-    .category-btn:hover {
-        background: var(--saedam-blue-light);
-        color: var(--saedam-blue);
-        transform: translateX(5px);
+    .category-btn .cat-ico {
+        flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--tone-bg); color: var(--tone); font-size: .88rem;
+        transition: background .15s ease, color .15s ease, transform .15s ease;
     }
-
-    .category-btn.active {
-        background: var(--saedam-blue);
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(0, 78, 162, 0.3);
+    .category-btn .cat-name { flex: 1 1 auto; min-width: 0; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+    .category-btn .cat-count {
+        flex: 0 0 auto; min-width: 26px; padding: 2px 8px; border-radius: 999px;
+        background: #f0f3f8; color: #6b7a90; font-size: .72rem; font-weight: 700; text-align: center;
     }
+    .category-btn:hover { background: #f4f7fb; color: #1f2d44; }
+    .category-btn:hover .cat-ico { transform: scale(1.06); }
+    .category-btn.active { background: #e8f1fc; color: #1b6ec2; font-weight: 800; }
+    .category-btn.active .cat-ico { background: #1b6ec2; color: #fff; box-shadow: 0 8px 14px -8px rgba(27, 110, 194, .8); }
+    .category-btn.active .cat-count { background: #1b6ec2; color: #fff; }
+    .category-btn.active::before {
+        content: ''; position: absolute; left: -18px; top: 50%; width: 4px; height: 22px; margin-top: -11px;
+        border-radius: 0 4px 4px 0; background: #1b6ec2;
+    }
+    .category-btn:focus-visible { outline: 2px solid #1b6ec2; outline-offset: 2px; }
 
     .task-content-area {
         background: var(--input-bg);
@@ -124,8 +141,16 @@
         border-bottom: 1px solid var(--border-color);
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 12px;
     }
+    /* 툴바는 딱 2줄: ① 필터 | 선택 자료 이동 ② 상태 요약 | 상태 변경 */
+    .task-toolbar .tt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; min-width: 0; }
+    .task-toolbar .tt-row > .filter-area { flex: 1 1 auto; min-width: 0; }
+    .task-toolbar .tt-row > .bulk-move-controls { flex: 0 0 auto; margin-left: auto; padding: 0; border: 0; background: transparent; }
+    .task-toolbar .search-box { flex: 1 1 180px; min-width: 120px; max-width: 250px; width: auto !important; }
+    .task-toolbar .filter-area { gap: 8px; }
+    .task-toolbar .filter-area .btn-action, .task-toolbar .bulk-move-controls .btn-action, .task-toolbar .move-label { white-space: nowrap; flex-shrink: 0; }
+    .task-toolbar .tt-row .btn-action { font-size: .8rem; }
 
     .filter-area {
         display: flex;
@@ -338,6 +363,7 @@
         .dashboard-layout { grid-template-columns: 1fr; }
         .category-sidebar { position: static; }
         .filter-area { flex-wrap: wrap; }
+        .task-toolbar .tt-row { flex-wrap: wrap; }
         .glass-input, .search-box { width: 100% !important; flex: 1 1 100%; }
     }
 </style>
@@ -351,25 +377,23 @@
                 <i class="fa-solid fa-layer-group" style="color: var(--saedam-blue); margin-right: 10px;"></i>
                 학교업무 통합 처리
             </h2>
-            <div style="color: var(--text-gray); margin-top:5px;">
-                전체 학교의 업무 게시물을 분류별로 한곳에서 관리하고 결재 상태를 업데이트합니다.
-            </div>
         </div>
     </div>
 
     <div class="dashboard-layout">
         <aside class="category-sidebar">
+            <div class="cat-head">업무 분류</div>
             <ul class="category-list">
                 <li>
                     <button type="button" class="category-btn active" data-category-name="all" onclick="filterCategory('all', this)">
-                        <i class="fa-solid fa-list"></i> 전체
+                        <span class="cat-ico"><i class="fa-solid fa-list"></i></span><span class="cat-name">전체</span><span class="cat-count" data-cat-count="all">0</span>
                     </button>
                 </li>
 
                 {% for cat in categories %}
                 <li>
                     <button type="button" class="category-btn" data-category-name="{{ cat.name }}" onclick="filterCategory('{{ cat.name }}', this)">
-                        <i class="fa-solid {{ cat.icon }}"></i> {{ cat.name }}
+                        <span class="cat-ico"><i class="fa-solid {{ cat.icon }}"></i></span><span class="cat-name">{{ cat.name }}</span><span class="cat-count" data-cat-count="{{ cat.name }}">0</span>
                     </button>
                 </li>
                 {% endfor %}
@@ -381,14 +405,13 @@
             <div id="taskListView">
                 
                 <div class="task-toolbar">
-                    <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-                        
+                    <div class="tt-row">
                         <div class="filter-area">
-                            <select class="glass-input" id="schoolFilter" style="width: 180px;">
+                            <select class="glass-input" id="schoolFilter" style="width: 150px;">
                                 <option value="all">모든 학교 보기</option>
                             </select>
 
-                            <select class="glass-input" id="statusFilter" style="width: 130px;">
+                            <select class="glass-input" id="statusFilter" style="width: 112px;">
                                 <option value="all">상태 전체</option>
                                 <option value="접수">본사접수</option>
                                 <option value="팀장확인">팀장확인</option>
@@ -396,7 +419,7 @@
                                 <option value="완료">완료</option>
                             </select>
 
-                            <div class="search-box" style="width: 250px;">
+                            <div class="search-box">
                                 <i class="fa-solid fa-magnifying-glass" style="color:var(--text-gray);"></i>
                                 <input type="text" id="searchInput" placeholder="제목, 내용 검색...">
                             </div>
@@ -405,42 +428,41 @@
                                 <i class="fa-solid fa-rotate-left"></i> 초기화
                             </button>
                         </div>
-
-                        <div id="bulkStatusControls" style="margin-left: auto; display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,0.02); padding: 6px 8px 6px 16px; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div id="bulkMoveControls" class="bulk-move-controls">
+                            <span class="move-label"><i class="fa-solid fa-arrow-right-arrow-left"></i> 선택 자료 이동</span>
+                            <select id="moveTargetCategory" class="glass-input" style="width:150px; padding:8px 10px;">
+                                <option value="">옮길 게시판 선택</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" data-category-name="{{ cat.name }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button id="btnMovePosts" type="button" class="btn-action move" onclick="moveSelectedPosts(this)">
+                                <i class="fa-solid fa-share"></i> 이동
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tt-row" id="ttRow2">
+                        <div id="statusSummary" style="display: flex; gap: 12px; align-items: center; padding: 0 4px; white-space: nowrap;">
+                            <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-gray); display: flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-chart-pie" style="color: var(--saedam-blue);"></i> 상태 요약
+                            </div>
+                            <div style="width: 1px; height: 16px; background: var(--border-color);"></div>
+                            <div style="display: flex; gap: 14px; font-size: 0.88rem; font-weight: 600;">
+                                <span style="color: var(--text-gray); display: flex; align-items: center; gap: 6px;">전체 <span id="count-all" style="color: var(--text-dark); font-size: 1rem;">0</span></span>
+                                <span style="color: #d97706; display: flex; align-items: center; gap: 6px;">본사접수 <span id="count-wait" style="background: #fef3c7; color: #d97706; padding: 2px 8px; border-radius: 12px; font-size: 0.78rem;">0</span></span>
+                                <span style="color: #7c3aed; display: flex; align-items: center; gap: 6px;">팀장확인 <span id="count-team-reviewed" style="background: #f3e8ff; color: #7c3aed; padding: 2px 8px; border-radius: 12px; font-size: 0.78rem;">0</span></span>
+                                <span style="color: #2563eb; display: flex; align-items: center; gap: 6px;">처리중 <span id="count-process" style="background: #dbeafe; color: #2563eb; padding: 2px 8px; border-radius: 12px; font-size: 0.78rem;">0</span></span>
+                                <span style="color: #16a34a; display: flex; align-items: center; gap: 6px;">완료 <span id="count-done" style="background: #dcfce3; color: #16a34a; padding: 2px 8px; border-radius: 12px; font-size: 0.78rem;">0</span></span>
+                            </div>
+                        </div>
+                        <div id="bulkStatusControls" style="margin-left: auto; display: flex; gap: 6px; align-items: center; padding: 0; white-space: nowrap;">
                             <span style="font-size: 0.85rem; color: var(--text-gray); font-weight: 700; margin-right: 4px;">
                                 상태 변경:
                             </span>
-                            <button type="button" onclick="changeStatus('접수', this)" class="btn-action wait" style="padding: 6px 12px;"><i class="fa-solid fa-inbox"></i> 본사접수</button>
-                            <button type="button" onclick="changeStatus('팀장확인', this)" class="btn-action" style="padding: 6px 12px; background:#7c3aed; color:#fff;"><i class="fa-solid fa-user-check"></i> 팀장확인</button>
-                            <button type="button" onclick="changeStatus('처리중', this)" class="btn-action process" style="padding: 6px 12px;"><i class="fa-solid fa-spinner"></i> 처리중</button>
-                            <button type="button" onclick="changeStatus('완료', this)" class="btn-action done" style="padding: 6px 12px;"><i class="fa-solid fa-check"></i> 완료</button>
-                        </div>
-                    </div>
-
-                    <div id="bulkMoveControls" class="bulk-move-controls">
-                        <span class="move-label"><i class="fa-solid fa-arrow-right-arrow-left"></i> 선택 자료 이동:</span>
-                        <select id="moveTargetCategory" class="glass-input" style="width:170px; padding:8px 12px;">
-                            <option value="">옮길 게시판 선택</option>
-                            {% for cat in categories %}
-                            <option value="{{ cat.id }}" data-category-name="{{ cat.name }}">{{ cat.name }}</option>
-                            {% endfor %}
-                        </select>
-                        <button id="btnMovePosts" type="button" class="btn-action move" onclick="moveSelectedPosts(this)">
-                            <i class="fa-solid fa-share"></i> 이동
-                        </button>
-                    </div>
-
-                    <div id="statusSummary" style="display: flex; gap: 15px; align-items: center; background: rgba(0,0,0,0.02); padding: 12px 20px; border-radius: 10px; border: 1px dashed var(--border-color);">
-                        <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-gray); display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-chart-pie" style="color: var(--saedam-blue);"></i> 현재 조건 상태 요약
-                        </div>
-                        <div style="width: 1px; height: 16px; background: var(--border-color);"></div>
-                        <div style="display: flex; gap: 24px; font-size: 0.9rem; font-weight: 600;">
-                            <span style="color: var(--text-gray); display: flex; align-items: center; gap: 6px;">전체 <span id="count-all" style="color: var(--text-dark); font-size: 1rem;">0</span></span>
-                            <span style="color: #d97706; display: flex; align-items: center; gap: 6px;">본사접수 <span id="count-wait" style="background: #fef3c7; color: #d97706; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem;">0</span></span>
-                            <span style="color: #7c3aed; display: flex; align-items: center; gap: 6px;">팀장확인 <span id="count-team-reviewed" style="background: #f3e8ff; color: #7c3aed; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem;">0</span></span>
-                            <span style="color: #2563eb; display: flex; align-items: center; gap: 6px;">처리중 <span id="count-process" style="background: #dbeafe; color: #2563eb; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem;">0</span></span>
-                            <span style="color: #16a34a; display: flex; align-items: center; gap: 6px;">완료 <span id="count-done" style="background: #dcfce3; color: #16a34a; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem;">0</span></span>
+                            <button type="button" onclick="changeStatus('접수', this)" class="btn-action wait" style="padding: 6px 10px;"><i class="fa-solid fa-inbox"></i> 본사접수</button>
+                            <button type="button" onclick="changeStatus('팀장확인', this)" class="btn-action" style="padding: 6px 10px; background:#7c3aed; color:#fff;"><i class="fa-solid fa-user-check"></i> 팀장확인</button>
+                            <button type="button" onclick="changeStatus('처리중', this)" class="btn-action process" style="padding: 6px 10px;"><i class="fa-solid fa-spinner"></i> 처리중</button>
+                            <button type="button" onclick="changeStatus('완료', this)" class="btn-action done" style="padding: 6px 10px;"><i class="fa-solid fa-check"></i> 완료</button>
                         </div>
                     </div>
                 </div>
@@ -540,10 +562,10 @@
                     <div style="display: flex; gap: 10px; align-items: center;">
                         <div id="singleStatusControls" style="display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,0.02); padding: 6px 8px 6px 12px; border-radius: 10px; border: 1px solid var(--border-color);">
                             <span style="font-size: 0.85rem; color: var(--text-gray); font-weight: 700; margin-right: 4px;">상태 변경:</span>
-                            <button type="button" onclick="changeSingleStatus('접수', this)" class="btn-action wait" style="padding: 6px 12px;"><i class="fa-solid fa-inbox"></i> 본사접수</button>
-                            <button type="button" onclick="changeSingleStatus('팀장확인', this)" class="btn-action" style="padding: 6px 12px; background:#7c3aed; color:#fff;"><i class="fa-solid fa-user-check"></i> 팀장확인</button>
-                            <button type="button" onclick="changeSingleStatus('처리중', this)" class="btn-action process" style="padding: 6px 12px;"><i class="fa-solid fa-spinner"></i> 처리중</button>
-                            <button type="button" onclick="changeSingleStatus('완료', this)" class="btn-action done" style="padding: 6px 12px;"><i class="fa-solid fa-check"></i> 완료</button>
+                            <button type="button" onclick="changeSingleStatus('접수', this)" class="btn-action wait" style="padding: 6px 10px;"><i class="fa-solid fa-inbox"></i> 본사접수</button>
+                            <button type="button" onclick="changeSingleStatus('팀장확인', this)" class="btn-action" style="padding: 6px 10px; background:#7c3aed; color:#fff;"><i class="fa-solid fa-user-check"></i> 팀장확인</button>
+                            <button type="button" onclick="changeSingleStatus('처리중', this)" class="btn-action process" style="padding: 6px 10px;"><i class="fa-solid fa-spinner"></i> 처리중</button>
+                            <button type="button" onclick="changeSingleStatus('완료', this)" class="btn-action done" style="padding: 6px 10px;"><i class="fa-solid fa-check"></i> 완료</button>
                         </div>
                         <button class="btn-action" style="background:rgba(0,0,0,0.03); color:var(--text-gray); border: 1px solid var(--border-color); font-size: 0.9em; padding: 8px 16px; height: 100%;" onclick="showView('taskListView')">
                             <i class="fa-solid fa-list"></i> 목록으로
@@ -672,6 +694,7 @@
         bulkControls.style.display = sharedMode ? 'none' : 'flex';
         statusSummary.style.display = sharedMode ? 'none' : 'flex';
         statusFilter.style.display = sharedMode ? 'none' : '';
+        document.getElementById('ttRow2').style.display = sharedMode ? 'none' : '';
         if(sharedMode) statusFilter.value = 'all';
         document.getElementById('taskStatusHeader').textContent = sharedMode ? '확인' : '상태 / 확인';
         document.getElementById('taskProcessorHeader').textContent = '처리자';
@@ -694,6 +717,7 @@
         const allRows = document.querySelectorAll('.task-row');
         filteredRows = []; 
         let cWait = 0, cTeamReviewed = 0, cProcess = 0, cDone = 0, cTotal = 0;
+        const catCounts = { all: 0 };
 
         allRows.forEach(row => {
             const rowCategory = row.dataset.category || '';
@@ -704,6 +728,10 @@
             const matchCategory = currentCategory === 'all' || rowCategory === currentCategory;
             const matchSchool = school === 'all' || rowSchool === school;
             const matchSearch = search === '' || rowText.includes(search);
+            if (matchSchool && matchSearch) {
+                catCounts.all++;
+                catCounts[rowCategory] = (catCounts[rowCategory] || 0) + 1;
+            }
 
             if (matchCategory && matchSchool && matchSearch) {
                 cTotal++;
@@ -722,6 +750,9 @@
             }
         });
         
+        document.querySelectorAll('[data-cat-count]').forEach(el => {
+            el.textContent = catCounts[el.dataset.catCount] || 0;
+        });
         document.getElementById('count-all').innerText = cTotal;
         document.getElementById('count-wait').innerText = cWait;
         document.getElementById('count-team-reviewed').innerText = cTeamReviewed;

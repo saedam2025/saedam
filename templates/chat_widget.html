@@ -161,6 +161,77 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
         70% { transform: scale(1); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0); }
         100% { transform: scale(.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
     }
+
+    /* ── 사내메신저 목록 줄 (2026-12-12 리디자인 v2: 요즘 메신저 스타일) ──────────────────
+       원칙: 장식(그림자·그라데이션·색 바탕)을 걷어 내고, 얇은 구분선 + 가벼운 글씨 굵기(600/400) + 납작한 배지로 정리한다.
+       깨끗한 원형 사진, 사진이 없으면 이름 첫 글자를 파스텔 원에, 그룹은 사람 아이콘. 안 읽은 줄은 글씨만 굵고 진하게 + 오른쪽 작은 빨간 알약.
+       메인화면·센터장 업무공간·크게 보기 창이 같은 줄을 쓴다. 화면마다 .list-item-common 규칙이 제각각이라
+       :is(#list-chats, #expanded-list-chats)로 우선순위를 올렸다(인라인 스타일은 쓰지 않는다). */
+    :is(#list-chats, #expanded-list-chats) .chat-row {
+        position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+        margin: 0; padding: 9px 10px !important; border: 0 !important; border-radius: 14px; background: transparent;
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+        cursor: pointer; transition: background .15s ease;
+    }
+    /* 구분선은 사진 오른쪽부터(iMessage·카카오톡처럼). 마우스를 올린 줄과 마지막 줄은 선을 감춘다 */
+    :is(#list-chats, #expanded-list-chats) .chat-row::after { content: ''; position: absolute; left: 64px; right: 10px; bottom: 0; height: 1px; background: #e6ecf5; pointer-events: none; }
+    :is(#list-chats, #expanded-list-chats) .chat-row:last-child::after,
+    :is(#list-chats, #expanded-list-chats) .chat-row:hover::after { opacity: 0; }
+    #list-chats .chat-row:hover { background: #ffffff; }
+    #expanded-list-chats .chat-row:hover { background: #f4f8fd; }
+    :is(#list-chats, #expanded-list-chats) .chat-row:active { background: #eaf1fb; }
+
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-list-avatar-wrap { position: relative; flex: 0 0 42px; width: 42px; height: 42px; margin: 0; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-avatar-normal {
+        width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        border-radius: 50%; background: #e9eff8; font-size: 21px; line-height: 1; box-shadow: inset 0 0 0 1px rgba(15, 35, 70, .05);
+    }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-profile-image { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; border-radius: 50%; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-initial { width: 100%; height: 100%; display: grid; place-items: center; font-size: 16px; font-weight: 700; line-height: 1; }
+    .chat-initial.tone-0 { background: #e4eefc; color: #2b6cc4; }
+    .chat-initial.tone-1 { background: #e1f4ec; color: #1f8a63; }
+    .chat-initial.tone-2 { background: #fdebd8; color: #c26a12; }
+    .chat-initial.tone-3 { background: #f1e7fb; color: #8b4fc7; }
+    .chat-initial.tone-4 { background: #fde4e9; color: #c4425f; }
+    .chat-initial.tone-5 { background: #dff3f7; color: #1b8196; }
+    .chat-initial.tone-6 { background: #e8ebfc; color: #4a55c4; }
+    .chat-initial.tone-7 { background: #f0efdc; color: #7c7a1e; }
+    :is(#list-chats, #expanded-list-chats) .chat-row.is-group .chat-avatar-normal { background: #dbe8fb; color: #2b6cc4; font-size: 16px; }
+    /* 예전 고정 순위 배지(번호 있는 색 원)는 쓰지 않는다: 고정 표시는 시각 옆 작은 핀 + 순위 번호로 바꿨다 */
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-rank-badge { display: none !important; }
+
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-top,
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-bottom { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .msg-list-name {
+        flex: 1 1 auto; min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; line-height: 1.35; color: #0f1d33;
+    }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-meta { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .msg-list-date {
+        font-size: 11.5px; font-weight: 400; line-height: 1.35; color: #a3afc0; font-variant-numeric: tabular-nums; letter-spacing: 0;
+    }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-pin { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 600; color: #a9bad0; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-pin i { font-size: 10px; transform: rotate(35deg); }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-last {
+        flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px;
+        font-size: 13px; font-weight: 400; line-height: 1.4; color: #6f7d93;
+    }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* 이모티콘은 글 끝에 작게(글자 높이 정도). 글이 길어 잘려도 그림은 항상 보인다 */
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-sticker { flex: 0 0 auto; width: 22px; height: 22px; margin: -3px 0; object-fit: contain; -webkit-user-drag: none; user-select: none; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-sticker-fallback { flex: 0 0 auto; font-size: 11px; color: #a3afc0; }
+    :is(#list-chats, #expanded-list-chats) .chat-row.is-unread .msg-list-name { font-weight: 700; }
+    :is(#list-chats, #expanded-list-chats) .chat-row.is-unread .chat-row-last { color: #22314a; font-weight: 500; }
+    :is(#list-chats, #expanded-list-chats) .chat-row.is-unread .msg-list-date { color: #1b6ec2; font-weight: 600; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-unread {
+        flex: 0 0 auto; min-width: 19px; height: 19px; padding: 0 6px; box-sizing: border-box; border-radius: 10px;
+        background: #ef4b4b; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; font-variant-numeric: tabular-nums;
+    }
+    :is(#list-chats, #expanded-list-chats) .chat-row.is-muted .chat-row-unread { background: #b9c4d4; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .chat-row-muted { margin-left: 4px; font-size: 11px; color: #b4bfcf; }
+    :is(#list-chats, #expanded-list-chats) .chat-row .pin-controls { flex: 0 0 auto; margin-left: 2px; }
+    @media (prefers-reduced-motion: reduce) { :is(#list-chats, #expanded-list-chats) .chat-row { transition: none; } }
 </style>
 
 <div class="widget-card chat-widget" style="display: flex; flex-direction: column; height: 100%;">
@@ -403,6 +474,66 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
         return Number.isNaN(parsed) ? 0 : parsed;
     }
 
+    // 목록 오른쪽 위 시각: 오늘이면 시:분, 어제면 '어제', 그 밖은 월-일(자세한 시각은 마우스를 올리면 툴팁)
+    function chatListTimeLabel(raw) {
+        const text = String(raw || '');
+        if (text.length < 10) return '';
+        const pad = n => String(n).padStart(2, '0');
+        const now = new Date();
+        const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const yesterday = new Date(now.getTime() - 86400000);
+        const day = text.substring(0, 10);
+        if (day === ymd(now)) return text.substring(11, 16);
+        if (day === ymd(yesterday)) return '어제';
+        return text.substring(5, 10);
+    }
+
+    // 목록 미리보기: 이모티콘 메시지는 '[새담걸 이모티콘: 확인했습니다]' 글자 대신 글 끝에 작은 그림으로 보인다.
+    // 그림 목록(catalog.js, 약 75KB)은 이모티콘이 있는 줄이 처음 나올 때만 불러오고, 오면 목록을 한 번 다시 그린다.
+    const CHAT_STICKER_TOKEN = /\[(새담걸|사무용품|탈것|움직이는|컬러) 이모티콘: ([^\]\r\n]{1,110})\]/g;
+    const CHAT_STICKER_PACK = { '새담걸': 'saedamgirl', '사무용품': 'office', '탈것': 'vehicle', '움직이는': 'noto', '컬러': 'openmoji' };
+    let chatStickerCatalogState = 'idle';   // idle → loading → ready / failed
+
+    function chatLoadStickerCatalog() {
+        if (chatStickerCatalogState !== 'idle') return;
+        if (Array.isArray(window.SAEDAM_CHAT_EMOJIS)) { chatStickerCatalogState = 'ready'; return; }
+        chatStickerCatalogState = 'loading';
+        const script = document.createElement('script');
+        script.src = "{{ url_for('static', filename='chat-emoji/catalog.js') }}?v=9";
+        script.onload = () => { chatStickerCatalogState = 'ready'; if (typeof renderChatList === 'function') renderChatList(); };
+        script.onerror = () => { chatStickerCatalogState = 'failed'; };
+        document.head.appendChild(script);
+    }
+
+    function chatStickerImage(kind, label) {
+        const pack = CHAT_STICKER_PACK[kind];
+        const entry = (window.SAEDAM_CHAT_EMOJIS || []).find(item => item.label === label && item[pack]);
+        if (!entry) return '';
+        return `<img class="chat-row-sticker" src="${chatEscapeAttribute(entry[pack].src)}" alt="${chatEscapeAttribute(label)}" title="${chatEscapeAttribute(label)}" draggable="false" decoding="async">`;
+    }
+
+    function chatPreviewHtml(message) {
+        const source = String(message || '');
+        const stickers = Array.from(source.matchAll(CHAT_STICKER_TOKEN));
+        if (!stickers.length) return `<span class="chat-row-text">${chatEscapeHtml(source)}</span>`;
+        chatLoadStickerCatalog();
+        const text = source.replace(CHAT_STICKER_TOKEN, ' ').replace(/\s+/g, ' ').trim();
+        let images = stickers.map(match => chatStickerImage(match[1], match[2])).join('');
+        if (!images && chatStickerCatalogState === 'failed') images = '<span class="chat-row-sticker-fallback">이모티콘</span>';
+        return (text ? `<span class="chat-row-text">${chatEscapeHtml(text)}</span>` : '') + images;
+    }
+
+    // 목록 아바타: 사진 > 직접 고른 이모지 > 이름 첫 글자(파스텔 원). 기본값 '👤'은 밋밋해서 첫 글자로 바꾼다
+    function chatListAvatar(partner, profilePath, icon) {
+        const markup = chatAvatarMarkup(profilePath, icon, partner);
+        if (markup !== '👤') return markup;
+        const name = String(partner || '').trim();
+        const first = Array.from(name)[0] || '?';
+        let hash = 0;
+        for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)) % 8;
+        return `<span class="chat-initial tone-${hash}" aria-hidden="true">${chatEscapeHtml(first.toUpperCase())}</span>`;
+    }
+
     function sortChatRooms(a, b) {
         if (!!a.is_pinned !== !!b.is_pinned) return a.is_pinned ? -1 : 1;
         if (a.is_pinned && b.is_pinned) return Number(a.pin_order || 0) - Number(b.pin_order || 0);
@@ -489,14 +620,14 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
         } else {
             let pinnedRankCounter = 0;
             chatArr.forEach(c => {
-                const dateStr = c.date ? c.date.substring(5, 16) : '';
-                let avatar = chatAvatarMarkup(userProfilePaths[c.partner], userIcons[c.partner] || '👤', c.partner);
+                const timeLabel = chatListTimeLabel(c.date);
+                let avatar = chatListAvatar(c.partner, userProfilePaths[c.partner], userIcons[c.partner] || '👤');
                 let displayName = c.partner;
                 const pinnedRank = c.is_pinned ? ++pinnedRankCounter : 0;
                 
                 // 그룹채팅 시 카카오톡처럼 표시
                 if (c.is_group) {
-                    avatar = '👥';
+                    avatar = '<i class="fa-solid fa-user-group" aria-hidden="true"></i>';
                     if (c.displayName) {
                         displayName = c.displayName;
                     } else {
@@ -509,19 +640,22 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
                 }
                 
                 const encodedPartner = encodeURIComponent(c.partner);
-                html += `<div class="list-item-common" onclick="openChat(decodeURIComponent('${encodedPartner}'))" style="align-items:center; padding: 8px 10px;">
-                    <div class="chat-list-avatar-wrap" data-pinned="${c.is_pinned ? '1' : '0'}" style="width:32px; height:32px; margin-right:10px; flex-shrink:0;">
-                        <div class="chat-avatar-normal" style="width:32px; height:32px; background:#e2e8f0; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size: 1rem;">${avatar}</div>
+                // 줄 모양은 위쪽 <style>의 .chat-row 규칙이 맡는다(인라인 스타일을 쓰지 않는다: 화면별 CSS 와 충돌하지 않게).
+                html += `<div class="list-item-common chat-row${c.unread > 0 ? ' is-unread' : ''}${c.is_group ? ' is-group' : ''}${c.notificationsMuted ? ' is-muted' : ''}" onclick="openChat(decodeURIComponent('${encodedPartner}'))">
+                    <div class="chat-list-avatar-wrap" data-pinned="${c.is_pinned ? '1' : '0'}">
+                        <div class="chat-avatar-normal">${avatar}</div>
                         <div class="chat-rank-badge" title="고정 순위 ${pinnedRank}"><span class="rank-no">${pinnedRank}</span></div>
                     </div>
-                    <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center;">
-                        <div style="display:flex; justify-content:space-between; margin-bottom:2px; align-items:center;">
-                            <span class="msg-list-name" style="font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px;">${chatEscapeHtml(displayName)}${c.notificationsMuted ? ' <i class="fa-solid fa-bell-slash" style="font-size:0.65rem;color:#94a3b8;"></i>' : ''}</span>
-                            <span class="msg-list-date" style="font-size:0.7rem;">${dateStr}</span>
+                    <div class="chat-row-body">
+                        <div class="chat-row-top">
+                            <span class="msg-list-name">${chatEscapeHtml(displayName)}${c.notificationsMuted ? ' <i class="fa-solid fa-bell-slash chat-row-muted"></i>' : ''}</span>
+                            <span class="chat-row-meta">${c.is_pinned ? `<span class="chat-row-pin" title="고정 ${pinnedRank}순위"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i>${pinnedRank}</span>` : ''}<span class="msg-list-date" title="${chatEscapeAttribute(c.date || '')}">${chatEscapeHtml(timeLabel)}</span></span>
                         </div>
-                        <div style="font-size:0.75rem; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${chatEscapeHtml(c.lastMsg)}</div>
+                        <div class="chat-row-bottom">
+                            <span class="chat-row-last">${chatPreviewHtml(c.lastMsg)}</span>
+                            ${c.unread > 0 ? `<span class="chat-row-unread">${c.unread > 99 ? '99+' : c.unread}</span>` : ''}
+                        </div>
                     </div>
-                    ${c.unread > 0 ? `<div style="background:#ef4444; color:#fff; font-size:0.65rem; font-weight:bold; border-radius:10px; padding:2px 5px; margin-left:6px; align-self:center;">${c.unread}</div>` : ''}
                     <div class="pin-controls" onclick="event.stopPropagation();" style="display:none; gap:4px; margin-left:6px; align-self:center; align-items:center;">
                         <button type="button" onclick="toggleChatPin('${encodedPartner}')" title="pin" style="width:24px; height:24px; font-size:0.75rem; border:1px solid #bfdbfe; border-radius:6px; background:${c.is_pinned ? '#dbeafe' : '#fff'}; color:#2563eb; cursor:pointer; display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-thumbtack"></i></button>
                         ${c.is_pinned ? `<button type="button" onclick="movePinnedChat('${encodedPartner}', 'up')" title="up" style="width:24px; height:24px; font-size:0.75rem; border:1px solid #e2e8f0; border-radius:6px; background:#fff; color:#475569; cursor:pointer; display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-chevron-up"></i></button><button type="button" onclick="movePinnedChat('${encodedPartner}', 'down')" title="down" style="width:24px; height:24px; font-size:0.75rem; border:1px solid #e2e8f0; border-radius:6px; background:#fff; color:#475569; cursor:pointer; display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-chevron-down"></i></button>` : ''}
@@ -536,7 +670,7 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
             const isPinned = wrap.dataset.pinned === '1';
             const normalAvatar = wrap.querySelector('.chat-avatar-normal');
             const rankBadge = wrap.querySelector('.chat-rank-badge');
-            if (normalAvatar) normalAvatar.style.display = isPinned ? 'none' : 'flex';
+            if (normalAvatar) normalAvatar.style.display = 'flex';
             if (rankBadge) rankBadge.style.display = isPinned ? 'flex' : 'none';
         });
         if (expandedChatListDiv) {
@@ -546,7 +680,7 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
                 const isPinned = wrap.dataset.pinned === '1';
                 const normalAvatar = wrap.querySelector('.chat-avatar-normal');
                 const rankBadge = wrap.querySelector('.chat-rank-badge');
-                if (normalAvatar) normalAvatar.style.display = isPinned ? 'none' : 'flex';
+                if (normalAvatar) normalAvatar.style.display = 'flex';
                 if (rankBadge) rankBadge.style.display = isPinned ? 'flex' : 'none';
             });
         } // ?? ???? ??? ??
