@@ -24,6 +24,7 @@ from urllib.request import Request, urlopen
 
 from PIL import Image, ImageDraw, ImageFont
 
+from routes import mail_accounts
 from routes.storage import APP_ROOT, PDF_FONT_ROOT, VERIFIED_PDF_FONT_ROOT
 
 
@@ -745,7 +746,8 @@ def mail_credentials() -> tuple[str, str]:
             sender_password = sender_password or str(settings.get('MAIL_PASSWORD') or settings.get('password') or '').strip()
         except Exception:
             pass
-    return sender_email, sender_password.replace(' ', '')
+    # 통합관리 > 메일계정 관리에서 이 메뉴의 발송 계정을 따로 정해 두었으면 그 계정을 쓴다.
+    return mail_accounts.override_server_credentials(sender_email, sender_password.replace(' ', ''))
 
 
 def _image_part(data: bytes, content_id: str, mime: str) -> MIMEImage:
@@ -757,6 +759,7 @@ def _image_part(data: bytes, content_id: str, mime: str) -> MIMEImage:
     return part
 
 
+@mail_accounts.feature('interview')
 def send_guide_mail(to_email: str, context: dict[str, Any],
                     images: dict[str, tuple[bytes, str]]) -> None:
     """안내메일을 보낸다. 실패하면 사유를 담은 RuntimeError를 올린다."""
@@ -788,10 +791,14 @@ def send_guide_mail(to_email: str, context: dict[str, Any],
         message.attach(_image_part(data, content_id, mime))
 
     try:
-        with smtplib.SMTP('smtp.gmail.com', 587, timeout=30) as server:
-            server.starttls()
-            server.login(sender_email, sender_password)
+        server = mail_accounts.open_smtp(sender_email, sender_password)
+        try:
             server.sendmail(sender_email, [to_email], message.as_string())
+        finally:
+            try:
+                server.quit()
+            except Exception:
+                pass
     except smtplib.SMTPAuthenticationError as exc:
         raise RuntimeError('메일 계정 인증에 실패했습니다. 앱 비밀번호를 확인해주세요.') from exc
     except smtplib.SMTPRecipientsRefused as exc:
