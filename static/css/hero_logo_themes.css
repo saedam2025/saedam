@@ -224,6 +224,35 @@
 @keyframes ltDraw { 0% { stroke-dashoffset: 60; opacity: 0; } 15% { opacity: 1; } 50%, 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes ltSpin { to { transform: rotate(360deg); } }
 
+/* ── 크리스마스(기간 한정 12/23~25): 꼬마전구 줄 · 눈 덮인 언덕 · 트리 · 산타 모자 ── */
+.d-lights { inset: 0; }
+.lt-bulb {
+    position: absolute; width: 2.1cqw; height: 2.9cqw; margin: -1.45cqw 0 0 -1.05cqw;
+    border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; background: var(--c);
+    transform: rotate(var(--rot, 0deg)); box-shadow: 0 0 1.6cqw .3cqw var(--c);
+    animation: ltBulb 2.4s ease-in-out infinite;
+}
+.lt-bulb::before { content: ''; position: absolute; left: 25%; top: -22%; width: 50%; height: 30%; border-radius: 2px; background: #4b5d52; }
+@keyframes ltBulb {
+    0%, 100% { opacity: 1; box-shadow: 0 0 1.8cqw .4cqw var(--c); filter: brightness(1.15); }
+    50% { opacity: .35; box-shadow: 0 0 0 0 var(--c); filter: brightness(.8); }
+}
+.d-snowbank {
+    left: -10%; right: -10%; bottom: -4%; height: 26%;
+    background: radial-gradient(60% 90% at 20% 100%, #fff 0 60%, transparent 61%),
+                radial-gradient(55% 80% at 68% 100%, #fff 0 60%, transparent 61%),
+                radial-gradient(45% 70% at 98% 100%, #fbfdff 0 60%, transparent 61%);
+    filter: drop-shadow(0 -2px 3px rgba(120, 160, 200, .25));
+}
+.d-xtree { line-height: 1; filter: drop-shadow(0 2px 2px rgba(30, 80, 50, .25)); opacity: .92; }
+.lt-hat {
+    position: absolute; left: -3%; top: 15%; width: 18%; pointer-events: none; z-index: 2;
+    transform: rotate(-14deg); transform-origin: 30% 90%; animation: ltHat 5s ease-in-out infinite;
+    filter: drop-shadow(0 3px 4px rgba(120, 20, 30, .25));
+}
+.lt-hat svg { display: block; width: 100%; height: auto; }
+@keyframes ltHat { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(-8deg); } }
+
 /* ── 로고 강조(로고 그림은 그대로, 빛·숨쉬기·살랑만) ── */
 .lt-sweep {
     position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
@@ -251,7 +280,8 @@
 @keyframes ltFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-    .lt-p, .lt-deco:not(.d-hex):not(.d-sun), .lt-sweep, .lt-cap i { display: none; }
+    .lt-p, .lt-deco:not(.d-hex):not(.d-sun):not(.d-snowbank):not(.d-xtree), .lt-sweep, .lt-cap i { display: none; }
+    .lt-hat { animation: none; }
     .lt-cap { animation: none; opacity: 1; transform: translate(-50%, 0); }
     .lt-stage, .lt-out, .lt-front, .d-sun { animation: none; }
     :is(.ac-breathe, .ac-sway, .ac-glow) :is(.hx-logo, .cw-logo) img { animation: none; }
