@@ -6,6 +6,9 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+{# 히어로 새담 로고 연출 30가지: 접속할 때마다 하나를 무작위로 고른다(직전 연출은 피함, 그림을 누르면 바뀜) #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hero_logo_themes.css') }}?v=20261214-2">
+<script src="{{ url_for('static', filename='js/hero_logo_themes.js') }}?v=20261214-2" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -631,7 +634,7 @@
             </div>
         </div>
 
-        <div class="hx-art rv" style="--d:.12s" aria-hidden="true">
+        <div class="hx-art rv" style="--d:.12s" aria-hidden="true" data-logo-themes>
             <svg class="hx-bg" viewBox="0 0 500 330" fill="none">
                 <defs>
                     <linearGradient id="hxg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ebff"/><stop offset="1" stop-color="#e9f8e1"/></linearGradient>
@@ -640,7 +643,6 @@
                 </defs>
                 <circle cx="260" cy="170" r="140" fill="url(#hxg1)"/>
                 <circle cx="260" cy="170" r="168" stroke="#c9dff7" stroke-width="1.6" stroke-dasharray="2 10" stroke-linecap="round"/>
-                <path d="M372 70c30 5 54 29 58 60 3 30-16 54-46 61-26 6-56-7-65-33-10-32 20-94 53-88z" fill="#fff4cf" opacity=".9"/>
                 <rect x="22" y="44" width="98" height="98" fill="url(#hxdots)"/>
                 <rect x="388" y="222" width="84" height="84" fill="url(#hxdots)"/>
                 <circle cx="430" cy="56" r="13" fill="#8fd16a"/>
