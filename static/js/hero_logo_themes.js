@@ -110,8 +110,33 @@
           disc: 'radial-gradient(circle at 50% 45%, #ffffff 0%, #effaf0 55%, #d8f1dc 100%)',
           fx: [{ kind: 'fall', shape: 'clover', layer: 'out', n: 12, size: [12, 18], t: [10, 15], colors: ['#5cc46e', '#7fd68a', '#43b05c'], sw: 22, r: 360 },
                { kind: 'twinkle', shape: 'star', layer: 'front', ring: [34, 44], n: 5, size: [9, 13], t: [3, 5], colors: ['#ffd36b'] }] },
-        { key: 'classic', name: '새담 블루', icon: 'fa-star', accent: '', color: '#1b6ec2', original: true }
+        { key: 'classic', name: '새담 블루', icon: 'fa-star', accent: '', color: '#1b6ec2', original: true },
+
+        /* ── 기간 한정 연출: season(월-일 ~ 월-일, 브라우저 시각 기준) 안에서만 나온다 ──
+           그 기간에는 처음 화면에 반드시 이 연출이 나오고(그림을 누르면 다른 연출로 바뀜), 기간 밖에는 후보에서 빠진다.
+           기간과 상관없이 보려면 주소에 ?logo_theme=christmas 를 붙인다. */
+        { key: 'christmas', name: '메리 크리스마스', icon: 'fa-tree', accent: 'glow', glowLogo: 'rgba(255,214,120,.95)', color: '#d4343f',
+          season: { from: '12-23', to: '12-25' }, hat: true,
+          disc: 'radial-gradient(circle at 50% 38%, #ffffff 0%, #fff6f4 45%, #fde3e1 72%, #e4f3e6 100%)', shadow: 'rgba(212,52,63,.38)',
+          deco: ['glow', 'snowbank', 'xmas-trees', { type: 'ring', rw: '62cqw', t: 90, c: 'rgba(46,125,70,.5)' }, 'lights'],
+          fx: [{ kind: 'fall', shape: 'icon', icon: 'fa-snowflake', layer: 'out', n: 11, size: [9, 15], t: [10, 15], colors: ['#a9cdf0', '#c4def7', '#8dbbe8'], sw: 18, r: 300 },
+               { kind: 'fall', shape: 'dot', layer: 'out', n: 18, size: [3, 6], t: [8, 12], colors: ['#ffffff', '#dcebfa'], sw: 12, r: 0, o: .95 },
+               { kind: 'fall', shape: 'icon', icon: ['fa-gift', 'fa-candy-cane', 'fa-bell', 'fa-star'], layer: 'out', n: 6, size: [12, 17], t: [12, 17], colors: ['#d4343f', '#2e8b57', '#e7a823', '#e2556b'], sw: 22, r: 200 },
+               { kind: 'drift', shape: 'icon', icon: 'fa-sleigh', layer: 'out', n: 1, size: [22, 22], t: [16, 16], colors: ['#c62f3a'], sw: 10, ang: -6, yr: [10, 18], o: .9 },
+               { kind: 'twinkle', shape: 'star', layer: 'front', ring: [34, 45], n: 7, size: [9, 14], t: [2.6, 4.4], colors: ['#ffd36b', '#fff2b3', '#ffffff'] }] }
     ];
+
+    /* 오늘(브라우저 시각)이 연출의 기간 안인지. 기간이 없는 연출은 늘 true. 12-30 ~ 01-02 처럼 해를 넘기는 기간도 된다. */
+    function inSeason(theme, now) {
+        if (!theme.season) return true;
+        var d = now || new Date();
+        var md = (d.getMonth() + 1) * 100 + d.getDate();
+        var num = function (s) { var p = s.split('-'); return Number(p[0]) * 100 + Number(p[1]); };
+        var from = num(theme.season.from), to = num(theme.season.to);
+        return from <= to ? (md >= from && md <= to) : (md >= from || md <= to);
+    }
+    function available(now) { return THEMES.filter(function (t) { return inSeason(t, now); }); }
+    function seasonal(now) { return THEMES.filter(function (t) { return t.season && inSeason(t, now); })[0] || null; }
 
     function rand(a, b) { return a + Math.random() * (b - a); }
     function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
@@ -215,6 +240,24 @@
         return svg;
     }
 
+    /* 원판 둘레 꼬마전구 줄: 빨강·초록·금색·파랑이 번갈아 깜빡인다 */
+    function makeLights() {
+        var box = el('span', 'lt-deco d-lights');
+        var colors = ['#ff4d5e', '#ffd34d', '#3ccf7a', '#4db3ff'];
+        var n = 18;
+        for (var i = 0; i < n; i++) {
+            var ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+            var b = el('i', 'lt-bulb');
+            b.style.left = 'calc(52% + ' + (Math.cos(ang) * 31).toFixed(2) + 'cqw)';
+            b.style.top = 'calc(51.5% + ' + (Math.sin(ang) * 31).toFixed(2) + 'cqw)';
+            b.style.setProperty('--c', colors[i % colors.length]);
+            b.style.setProperty('--rot', (ang * 180 / Math.PI + 90).toFixed(0) + 'deg');
+            b.style.animationDelay = (-(i % 4) * 0.6).toFixed(1) + 's';
+            box.appendChild(b);
+        }
+        return box;
+    }
+
     function makeDeco(d) {
         if (typeof d !== 'string') {
             var x = el('span', 'lt-deco d-' + d.type);
@@ -230,12 +273,21 @@
             case 'aurora': return ['a1', 'a2', 'a3'].map(function (c) { return el('span', 'lt-deco d-aurora ' + c); });
             case 'kaleido-rev': return [el('span', 'lt-deco d-kaleido rev')];
             case 'const': return [makeConstellation()];
+            case 'lights': return [makeLights()];
+            case 'xmas-trees': return [
+                ['fa-tree', '12%', '9%', '17cqw', '#2e8b57'], ['fa-tree', '24%', '5%', '12cqw', '#3a9d63'],
+                ['fa-tree', '74%', '6%', '13cqw', '#3a9d63'], ['fa-tree', '85%', '9%', '18cqw', '#2e8b57']
+            ].map(function (a) {
+                var t = el('i', 'lt-deco d-xtree fa-solid ' + a[0]);
+                t.style.left = a[1]; t.style.bottom = a[2]; t.style.fontSize = a[3]; t.style.color = a[4];
+                return t;
+            });
             default: return [el('span', 'lt-deco d-' + d)];
         }
     }
 
     function clear(art) {
-        art.querySelectorAll('.lt-stage, .lt-out, .lt-front, .lt-cap, .lt-sweep').forEach(function (n) { n.remove(); });
+        art.querySelectorAll('.lt-stage, .lt-out, .lt-front, .lt-cap, .lt-sweep, .lt-hat').forEach(function (n) { n.remove(); });
         art.classList.remove('lt-hide-sp', 'ac-sweep', 'ac-breathe', 'ac-sway', 'ac-glow');
         art.style.removeProperty('--lt-disc');
     }
@@ -260,7 +312,7 @@
 
             (theme.deco || []).forEach(function (d) {
                 makeDeco(d).forEach(function (node) {
-                    var isRing = (typeof d === 'string' && d === 'halo') || (d && d.type === 'ring');
+                    var isRing = (typeof d === 'string' && (d === 'halo' || d === 'lights')) || (d && d.type === 'ring');
                     if (isRing) halo.push(node); else stage.appendChild(node);
                 });
             });
@@ -288,6 +340,17 @@
                     lf.appendChild(sweep);
                 }
             }
+            // 크리스마스: 로고 왼쪽 위 'sd' 글자에 작은 산타 모자를 씌운다(로고 그림은 그대로)
+            var hatHost = theme.hat && logo.querySelector('.hx-lf, .cw-lf');
+            if (hatHost) {
+                var hat = el('span', 'lt-hat');
+                hat.innerHTML = '<svg viewBox="0 0 64 52" aria-hidden="true">' +
+                    '<path d="M8 40 C14 18 30 4 46 8 C54 10 58 18 58 26 C52 20 44 20 40 24 C36 30 36 36 38 40 Z" fill="#d4343f"/>' +
+                    '<path d="M46 8 C54 10 58 18 58 26 C55 23 52 22 49 22 C49 16 48 11 46 8 Z" fill="#a91f2c" opacity=".55"/>' +
+                    '<rect x="4" y="37" width="40" height="11" rx="5.5" fill="#fff"/>' +
+                    '<circle cx="58" cy="28" r="6" fill="#fff"/></svg>';
+                hatHost.appendChild(hat);
+            }
         }
 
         var cap = el('span', 'lt-cap');
@@ -298,8 +361,9 @@
         art.title = '오늘의 로고 연출: ' + theme.name + ' (누르면 다른 연출로 바뀝니다)';
     }
 
+    // 기간 밖의 기간 한정 연출(크리스마스 등)은 후보에서 뺀다.
     function choose(exceptKey) {
-        var pool = THEMES.filter(function (t) { return t.key !== exceptKey; });
+        var pool = available().filter(function (t) { return t.key !== exceptKey; });
         return pick(pool);
     }
 
@@ -311,7 +375,8 @@
         if (!art || art.dataset.ltReady) return;
         art.dataset.ltReady = '1';
         var forced = (location.search.match(/[?&]logo_theme=([\w-]+)/) || [])[1];
-        var theme = THEMES.filter(function (t) { return t.key === forced; })[0] || choose(lastKey());
+        // 순서: 주소의 ?logo_theme= (확인용, 기간 무시) → 오늘이 기간인 한정 연출(12/23~25 크리스마스) → 무작위(직전 연출 피함)
+        var theme = THEMES.filter(function (t) { return t.key === forced; })[0] || seasonal() || choose(lastKey());
         apply(art, theme);
         remember(theme.key);
         art.addEventListener('click', function () {
@@ -321,7 +386,7 @@
         });
     }
 
-    window.SaedamLogoThemes = { THEMES: THEMES, apply: apply, init: init };
+    window.SaedamLogoThemes = { THEMES: THEMES, apply: apply, init: init, inSeason: inSeason, available: available, seasonal: seasonal };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
 })();
