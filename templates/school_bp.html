@@ -1401,7 +1401,8 @@
                         {% if ws.notices['latest'] %}
                         <ul class="cw-list">
                             {% for n in ws.notices['latest'] %}
-                            <li><a class="cw-li" href="{{ menu_url('community') }}" title="{{ n.title }}">
+                            {# 글을 누르면 본부공지사항 메뉴 화면에서 그 글이 바로 열린다(open_post) #}
+                            <li><a class="cw-li" href="{{ url_for('school.school_detail', school_key=school.access_key, category='community', open_post=n.id) }}" title="{{ n.title }}">
                                 <span class="cw-li-title">{% if n.unconfirmed %}<span class="cw-n">N</span>{% endif %}<span>{{ n.title }}</span></span>
                                 <span class="cw-li-meta">{{ n.date }}</span>
                             </a></li>

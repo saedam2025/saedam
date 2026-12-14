@@ -754,8 +754,8 @@
                     <div><h2>새담공지사항</h2><span class="sh-sub">새로운 소식을 확인하세요</span></div>
                 </div>
                 <div class="sh-tools">
-                    <a class="sh-more" href="/board/noti">더보기 <i class="fa-solid fa-arrow-right"></i></a>
-                    <a class="ic-btn" href="/board/noti/write" title="글쓰기"><i class="fa-solid fa-plus"></i></a>
+                    <a class="sh-more" href="/board/noti" onclick="return hubLink(event, this.getAttribute('href'))">더보기 <i class="fa-solid fa-arrow-right"></i></a>
+                    <a class="ic-btn" href="/board/noti/write" title="글쓰기" onclick="return hubLink(event, this.getAttribute('href'))"><i class="fa-solid fa-plus"></i></a>
                 </div>
             </header>
 
@@ -771,7 +771,7 @@
                 {% for post in ordered_posts[:6] %}
                 {% set is_pin = post in pinned_posts %}
                 {% set post_date = ((post.created_at or post.date or '')|string)[:10] %}
-                <div class="nt-item notice-item {{ 'is-pinned' if is_pin }}" data-date="{{ post_date }}" title="{{ post.author }} · {{ post_date }}" onclick="location.href='/board/noti/read/{{ post.id }}'">
+                <div class="nt-item notice-item {{ 'is-pinned' if is_pin }}" data-date="{{ post_date }}" title="{{ post.author }} · {{ post_date }}" onclick="hubLink(event, '/board/noti/read/{{ post.id }}')">
                     <div class="nt-title">
                         <span class="new-n-badge" style="display:none;">N</span>
                         {% if is_pin %}<span class="nt-pin">공지</span>{% endif %}
@@ -1794,6 +1794,18 @@
         frame.addEventListener('load', fitFrame);
         window.addEventListener('resize', fitFrame);
 
+        // 메인 화면 안의 링크(새담공지사항 글 등)도 페이지를 바꾸지 않고 메뉴 화면 틀에서 연다.
+        // 그 주소가 속한 묶음 아이콘(위성 버튼 주소가 가장 길게 맞는 것)에 밑줄을 준다.
+        window.hubOpen = function (href) {
+            let best = null, bestLen = -1;
+            items.forEach(it => it.querySelectorAll('.qm-bub').forEach(a => {
+                const p = (a.getAttribute('href') || '').replace(/\/$/, '');
+                if (!p || p.charAt(0) !== '/' || p.length <= bestLen) return;
+                if (href === p || href.indexOf(p + '/') === 0 || href.indexOf(p + '?') === 0) { best = it; bestLen = p.length; }
+            }));
+            openInHub(href, best);
+        };
+
         const homeBtn = nav.querySelector('[data-hub-home]');
         if (homeBtn) homeBtn.addEventListener('click', backHome);
         const brand = document.querySelector('.hb-brand');
@@ -2018,6 +2030,18 @@
         });
     });
     /* ───────── 일정 상세·등록·수정·삭제 ───────── */
+    /* 메인 화면 링크를 메뉴 화면 틀(상단 메뉴 없음)에서 연다. Ctrl·Shift·가운데 버튼은 원래대로 새 탭 */
+    function hubLink(e, href) {
+        if (e && (e.button || e.metaKey || e.ctrlKey || e.shiftKey)) {
+            if (e.currentTarget && e.currentTarget.tagName !== 'A') window.open(href, '_blank');
+            return true;
+        }
+        if (e) e.preventDefault();
+        if (typeof window.hubOpen === 'function') window.hubOpen(href);
+        else location.href = href;
+        return false;
+    }
+
     /* 하루 일정 창: 날짜 머리(일 숫자 타일 + 'M월 D일 (요일)' + 건수·공휴일) → 시간 순 목록.
        각 줄 = 왼쪽 시간(종일은 회색) | 종류 딱지(일정 색의 연한 바탕)·제목·작성자·기간 + 내용 상자, 내 일정이면 수정·삭제 아이콘 */
     function openDayDetails(dateStr) {
