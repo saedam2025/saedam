@@ -709,6 +709,194 @@
         .bn-dock { top: auto; bottom: 14px; }
         .bn-summary { max-height: 60vh; }
     }
+
+    /* ================= 휴대폰 화면 (2026-12-14, 폭 900px 이하) =================
+       표 → 공고마다 카드 한 장(같은 <tr>를 grid 로 다시 배치해 입력·버튼·창 동작은 PC와 똑같다).
+       머리글의 거르기 상자·전체 선택 체크는 스크립트(placeForScreen)가 #mFilters 로 옮기고, 선택 막대는 화면 아래에 붙인다. */
+    .m-filters { display: none; }
+    @media (max-width: 900px) {
+        .content-container { padding-left: 10px !important; padding-right: 10px !important; }
+        .bn-container { width: 100%; min-width: 0; padding: 14px 12px 18px; border-radius: 14px; }
+        .page-header { flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; }
+        .page-brand img { height: 28px; }
+        .page-title { font-size: 1.12rem; }
+        .head-actions { width: 100%; }
+        .head-actions .btn { flex: 1; height: 40px; font-size: .84rem; }
+
+        /* 화면 전환 탭: 한 줄로 두고 옆으로 밀어 본다 */
+        .view-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 14px; padding: 0 12px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .view-tabs::-webkit-scrollbar { display: none; }
+        .view-tab { flex: none; height: 38px; white-space: nowrap; }
+
+        /* 목록에서 찾기: 세로로 쌓는다(입력칸 글자 16px = 아이폰에서 화면이 확대되지 않음) */
+        .findbar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 10px; }
+        .findbar > * { min-width: 0; max-width: 100%; }
+        .findbar .tabs { overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+        .findbar .tabs::-webkit-scrollbar { display: none; }
+        .findbar .tab, .tab-select { flex: none; height: 36px; }
+        .find-sep { display: none; }
+        .find-dates, .findbar:has(.find-sep[style*="none"]) .find-dates { margin-left: 0; }
+        .find-dates input[type=date] { flex: 1; width: auto; min-width: 0; }
+        .findbar input[type=date], .findbar .find-keyword, .page-size { height: 42px; font-size: 16px; }
+        .findbar .find-keyword { width: 100%; flex: none; }
+        .find-actions { width: 100%; }
+        .find-actions .btn { flex: 1; }
+        .findbar .find-actions .btn { height: 42px; }
+        .page-size { flex: none; }
+
+        .m-filters { display: block; margin: 0 0 12px; }
+        .mf-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .mf-slots .head-select, #mFilters #regionFilter, #mFilters #resultFilter, #mFilters #typeFilter, #mFilters #workFilter {
+            width: 100%; max-width: none; height: 40px; padding: 0 10px; font-size: 15px; border-radius: 8px; }
+        .mf-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+        .mf-sort { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; color: var(--text-gray, #64748b); }
+        .mf-sort select { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--card-border, #dbe3ec); border-radius: 8px; background: #fff; color: var(--text-dark, #1e293b); font: inherit; font-size: 15px; font-weight: 600; }
+        .mf-all { flex: none; display: inline-flex; align-items: center; gap: 7px; font-size: .84rem; font-weight: 700; color: var(--text-dark, #1e293b); cursor: pointer; }
+        .mf-all input.pick { width: 20px; height: 20px; }
+
+        /* 공고 카드 */
+        .table-wrapper { border: 0; border-radius: 0; overflow: visible; background: transparent; }
+        #noticeTable { min-width: 0 !important; width: 100% !important; }
+        #noticeTable thead { display: none; }
+        #noticeTable, #noticeTable tbody { display: block; width: 100%; }
+        #noticeTable tbody tr[data-row] {
+            position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; row-gap: 10px;
+            grid-template-areas: "posted no" "title title" "region close" "prop brief" "amt result" "type status" "mybid myrate" "memo act";
+            margin: 0 0 12px; padding: 12px 12px 12px; box-sizing: border-box;
+            border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px -12px rgba(15, 35, 70, .35);
+        }
+        #noticeTable tbody tr[data-row] > td {
+            display: block; width: auto !important; min-width: 0 !important; max-width: none !important; padding: 0 !important;
+            border: 0; background: transparent !important; text-align: left; font-size: .86rem;
+        }
+        #noticeTable tbody tr[data-row] > td[data-label]::before {
+            content: attr(data-label); display: block; margin: 0 0 3px; font-size: .7rem; font-weight: 700; color: #94a3b8; letter-spacing: .01em;
+        }
+        #noticeTable td.chk { position: absolute; top: 11px; left: 12px; }
+        #noticeTable td.chk input.pick { width: 20px; height: 20px; }
+        #noticeTable tbody tr[data-row] > td.posted { grid-area: posted; padding-left: 30px !important; align-self: center; font-size: .78rem; }
+        #noticeTable td.no { grid-area: no; justify-self: end; align-self: center; font-size: .74rem; }
+        #noticeTable td.posted::before, #noticeTable td.no::before { display: none !important; }
+        #noticeTable td.no::after { content: '번'; margin-left: 1px; }
+        #noticeTable tbody tr[data-row] > td.title-cell { grid-area: title; padding-bottom: 10px !important; border-bottom: 1px dashed #dbe3ee; }
+        #noticeTable .title-row { flex-wrap: wrap; align-items: flex-start; row-gap: 4px; }
+        #noticeTable .title-link { white-space: normal; overflow: visible; font-size: .98rem; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+        #noticeTable .title-row .ly-btn { width: 28px; height: 28px; }
+        #noticeTable td.region-cell { grid-area: region; }
+        #noticeTable td.c-close { grid-area: close; }
+        #noticeTable td.c-prop { grid-area: prop; }
+        #noticeTable td.c-brief { grid-area: brief; }
+        #noticeTable td.c-amt { grid-area: amt; }
+        #noticeTable td.result-cell { grid-area: result; }
+        #noticeTable td.c-type { grid-area: type; }
+        #noticeTable td.c-status { grid-area: status; }
+        #noticeTable td.mybid { grid-area: mybid; }
+        #noticeTable td.myrate { grid-area: myrate; }
+        #noticeTable td.memo-cell { grid-area: memo; }
+        #noticeTable td.c-act { grid-area: act; align-self: end; }
+        #noticeTable .region-cell .school-name { font-size: .78rem; }
+        #noticeTable .winner { margin: 0; text-align: left; max-width: none; }
+        #noticeTable .bf-btn { min-width: 0; width: 100%; padding: 6px 8px; text-align: left; border-color: #e2e8f0; background: #fff; }
+        #noticeTable .bf-btn .bf-manager { max-width: none; margin: 1px 0 0; }
+        #noticeTable .status-select { max-width: none; width: 100%; height: 38px; font-size: 15px; border: 1px solid #e2e8f0; }
+        #noticeTable .price-check { min-height: 38px; font-size: .86rem; }
+        #noticeTable .price-check input { width: 20px; height: 20px; }
+        #noticeTable .mybid-input { width: 100%; height: 40px; font-size: 16px; text-align: left; border: 1px solid #e2e8f0; }
+        #noticeTable .mybid-rate { display: inline-block; padding-top: 9px; }
+        #noticeTable .memo-btn { width: 42px; height: 40px; border-color: #e2e8f0; }
+        #noticeTable .row-actions { justify-content: flex-end; }
+        #noticeTable .row-actions .btn[data-file-get] { padding: 10px 4px; font-size: .86rem; }
+        #noticeTable .history { margin-top: 8px; }
+        /* 카드 바탕색: PC 행 색과 같은 규칙(td 대신 카드 전체에 칠함) */
+        #noticeTable tbody tr.past { background: #eef0f3; }
+        #noticeTable tbody tr.excluded { background: #c5cad2; }
+        #noticeTable tbody tr.tp-plan { background: #fff6c9; border-color: #fde68a; }
+        #noticeTable tbody tr.tp-hq { background: #def2fc; border-color: #b3e0f7; }
+        #noticeTable tbody tr.tp-branch { background: #ffeedd; border-color: #ffd3a8; }
+        #noticeTable tbody tr.pp-done { background: #e7fbc0; border-color: #bef264; }
+        #noticeTable tbody tr.pp-priced { background: #c8f08a; border-color: #84cc16; }
+        #noticeTable tbody tr.picked { box-shadow: 0 0 0 2px var(--primary-color, #1b6ec2); }
+        /* 결과 상세(참가 업체)·빈 목록 줄 */
+        #noticeTable tbody tr.detail-row, #noticeTable tbody tr:not([data-row]) { display: block; margin: -6px 0 12px; }
+        #noticeTable tbody tr.detail-row > td, #noticeTable tbody tr:not([data-row]) > td { display: block; padding: 0 !important; border: 0; }
+        #noticeTable .bidders { max-width: none; overflow-x: auto; }
+        #noticeTable .bidders table { display: table; min-width: 460px; }
+        #noticeTable .bidders thead { display: table-header-group; }
+        #noticeTable .bidders tbody { display: table-row-group; }
+        #noticeTable .bidders tr { display: table-row; padding: 0; border: 0; }
+        #noticeTable .bidders th, #noticeTable .bidders td { display: table-cell; width: auto; }
+        #noticeTable .bidders td[data-label]::before { content: none; }
+        .result-detail .items span { white-space: normal; }
+        .pager button { min-width: 40px; height: 40px; }
+
+        /* 선택 막대: 고른 공고가 있을 때만 화면 아래에 붙는다 */
+        body.bn-mobile > .bulkbar { display: none; }
+        body.bn-mobile > .bulkbar.has-pick:not([style*="none"]) {
+            position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 960;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 10px 12px; box-sizing: border-box;
+            border-radius: 16px; background: #0f1d33; color: #cbd5e1; box-shadow: 0 14px 30px -10px rgba(15, 29, 51, .6);
+            font-family: 'Pretendard', sans-serif; font-size: .82rem;
+        }
+        body.bn-mobile > .bulkbar b { color: #fff; }
+        body.bn-mobile > .bulkbar .btn { height: 34px; }
+        body.bn-mobile > .bulkbar .btn:not(.primary):not(.danger) { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .18); color: #fff; }
+        body.bn-mobile > .bulkbar .btn.danger { background: #fff; }
+        body.bn-mobile > .bulkbar #pickHint { flex-basis: 100%; color: #fdba74; }
+        body.bn-mobile:has(> .bulkbar.has-pick) .bn-container { padding-bottom: 130px; }
+        body.bn-mobile:has(> .bulkbar.has-pick) .bn-dock { bottom: 128px; }
+
+        /* 현황 요약 탭: 오른쪽 아래, 작게 */
+        .bn-dock { top: auto; bottom: 18px; }
+        .bn-dock-tab { min-height: 92px; padding: 10px 0; flex-basis: 32px; width: 32px; }
+        .bn-summary { width: min(260px, calc(100vw - 52px)); flex-basis: min(260px, calc(100vw - 52px)); max-height: 62vh; }
+        .bn-dock:not(.open) { transform: translateX(calc(100% - 32px)); }
+
+        /* 투찰 전 마감 임박 알림: 화면 폭에 맞춰 위쪽에 */
+        .urgent-balloon { top: 66px; left: 10px; right: 10px; width: auto; max-width: none; }
+        .urgent-balloon::before { right: 26px; }
+        .urgent-mini { top: 66px; right: 10px; }
+        .ub-list { max-height: 34vh; }
+
+        /* 창: 화면 안에 들어오게 하고 안에서 스크롤 */
+        .dlg-back { padding: 10px; align-items: center; }
+        .dlg { padding: 18px 16px; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); overflow-y: auto; box-sizing: border-box; border-radius: 16px; }
+        .fetch-dlg { padding: 0; }
+        .fd-head, .fd-body, .fd-foot { padding-left: 16px !important; padding-right: 16px !important; }
+        .fd-dates input { flex: 1; width: auto; min-width: 0; height: 40px; font-size: 16px; }
+        .briefing-dlg .bf-grid { grid-template-columns: 1fr; gap: 10px; }
+        .briefing-dlg input, #archiveDlg select, #archiveDlg input { height: 42px; font-size: 16px; }
+        .briefing-dlg textarea, .memo-dlg textarea { font-size: 16px; }
+        .dlg-actions { flex-wrap: wrap; }
+        .dlg-actions .btn { flex: 1; min-height: 42px; }
+        .dlg-actions .grow { display: none; }
+        .dlg.ly-dlg { max-height: calc(100dvh - 20px); }
+        .bidders table { min-width: 460px; }
+        .tbl td.right, .tbl th.right { padding-right: 8px; }
+    }
+    @media (max-width: 640px) {
+        /* 입찰일정표·접수일정표: 달력은 날짜·건수만 작게, 아래 주간표를 한 열로 읽는다 */
+        .schedule-dlg, .schedule-dlg.wide, .schedule-dlg.pr-wide { width: 100%; height: calc(100vh - 20px); height: calc(100dvh - 20px); padding: 12px 10px 14px; }
+        .sc-head { gap: 8px; }
+        .sc-head h3 { font-size: 1rem; }
+        .sc-legend { font-size: .7rem; gap: 5px; }
+        .sc-nav h4 { min-width: 0; flex: 1; font-size: .95rem; }
+        .sc-nav .btn { min-width: 38px; height: 36px; }
+        .sc-grid { height: 360px; }
+        .sc-cell { padding: 2px 2px 1px; }
+        .sc-day { min-width: 18px; height: 18px; font-size: .7rem; }
+        .sc-ev { margin-top: 1px; padding: 0 2px; font-size: .58rem; border-left-width: 2px; }
+        .sc-ev b, .sc-ev i, .sc-ev .sc-st { display: none; }
+        .sc-more { font-size: .58rem; }
+        .sc-week { height: auto !important; min-height: 0; padding: 10px 8px; }
+        #scWeek, #prWeek { overflow: visible; }
+        .scw-head { display: none; }
+        .scw-cols { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+        .scw-col.briefing-col { padding-left: 0; border-left: 0; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
+        .scw-cols .scw-col::before { content: '입찰마감'; display: inline-block; margin: 0 0 2px; padding: 1px 8px; border-radius: 5px; background: #fee2e2; color: #b91c1c; font-size: .7rem; font-weight: 800; }
+        .scw-cols .scw-col.briefing-col::before { content: '설명회'; background: #e0f2fe; color: #0369a1; }
+        .scw-ev { font-size: .8rem; }
+        .sc-tip { max-width: calc(100vw - 24px); }
+    }
 </style>
 {% endblock %}
 
@@ -795,6 +983,26 @@
                     <option value="100">100개씩</option>
                     <option value="all">모두 보기</option>
                 </select>
+            </div>
+        </div>
+
+        <!-- 휴대폰(폭 900px 이하)에서만 보이는 거르기·정렬 줄: 표 머리글이 숨으므로 머리글의 선택 상자(지역·결과·입찰구분·투찰상태)와
+             [이 쪽 모두 선택] 체크를 스크립트가 이 칸으로 옮겨 온다(PC 폭으로 돌아가면 제자리로 되돌림). 정렬은 #mSort 로 고른다. -->
+        <div class="m-filters" id="mFilters">
+            <div class="mf-slots" id="mfSlots"></div>
+            <div class="mf-row">
+                <label class="mf-sort"><i class="fa-solid fa-arrow-down-wide-short"></i>
+                    <select id="mSort" title="목록 정렬">
+                        <option value="">기본 순서</option>
+                        <option value="posted:1">게시일 오래된 순</option>
+                        <option value="close:1">입찰 마감 빠른 순</option>
+                        <option value="close:-1">입찰 마감 늦은 순</option>
+                        <option value="proposal:1">제안접수 빠른 순</option>
+                        <option value="briefing:1">설명회 빠른 순</option>
+                        <option value="winner:1">낙찰 업체 이름순</option>
+                    </select>
+                </label>
+                <label class="mf-all" id="mfAll"><span id="mfAllSlot"></span>이 쪽 모두 선택</label>
             </div>
         </div>
 
@@ -1631,6 +1839,7 @@ const MAX_ACTION = 500;     // 보관·삭제·엑셀(선택)을 한 번에 처�
 function updateBulkBar() {
     el('pickCount').textContent = SELECTED.size;
     const none = SELECTED.size === 0;
+    el('bulkBar').classList.toggle('has-pick', !none);      // 휴대폰에서는 고른 공고가 있을 때만 화면 아래에 막대가 나온다
     el('bulkDownloadBtn').disabled = none;
     el('clearPickBtn').disabled = none;
     el('archiveBtn').disabled = none;
@@ -1684,6 +1893,8 @@ function renderNotices() {
         th.classList.toggle('sorted', active);
         th.querySelector('.arrow').textContent = active ? (SORT.dir === 1 ? '▲' : '▼') : '↕';
     });
+    const mSort = el('mSort'), sortValue = SORT.key ? `${SORT.key}:${SORT.dir}` : '';
+    mSort.value = [...mSort.options].some(option => option.value === sortValue) ? sortValue : '';
     const body = el('noticeBody');
     LIST_COUNT = TOTAL;
     const offset = PAGE_SIZE ? (PAGE - 1) * PAGE_SIZE : 0;
@@ -1714,14 +1925,14 @@ function renderNotices() {
                 <div class="history" id="history-${item.id}" style="display:none"></div></td>
             <td data-label="지역" class="region-cell" title="${esc(item.demand_name)}">
                 <span class="num">${esc(item.region || '-')}</span>${item.school_label ? `<span class="sub school-name">${esc(item.school_label)}</span>` : ''}</td>
-            <td data-label="입찰 마감">${closeCell(item)}</td>
-            <td data-label="제안접수" class="briefing-cell">${proposalCell(item)}</td>
-            <td data-label="설명회" class="briefing-cell">${briefingCell(item)}</td>
-            <td data-label="기초금액" class="right">${amountCell(item)}</td>
+            <td data-label="입찰 마감" class="c-close">${closeCell(item)}</td>
+            <td data-label="제안접수" class="briefing-cell c-prop">${proposalCell(item)}</td>
+            <td data-label="설명회" class="briefing-cell c-brief">${briefingCell(item)}</td>
+            <td data-label="기초금액" class="right c-amt">${amountCell(item)}</td>
             <td data-label="결과" class="result-cell">${resultCell(item)}</td>
-            <td>${actionCell(item)}</td>
-            <td data-label="입찰구분">${typeCell(item)}</td>
-            <td data-label="투찰상태">${statusCell(item)}</td>
+            <td class="c-act">${actionCell(item)}</td>
+            <td data-label="입찰구분" class="c-type">${typeCell(item)}</td>
+            <td data-label="투찰상태" class="c-status">${statusCell(item)}</td>
             <td data-label="투찰금액" class="mybid right">${myBidCell(item)}</td>
             <td data-label="투찰률" class="myrate right">${myRateCell(item)}</td>
             <td data-label="메모" class="memo-cell">${memoCell(item)}</td>
@@ -1795,6 +2006,34 @@ document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('clic
     else SORT = { key: '', dir: 1 };
     applyFilters();
 }));
+
+// ---- 휴대폰 화면(폭 900px 이하) ----
+// 표 머리글이 숨으므로 머리글의 선택 상자·[이 쪽 모두 선택] 체크를 거르기 줄로 옮기고, 선택 막대는 화면 아래에 붙인다(body 로 옮김:
+// 카드에 backdrop-filter 가 있으면 position:fixed 가 카드 기준이 되기 때문). PC 폭으로 돌아오면 모두 제자리로 되돌린다.
+const MOBILE_MQ = window.matchMedia('(max-width: 900px)');
+const MOBILE_MOVES = [
+    ['regionFilter', 'mfSlots'], ['typeFilter', 'mfSlots'], ['workFilter', 'mfSlots'], ['resultFilter', 'mfSlots'],
+    ['checkAll', 'mfAllSlot'], ['bulkBar', null],
+].map(([id, target]) => {
+    const node = el(id);
+    return { node, target, home: node.parentNode, next: node.nextSibling };
+});
+function placeForScreen() {
+    const mobile = MOBILE_MQ.matches;
+    document.body.classList.toggle('bn-mobile', mobile);
+    MOBILE_MOVES.forEach(move => {
+        if (mobile) (move.target ? el(move.target) : document.body).appendChild(move.node);
+        else move.home.insertBefore(move.node, move.next && move.next.parentNode === move.home ? move.next : null);
+    });
+}
+if (MOBILE_MQ.addEventListener) MOBILE_MQ.addEventListener('change', placeForScreen);
+else if (MOBILE_MQ.addListener) MOBILE_MQ.addListener(placeForScreen);
+placeForScreen();
+el('mSort').addEventListener('change', () => {
+    const [key, dir] = el('mSort').value.split(':');
+    SORT = { key: key || '', dir: Number(dir) || 1 };
+    applyFilters();
+});
 
 // ---- 보관함(탭) ----
 function renderArchiveTabs() {

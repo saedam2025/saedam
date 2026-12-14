@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sitemap.css', v='20260908-4') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/saedam_ui.css', v='20261212-6') }}">
+    {# 휴대폰(폭 900px 이하) 상단바 [☰ 메뉴] + 전체 메뉴 창: 메뉴는 PC 상단 메뉴를 그대로 읽는다(mobile_nav.js) #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile_nav.css', v='20261214-1') }}">
 
     <!-- === 로그인 테마 적용 스크립트 === -->
     <script>
@@ -1858,6 +1860,7 @@ if (currentMyInfo) {
 <script src="{{ url_for('static', filename='js/unified_search.js', v='20260830-1') }}" defer></script>
 
     <script src="{{ url_for('static', filename='js/sitemap.js', v='20260908-4') }}"></script>
+    <script src="{{ url_for('static', filename='js/mobile_nav.js', v='20261214-1') }}"></script>
     {% block scripts %}{% endblock %}
 
 </body>

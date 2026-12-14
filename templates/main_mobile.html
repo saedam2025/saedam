@@ -215,6 +215,11 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
     .mh-more-sheet { position: absolute; left: 50%; bottom: 0; width: min(100%, 720px); padding: 12px 22px calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); border-radius: 28px 28px 0 0; background: #fff; box-sizing: border-box; animation: mhSheet .28s cubic-bezier(.2, .8, .3, 1) both; }
     @keyframes mhSheet { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
     .mh-sheet-handle { width: 42px; height: 5px; margin: 0 auto 18px; border-radius: 999px; background: #d8e0ea; }
+    /* 전체 메뉴 창: 위 = 자주 쓰는 메뉴(아이콘), 아래 = 모든 메뉴(PC 상단 메뉴 묶음 그대로, mobile_nav.js). 길면 창 안에서 스크롤 */
+    .mh-more-sheet { display: flex; flex-direction: column; max-height: 88vh; max-height: 88dvh; }
+    .mh-more-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .mh-more-cap { margin: 18px 0 4px; font-size: .74rem; font-weight: 800; color: #94a3b8; letter-spacing: .02em; }
+    .mh-more-cap:first-child { margin-top: 2px; }
     .mh-more-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; margin-top: 6px; }
     .mh-more-grid a { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #334155; font-size: .7rem; font-weight: 700; text-decoration: none; }
     .mh-more-grid i { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: #1b6ec2; background: #eaf2fc; font-size: 1rem; }
@@ -479,8 +484,11 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
             <div class="sh-title"><h2>전체 메뉴</h2></div>
             <button class="sh-more" type="button" onclick="toggleMobileMore(false)"><i class="fa-solid fa-xmark"></i> 닫기</button>
         </div>
+        <div class="mh-more-scroll">
+        <p class="mh-more-cap">자주 쓰는 메뉴</p>
         <div class="mh-more-grid">
             {% if menu_access.get('approval_main', true) %}<a href="/approval"><i class="fa-solid fa-file-signature"></i>사내결재</a>{% endif %}
+            {% if menu_access.get('bid_notice_main', false) %}<a href="/bid-notice/"><i class="fa-solid fa-gavel"></i>입찰공고</a>{% endif %}
             {% if menu_access.get('school_workspace', true) %}<a href="/school"><i class="fa-solid fa-school"></i>학교관리</a>{% endif %}
             {% if menu_access.get('board_noti', true) %}<a href="/board/noti"><i class="fa-solid fa-clipboard-list"></i>게시판</a>{% endif %}
             {% if menu_access.get('gallery_main', true) %}<a href="/gall2"><i class="fa-regular fa-images"></i>갤러리</a>{% endif %}
@@ -489,6 +497,10 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
             {% if menu_access.get('memo_main', true) %}<a href="{{ url_for('memo.memo_board') }}"><i class="fa-solid fa-chalkboard"></i>메모장</a>{% endif %}
             {% if menu_access.get('board_manual', true) %}<a href="/manual"><i class="fa-solid fa-book-open"></i>업무매뉴얼</a>{% endif %}
             {% if menu_access.get('ai_agent_main', true) %}<a href="{{ url_for('ai_agent.index') }}"><i class="fa-solid fa-robot"></i>AI에이전트</a>{% endif %}
+        </div>
+        {# 모든 메뉴: PC 상단 메뉴(숨김, 권한 반영)를 묶음별로 그대로 보여 준다 — 새 메뉴를 base.html 에 더하면 여기에도 저절로 나온다 #}
+        <p class="mh-more-cap" id="mobileAllMenuCap" hidden>모든 메뉴</p>
+        <div id="mobileAllMenu"></div>
         </div>
     </div>
 </div>
@@ -500,6 +512,16 @@ window.SAEDAM_CHAT_PUSH_CONFIG = {
     function toggleMobileMore(open) {
         const backdrop = document.getElementById('mobileMoreBackdrop');
         if (!backdrop) return;
+        const all = document.getElementById('mobileAllMenu');
+        if (open && all && !all.dataset.ready && window.SaedamMobileNav) {
+            all.dataset.ready = '1';
+            const html = window.SaedamMobileNav.html();
+            if (html) {
+                all.innerHTML = html;
+                window.SaedamMobileNav.bindGroups(all);
+                document.getElementById('mobileAllMenuCap').hidden = false;
+            }
+        }
         backdrop.classList.toggle('open', !!open);
         document.body.style.overflow = open ? 'hidden' : '';
     }
