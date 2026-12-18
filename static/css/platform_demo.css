@@ -591,3 +591,11 @@ button{font-family:inherit}
   .okb .cf{display:none}
   .dm-rd-track{transition:none}
 }
+
+/* 3D 교실안내: 작은 화면을 누르면 휴대폰 전체화면으로 커진다 */
+.dm-frame-wrap{position:relative;border-radius:18px;overflow:hidden}
+.dm-frame-tap{position:absolute;inset:0;z-index:2;border:0;padding:0;margin:0;background:transparent;cursor:zoom-in;-webkit-tap-highlight-color:transparent;display:flex;align-items:flex-end;justify-content:center}
+.dm-frame-tap span{margin-bottom:14px;padding:9px 16px;border-radius:999px;background:rgba(15,23,42,.78);color:#fff;font-size:.8rem;font-weight:600;box-shadow:0 6px 16px rgba(15,23,42,.28)}
+.dm-frame-tap span i{margin-right:6px}
+.dm-gfull{z-index:80;background:#0d1230}
+.dm-gfull-frame{display:block;flex:1;width:100%;min-height:0;border:0;background:#eef3f9}
