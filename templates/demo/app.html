@@ -15,7 +15,7 @@
 <link rel="icon" href="/static/favicon.ico">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/platform_demo.css') }}?v=20261218-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/platform_demo.css') }}?v=20261218-2">
 </head>
 <body class="dm-body">
 <div class="dm-wrap">
@@ -26,7 +26,7 @@
     <p class="dm-side-lead">오른쪽 휴대폰 화면은 <b>실제로 눌러서 움직여요.</b> 아래 QR을 내 휴대폰 카메라로 찍으면 같은 화면이 내 휴대폰에서 열려요.</p>
     <ul class="dm-side-menu" id="dmSideMenu">
       {% for key, label, icon, color, desc in tabs %}
-      <li><a href="{{ '/demo/' if key == 'home' else '/demo/' ~ key }}" data-go="{{ key }}" style="--c:{{ color }}"><i class="fa-solid {{ icon }}"></i><span><b>{{ label if key != 'home' else '체험 시작' }}</b><em>{{ desc }}</em></span></a></li>
+      <li><a href="/demo/{{ key }}" data-go="{{ key }}" style="--c:{{ color }}"><i class="fa-solid {{ icon }}"></i><span><b>{{ label }}</b><em>{{ desc }}</em></span></a></li>
       {% endfor %}
     </ul>
     <div class="dm-side-qr">
@@ -50,7 +50,7 @@
 
     <nav class="dm-nav" aria-label="메뉴">
       {% for key, label, icon, color, desc in tabs %}
-      <a href="{{ '/demo/' if key == 'home' else '/demo/' ~ key }}" data-go="{{ key }}" aria-label="{{ label }}">
+      <a href="/demo/{{ key }}" data-go="{{ key }}" aria-label="{{ label }}">
         <span class="dm-nav-ico"><i class="fa-solid {{ icon }}"></i>{% if key == 'alerts' %}<em class="dm-badge" id="dmNavBadge" hidden>0</em>{% endif %}</span>
         <span class="dm-nav-lbl">{{ label }}</span>
       </a>
@@ -61,12 +61,13 @@
     <div class="dm-toast-box" id="dmToasts" aria-live="polite"></div>
     <div class="dm-over dm-scan" id="dmScan" hidden></div>
     <div class="dm-over dm-reader" id="dmReader" hidden></div>
+    <div class="dm-over dm-reader dm-gfull" id="dmGuideFull" hidden></div>
     <div class="dm-sheet-back" id="dmSheet" hidden></div>
   </div>
 </div>
 <script>window.DM_BOOT = { tab: {{ tab|tojson }}, tabs: {{ tabs|map(attribute=0)|list|tojson }} };</script>
-<script src="{{ url_for('static', filename='js/platform_demo_leaflets.js') }}?v=20261218-1"></script>
-<script src="{{ url_for('static', filename='js/platform_demo_stamps.js') }}?v=20261218-1"></script>
-<script src="{{ url_for('static', filename='js/platform_demo.js') }}?v=20261218-1"></script>
+<script src="{{ url_for('static', filename='js/platform_demo_leaflets.js') }}?v=20261218-2"></script>
+<script src="{{ url_for('static', filename='js/platform_demo_stamps.js') }}?v=20261218-2"></script>
+<script src="{{ url_for('static', filename='js/platform_demo.js') }}?v=20261218-2"></script>
 </body>
 </html>

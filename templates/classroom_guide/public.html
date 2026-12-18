@@ -33,12 +33,22 @@
     /* 맨 아래 [전체 방과후 강좌] 목록은 바깥 화면의 강좌 버튼이 같은 역할을 하므로 뺀다 */
     .cg-public .cg-side > section:last-child { display: none; }
     {% endif %}
+    /* 체험 화면에서 3D 안내도를 눌러 연 휴대폰 전체화면: 3D 화면이 창 전체를 채운다(아래 정보 칸은 숨김) */
+    {% if embed and full %}
+    html, body { height: 100%; overflow: hidden; }
+    .cg-public { height: 100%; display: flex; flex-direction: column; padding: 0; }
+    .cg-public .cg-header { padding: 6px 8px; flex: none; }
+    .cg-public .cg-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; }
+    .cg-public .cg-stage-card { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 0; box-shadow: none; padding: 0; }
+    .cg-public .cg-stage { flex: 1; height: auto; min-height: 0; border-radius: 0; }
+    .cg-public .cg-side { display: none; }
+    {% endif %}
     @media (max-width: 640px) {
         .cg-public { padding: 10px 10px 28px; }
         {% if embed %}.cg-public { padding: 0 0 12px; }{% endif %}
         .cg-public .cg-header-text p { display: none; }
         .cg-public .cg-stage { height: 56vh; min-height: 320px; }
-        {% if embed %}.cg-public .cg-stage { height: 420px; min-height: 0; }{% endif %}
+        {% if embed and full %}.cg-public .cg-stage { height: auto; flex: 1; min-height: 0; }{% elif embed %}.cg-public .cg-stage { height: 420px; min-height: 0; }{% endif %}
         .cg-public .cg-header-tools { width: 100%; justify-content: space-between; }
     }
 </style>

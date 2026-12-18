@@ -39,7 +39,7 @@
       <img src="{{ url_for('platform_demo.qr', tab=it.key) }}" alt="{{ it.label }} QR">
       <div>
         <div class="lk-ico"><i class="fa-solid {{ it.icon }}"></i></div>
-        <b>{{ '전체 체험 (처음 화면)' if it.key == 'home' else it.label ~ ' 체험' }}</b>
+        <b>{{ it.label ~ ' 체험' }}</b>
         <span class="d">{{ it.desc }}</span>
         <a class="lk-url" href="{{ it.url }}" target="_blank" rel="noopener">{{ it.url }}</a>
         <div class="lk-btns">
