@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var BOOT = window.DM_BOOT || { tab: 'home', tabs: ['home'] };
+  var BOOT = window.DM_BOOT || { tab: 'attendance', tabs: ['attendance'] };
   var KEY = 'saedam_demo_v1';
   var ME = '김하늘';
 
@@ -17,10 +17,10 @@
   function hm(d) { d = d || new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
-  function pathOf(tab) { return tab === 'home' ? '/demo/' : '/demo/' + tab; }
+  function pathOf(tab) { return '/demo/' + tab; }
 
   /* ------------------------------------------------------------------ 가상 자료 */
-  var CLS = { name: '바이올린 초급 A', dept: '바이올린', days: '월·수·목', time: '14:45~15:45', room: '음악실 201', roomId: 'r_music', teacher: '정하은' };
+  var CLS = { name: '바이올린 초급 A', dept: '바이올린', days: '월·수·목', time: '14:45~15:45', room: '음악실', roomId: 'r_music', teacher: '정하은' };
 
   var ROSTER = [
     { n: ME, c: '#3a78d6' }, { n: '박서준', c: '#16a34a' }, { n: '이지안', c: '#d97706' }, { n: '최민우', c: '#7c3aed' },
@@ -46,7 +46,7 @@
   ];
 
   var GUIDE_CHIPS = [
-    { id: 'r_music', t: '김하늘 · 바이올린 초급 A', s: '후관 2층 음악실 201' },
+    { id: 'r_music', t: '김하늘 · 바이올린 초급 A', s: '후관 2층 음악실' },
     { id: 'r_abacus', t: '김새롬 · 주산암산 A', s: '후관 1층 방과후교실1' },
     { id: 'r_cook', t: '김새롬 · 쿠킹클래스 A', s: '후관 1층 방과후교실2' }
   ];
@@ -186,42 +186,6 @@
       '<circle cx="50" cy="59" r="2.4" fill="#2b2b2b"/><circle cx="70" cy="59" r="2.4" fill="#2b2b2b"/>' +
       '<circle cx="44" cy="67" r="4.5" fill="#f9a8b4" opacity=".35"/><circle cx="76" cy="67" r="4.5" fill="#f9a8b4" opacity=".35"/>' +
       '<path d="M52 69q8 7 16 0" stroke="#b4564b" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg>';
-  }
-
-  /* ------------------------------------------------------------------ 그리기: 홈 */
-  var STEPS = [
-    { k: 'checkin', t: '교실 QR 찍고 출석하기', d: '학생 휴대폰 화면', tab: 'attendance', role: 'student' },
-    { k: 'number', t: '휴대폰 없이 출석번호로 출석', d: '내 번호를 눌러 출석', tab: 'attendance', role: 'student' },
-    { k: 'end', t: '강사가 수업 종료 → 전원 하교', d: '강사 화면', tab: 'attendance', role: 'teacher' },
-    { k: 'parent', t: '학부모 화면에서 출석 확인', d: '출석률 · 하교 · 월별 기록', tab: 'attendance', role: 'parent' },
-    { k: 'alert', t: '도착한 출석 알림 열어 보기', d: '학부모 휴대폰으로 오는 알림', tab: 'alerts' },
-    { k: 'teachers', t: '담당 강사님 소개 보기', d: '사진 · 약력 · 전화연결', tab: 'instructors' },
-    { k: 'leaflet', t: 'e리플렛 펼쳐 보기', d: '분기별 안내 자료', tab: 'leaflet' },
-    { k: 'guide', t: '3D로 교실 찾아가기', d: '정문에서 교실까지 길안내', tab: 'guide' }
-  ];
-  var TILES = [
-    { tab: 'attendance', c: '#16a34a', i: 'fa-clipboard-check', t: '출석', d: 'QR·출석번호로 출석하고 학부모에게 바로 알려요' },
-    { tab: 'instructors', c: '#2563eb', i: 'fa-chalkboard-user', t: '강사', d: '강사님 사진·소개·전화연결' },
-    { tab: 'leaflet', c: '#d97706', i: 'fa-book-open-reader', t: 'e리플렛', d: '분기별 안내 자료를 넘겨 봐요' },
-    { tab: 'guide', c: '#0d9488', i: 'fa-map-location-dot', t: '교실안내', d: '3D 안내도로 길찾기' },
-    { tab: 'alerts', c: '#e11d48', i: 'fa-bell', t: '알림', d: '공지·출석 알림을 바로 받아요' }
-  ];
-
-  function renderHome() {
-    var done = STEPS.filter(function (s) { return state.done[s.k]; }).length, t = mine();
-    var chip = t && t.st === '출석' ? '<span class="dm-chip g"><i class="fa-solid fa-check"></i> ' + t.at + ' 출석</span>' : t && t.st === '결석' ? '<span class="dm-chip r">결석</span>' : '<span class="dm-chip a">출석 전</span>';
-    return '<div class="dm-hero"><h1>방과후 플랫폼<br>직접 체험해 보세요</h1><p>교실 QR을 찍으면 학부모에게 알림이 가는 과정까지 한 번에 눌러 볼 수 있어요.</p></div>' +
-      '<div class="dm-card"><div class="dm-today"><div class="ico"><i class="fa-solid fa-music"></i></div><div style="flex:1;min-width:0"><b>오늘의 수업 · ' + esc(CLS.name) + '</b><span class="t">' + CLS.time + ' · ' + CLS.room + ' · ' + CLS.teacher + ' 강사님</span></div>' + chip + '</div></div>' +
-      '<div class="dm-card"><h2>체험 순서</h2><p class="sub">차례대로 눌러 보세요. 끝낸 단계는 초록색으로 바뀌어요. (' + done + '/' + STEPS.length + ')</p>' +
-      '<div class="dm-meter"><span style="width:' + Math.round(done * 100 / STEPS.length) + '%"></span></div><ul class="dm-steps">' +
-      STEPS.map(function (s, i) {
-        var on = state.done[s.k];
-        return '<li><button class="dm-step ' + (on ? 'done' : '') + '" data-act="step" data-i="' + i + '"><span class="n">' + (on ? '<i class="fa-solid fa-check"></i>' : i + 1) + '</span><span class="l"><b>' + s.t + '</b><em>' + s.d + '</em></span><i class="fa-solid fa-chevron-right go"></i></button></li>';
-      }).join('') + '</ul></div>' +
-      '<div class="dm-tiles">' + TILES.map(function (x) {
-        return '<a class="dm-tile" href="' + pathOf(x.tab) + '" data-go="' + x.tab + '" style="--c:' + x.c + '"><i class="fa-solid ' + x.i + '"></i><b>' + x.t + '</b><span>' + x.d + '</span></a>';
-      }).join('') + '</div>' +
-      '<p class="dm-fine">체험용 가상 학교입니다. 학교·학생·강사 이름은 모두 가상이고 개인정보는 없어요.<br>체험 기록은 이 휴대폰(브라우저)에만 저장돼요.<br><button type="button" data-act="reset"><i class="fa-solid fa-rotate-left"></i> 체험 처음부터 다시</button></p>';
   }
 
   /* ------------------------------------------------------------------ 그리기: 출석 */
@@ -413,7 +377,8 @@
     var seg = '<div class="dm-seg">' + [['student', 'fa-user-graduate', '학생'], ['parent', 'fa-people-roof', '학부모'], ['teacher', 'fa-chalkboard-user', '강사']].map(function (x) {
       return '<button data-act="role" data-r="' + x[0] + '" class="' + (r === x[0] ? 'on' : '') + '"><i class="fa-solid ' + x[1] + '"></i>' + x[2] + ' 화면</button>';
     }).join('') + '</div>';
-    return seg + (r === 'student' ? studentView() : r === 'parent' ? parentView() : teacherView());
+    return seg + (r === 'student' ? studentView() : r === 'parent' ? parentView() : teacherView()) +
+      '<p class="dm-fine">체험용 가상 학교입니다. 학교·학생·강사 이름은 모두 가상이고 개인정보는 없어요.<br>체험 기록은 이 휴대폰(브라우저)에만 저장돼요.<br><button type="button" data-act="reset"><i class="fa-solid fa-rotate-left"></i> 체험 처음부터 다시</button></p>';
   }
 
   /* ------------------------------------------------------------------ 그리기: 강사 */
@@ -425,7 +390,7 @@
           t.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div></div>' +
           '<div class="dm-ins-foot"><button class="dm-btn ghost sm" data-act="room" data-id="' + t.roomId + '"><i class="fa-solid fa-map-location-dot"></i> ' + esc(t.where) + ' 가는 길</button></div></div>';
       }).join('') +
-      '<p class="dm-note">강사 사진과 소개는 학교 담당자가 직접 올리고, 학부모는 자녀의 수업 강사님만 볼 수 있어요.<br>(체험 화면의 사진은 가상 그림이에요.)</p>';
+      '<p class="dm-note">(체험 화면의 사진은 가상 그림이에요.)</p>';
   }
 
   /* ------------------------------------------------------------------ 그리기: 리플렛 */
@@ -483,9 +448,10 @@
     var chips = GUIDE_CHIPS.map(function (c) { return '<button data-act="room" data-id="' + c.id + '" class="' + (ui.guideTo === c.id ? 'on' : '') + '">' + esc(c.t) + '<small>' + esc(c.s) + '</small></button>'; }).join('');
     if (ui.guideBuilt) { $$('#pane-guide .dm-guide-chips button').forEach(function (b, i) { b.classList.toggle('on', ui.guideTo === GUIDE_CHIPS[i].id); }); return null; }
     ui.guideBuilt = true;
-    return '<div class="dm-hero"><h1>3D 교실 안내</h1><p>정문에서 가는 길을 3D 안내도로 확인하세요. 화면을 끌어서 돌리고, 두 손가락으로 확대할 수 있어요.</p></div>' +
+    return '<div class="dm-hero"><h1>3D 교실 안내</h1><p>정문에서 가는 길을 3D 안내도로 확인하세요. 3D 화면을 누르면 휴대폰 전체화면으로 커져요. 전체화면에서는 끌어서 돌리고, 두 손가락으로 확대할 수 있어요.</p></div>' +
       '<div class="dm-card"><h2>새담초등학교</h2><p class="sub">우리 아이 강좌를 누르면 교실까지 길을 안내해요.</p><div class="dm-guide-chips">' + chips + '</div></div>' +
-      '<div class="dm-card dm-frame-card"><iframe class="dm-frame" id="dmGuideFrame" scrolling="no" title="3D 교실 안내" src="/demo/guide-3d' + (ui.guideTo ? '?to=' + ui.guideTo : '') + '" loading="lazy"></iframe></div>';
+      '<div class="dm-card dm-frame-card"><div class="dm-frame-wrap"><iframe class="dm-frame" id="dmGuideFrame" scrolling="no" title="3D 교실 안내" src="/demo/guide-3d' + (ui.guideTo ? '?to=' + ui.guideTo : '') + '" loading="lazy"></iframe>' +
+      '<button type="button" class="dm-frame-tap" data-act="guidefull" aria-label="3D 안내도를 휴대폰 전체화면으로 크게 보기"><span><i class="fa-solid fa-expand"></i> 눌러서 전체화면으로 보기</span></button></div></div>';
   }
 
   var AL_ICON = { attend: 'fa-circle-check', absent: 'fa-circle-exclamation', notice: 'fa-bullhorn', lesson: 'fa-book-open' };
@@ -510,12 +476,11 @@
   }
 
   /* ------------------------------------------------------------------ 화면 전환 */
-  var RENDER = { home: renderHome, attendance: renderAttendance, instructors: renderInstructors, leaflet: renderLeaflet, guide: renderGuide, alerts: renderAlerts };
+  var RENDER = { attendance: renderAttendance, instructors: renderInstructors, leaflet: renderLeaflet, guide: renderGuide, alerts: renderAlerts };
   var cur = BOOT.tab;
 
   function updateTop() {
     var sub = '학부모 홈', who = '김OO 학부모님';
-    if (cur === 'home') sub = '방과후 플랫폼 체험';
     if (cur === 'attendance') {
       if (state.role === 'student') { sub = '학생 · 출석'; who = ME + ' 학생'; }
       else if (state.role === 'teacher') { sub = '강사 · 교실 QR'; who = CLS.teacher + ' 강사님'; }
@@ -541,7 +506,7 @@
   }
   function go(tab, opts) {
     opts = opts || {};
-    if (BOOT.tabs.indexOf(tab) < 0) tab = 'home';
+    if (BOOT.tabs.indexOf(tab) < 0) tab = BOOT.tabs[0];
     var changed = tab !== cur;
     cur = tab; ui.cur = tab;
     $$('.dm-pane').forEach(function (p) { p.hidden = p.dataset.pane !== tab; });
@@ -553,7 +518,7 @@
     var qr = $('#dmSideQr'); if (qr) qr.src = '/demo/qr.svg?tab=' + tab;
     document.title = '새담 방과후 플랫폼 체험';
   }
-  function tabFromPath() { var m = location.pathname.match(/^\/demo\/?([a-z]*)/); return m && m[1] && BOOT.tabs.indexOf(m[1]) >= 0 ? m[1] : 'home'; }
+  function tabFromPath() { var m = location.pathname.match(/^\/demo\/?([a-z]*)/); return m && m[1] && BOOT.tabs.indexOf(m[1]) >= 0 ? m[1] : BOOT.tabs[0]; }
 
   /* ------------------------------------------------------------------ 창들 */
   function openSheet(html) {
@@ -603,6 +568,32 @@
     });
   }
 
+  /* 3D 안내도를 휴대폰 전체화면으로 크게 본다. 두 곳에서 3D를 동시에 그리면 느려지므로 열려 있는 동안 작은 화면은 잠시 비워 둔다. */
+  var fullOn = false, fullAskedBrowser = false;
+  function openGuideFull() {
+    var el = $('#dmGuideFull'), inline = $('#dmGuideFrame');
+    if (!el || fullOn) return;
+    fullOn = true;
+    el.innerHTML = '<div class="dm-rd-top"><b><i class="fa-solid fa-map-location-dot"></i> 3D 교실 안내</b><button data-act="closeguidefull" aria-label="전체화면 닫기"><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<iframe class="dm-gfull-frame" title="3D 교실 안내 전체화면" scrolling="no" src="/demo/guide-3d?full=1' + (ui.guideTo ? '&to=' + encodeURIComponent(ui.guideTo) : '') + '"></iframe>';
+    el.hidden = false;
+    if (inline) { inline.dataset.src = inline.getAttribute('src'); inline.setAttribute('src', 'about:blank'); }
+    // 휴대폰에서는 브라우저 주소창까지 숨기는 진짜 전체화면도 함께 켠다(지원하지 않거나 거절되면 앱 안 전체화면으로 둔다).
+    fullAskedBrowser = false;
+    if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches && el.requestFullscreen) {
+      try { var pr = el.requestFullscreen(); fullAskedBrowser = true; if (pr && pr.catch) pr.catch(function () { fullAskedBrowser = false; }); } catch (e) { fullAskedBrowser = false; }
+    }
+  }
+  function closeGuideFull() {
+    var el = $('#dmGuideFull'), inline = $('#dmGuideFrame');
+    if (!el || !fullOn) return;
+    fullOn = false;
+    if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) { /* 이미 나감 */ } }
+    el.hidden = true; el.innerHTML = '';
+    if (inline && inline.dataset.src) { inline.setAttribute('src', inline.dataset.src); }
+  }
+  document.addEventListener('fullscreenchange', function () { if (fullOn && fullAskedBrowser && !document.fullscreenElement) closeGuideFull(); });
+
   function pickRoom(id) {
     var wasBuilt = ui.guideBuilt;
     ui.guideTo = id;
@@ -614,10 +605,6 @@
 
   /* ------------------------------------------------------------------ 눌림 처리 */
   var ACT = {
-    step: function (el) {
-      var s = STEPS[+el.dataset.i]; if (s.role) { state.role = s.role; save(); }
-      go(s.tab, { force: true });
-    },
     role: function (el) { state.role = el.dataset.r; save(); visit('attendance'); renderCurrent(false); $('#dmScroll').scrollTop = 0; },
     scan: function () { openScanner(false); },
     endclass: function () {
@@ -644,6 +631,8 @@
       renderCurrent();
     },
     closescan: closeScanner,
+    guidefull: openGuideFull,
+    closeguidefull: closeGuideFull,
     asstudent: function () { state.role = 'student'; save(); renderCurrent(false); $('#dmScroll').scrollTop = 0; openScanner(false); },
     kid: function (el) { state.kid = el.dataset.n; save(); renderCurrent(); },
     goalerts: function () { go('alerts'); },
@@ -697,7 +686,7 @@
       try { localStorage.removeItem(KEY); } catch (e) { /* 없음 */ }
       state = fresh(); save(); ui.guideTo = '';
       var f = $('#dmGuideFrame'); if (f) f.src = '/demo/guide-3d';
-      go('home', { force: true }); banner('처음 상태로 돌렸어요', '', true);
+      go(BOOT.tabs[0], { force: true }); banner('처음 상태로 돌렸어요', '', true);
     }
   };
 
@@ -709,7 +698,7 @@
     if (t && ACT[t.dataset.act]) { ACT[t.dataset.act](t); }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { if (!$('#dmSheet').hidden) closeSheet(); else if (rd) closeReader(); else if (!$('#dmScan').hidden) closeScanner(); }
+    if (e.key === 'Escape') { if (fullOn) closeGuideFull(); else if (!$('#dmSheet').hidden) closeSheet(); else if (rd) closeReader(); else if (!$('#dmScan').hidden) closeScanner(); }
     if (rd && e.key === 'ArrowRight') readerGo(rd.i + 1);
     if (rd && e.key === 'ArrowLeft') readerGo(rd.i - 1);
   });
