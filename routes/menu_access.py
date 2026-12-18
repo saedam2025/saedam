@@ -113,6 +113,10 @@ MENU_GROUPS = (
         'default_max_level': 14,
         'children': (
             ('school_survey', '설문조사', 'fa-square-poll-vertical', 14),
+            # 방과후 플랫폼 = 출석관리·강사프로필안내·e리플렛·교실안내·학부모알림을 한 화면에 모은 입구.
+            # 아래 각 기능 메뉴(교실안내·학생출석관리·e리플렛·학부모알림전송·학부모·강사 통합지원·수업안내)는
+            # 상단 메뉴에서는 빠졌지만, 플랫폼 안에서 어느 기능을 보여 줄지 정하는 권한으로 그대로 쓴다.
+            ('school_afterschool_platform', '방과후 플랫폼', 'fa-people-roof', 14),
             ('school_classroom_guide', '교실안내', 'fa-map-location-dot', 14),
             ('school_classroom_guide_edit', '교실안내 - 배치도 편집·공유링크', 'fa-pen-ruler', 7),
             ('school_student_attendance', '학생출석관리', 'fa-user-check', 7),
@@ -283,6 +287,20 @@ def ensure_menu_access_schema(conn):
         SELECT 'school_support_hub', MIN(max_level), MAX(block_north_branch), MAX(updated_by)
         FROM menu_access_permissions
         WHERE menu_key IN ('school_instructor_hub', 'school_parent_hub')
+        HAVING COUNT(*) > 0
+    ''')
+    # 방과후 플랫폼은 합쳐진 기능 메뉴 중 하나라도 열 수 있던 사람이 입구를 볼 수 있게 가장 넓은 권한을 1회 이어받는다
+    # (플랫폼 안에서 보이는 기능은 각 기능 메뉴의 권한을 그대로 따르므로 접근 범위가 넓어지지 않는다).
+    conn.execute('''
+        INSERT OR IGNORE INTO menu_access_permissions (
+            menu_key, max_level, block_north_branch, updated_by
+        )
+        SELECT 'school_afterschool_platform', MAX(max_level), MIN(block_north_branch), MAX(updated_by)
+        FROM menu_access_permissions
+        WHERE menu_key IN (
+            'school_classroom_guide', 'school_student_attendance', 'ebook_library',
+            'parent_notifications', 'school_support_hub', 'school_lesson_info'
+        )
         HAVING COUNT(*) > 0
     ''')
     conn.commit()
@@ -579,6 +597,9 @@ def resolve_request_menu(path, endpoint='', view_args=None):
     # 학부모 학교 링크(/parent/hub)와 보호자 개인 화면(/parent/home)은 계정 없이 여는 공개 주소다.
     if path.startswith('/parent/hub/') or path.startswith('/parent/home/'):
         return None
+    # 방과후 플랫폼(출석관리·강사프로필안내·e리플렛·교실안내·학부모알림의 입구). 안에 열리는 기능 화면은 각자의 메뉴 권한을 따른다.
+    if path == '/platform' or path.startswith('/platform/'):
+        return 'school_afterschool_platform'
     # 강사통합지원 + 학부모통합지원 = [학부모·강사 통합지원] 한 메뉴(예전 주소도 같은 권한을 쓴다)
     if path.startswith(('/support-hub', '/instructor-hub', '/parent-hub')):
         return 'school_support_hub'
