@@ -10,9 +10,11 @@ import {
     buildingColor, canHaveDoors, doorSegment, gateSpan, hasFloor, landmarkLabel, roomShortLabel, stairPlan, topFloor,
 } from './model.js';
 import { buildGrid, roomDoor } from './route.js';
+import { CINE_FH, Cinematic } from './scene_cinematic.js';
 
-const FH = FLOOR_HEIGHT;
-const WALL_H = FH * 0.55;
+// 층 높이·잘린 벽 높이는 고화질(cinematic) 화면에서만 실제 학교 비율(한 칸 2m 기준 3.6m)로 키운다.
+let FH = FLOOR_HEIGHT;
+let WALL_H = FH * 0.55;
 const SLAB = 0.06;
 const WINDOW_TOP = 0.8;           // 외벽 창 위 끝(한 층 높이 비율) — 초록 차양 높이
 const AWNING = '#3f9a5c';         // 창 위 초록 차양
@@ -50,6 +52,11 @@ export class GuideScene {
     constructor(container, options = {}) {
         this.container = container;
         this.options = options;
+        FH = options.cinematic ? CINE_FH : FLOOR_HEIGHT;
+        WALL_H = FH * 0.55;
+        this.FH = FH;
+        this.WALL_H = WALL_H;
+        this.cine = null;
         this.layout = null;
         this.view = 'all';
         this.route = null;
@@ -82,12 +89,27 @@ export class GuideScene {
 
         const hemi = new THREE.HemisphereLight('#f1f7ff', '#8aa27a', 1.9);
         this.scene.add(hemi);
+        this.hemi = hemi;
         this.sun = new THREE.DirectionalLight('#fff6e8', 2.1);
         this.sun.castShadow = true;
         this.sun.shadow.mapSize.set(2048, 2048);
         this.sun.shadow.bias = -0.0006;
         this.sun.shadow.normalBias = 0.02;
         this.scene.add(this.sun, this.sun.target);
+
+        if (options.cinematic) {
+            try {
+                this.cine = new Cinematic(this);
+            } catch (err) {
+                // 고화질 설정을 못 쓰는 기기에서는 기본 화면으로 돌아간다.
+                console.warn('cinematic mode unavailable', err);
+                this.cine = null;
+                FH = FLOOR_HEIGHT;
+                WALL_H = FH * 0.55;
+                this.FH = FH;
+                this.WALL_H = WALL_H;
+            }
+        }
 
         this.worldGroup = new THREE.Group();
         this.buildingGroup = new THREE.Group();
@@ -146,6 +168,8 @@ export class GuideScene {
         const { cols, rows } = this.layout.site;
         this.goal.target.set(0, 0, 2);
         this.goal.radius = Math.max(cols, rows * 1.4) * 1.18;
+        // 세로로 긴 휴대폰 화면에서는 부지 전체가 가로로 들어오도록 더 멀리서 본다(고화질 화면만).
+        if (this.cine) this.goal.radius /= Math.min(1, Math.max(0.55, (this.camera.aspect || 1) * 1.1));
         this.goal.theta = -0.45;
         this.goal.phi = 0.92;
         if (immediate) this._snap();
@@ -207,13 +231,20 @@ export class GuideScene {
     }
 
     _mat(color, opts = {}) {
-        const key = `${color}|${opts.opacity ?? 1}|${opts.basic ? 1 : 0}|${opts.map ? opts.map.uuid : ''}|${opts.emissive || ''}`;
+        const key = `${color}|${opts.opacity ?? 1}|${opts.basic ? 1 : 0}|${opts.map ? opts.map.uuid : ''}|${opts.emissive || ''}|${opts.rough ?? ''}|${opts.metal ?? ''}|${opts.env ?? ''}`;
         let mat = this.materials.get(key);
         if (!mat) {
             const params = { color, map: opts.map || null };
             if ((opts.opacity ?? 1) < 1) Object.assign(params, { transparent: true, opacity: opts.opacity, depthWrite: false });
             if (opts.emissive) params.emissive = new THREE.Color(opts.emissive);
-            mat = opts.basic ? new THREE.MeshBasicMaterial(params) : new THREE.MeshLambertMaterial(params);
+            if (opts.basic) {
+                mat = new THREE.MeshBasicMaterial(params);
+                if (this.cine) mat.toneMapped = false;      // 강조 표시는 톤매핑으로 색이 바래지 않게
+            } else if (this.cine) {
+                mat = this.cine.makeMaterial(color, opts);
+            } else {
+                mat = new THREE.MeshLambertMaterial(params);
+            }
             this.materials.set(key, mat);
         }
         return mat;
@@ -336,6 +367,11 @@ export class GuideScene {
         this.labels = this.labels.filter(l => { if (l.world) l.el.remove(); return !l.world; });
         const { cols, rows } = this.layout.site;
         const g = this.worldGroup;
+        if (this.cine) {
+            this.cine.buildWorld();
+            this.cine.afterWorld(Math.max(cols, rows));
+            return;
+        }
 
         const grass = new THREE.Mesh(new THREE.PlaneGeometry(cols + 160, rows + 160), this._mat('#a9d18e'));
         grass.rotation.x = -Math.PI / 2;
@@ -561,6 +597,7 @@ export class GuideScene {
         this._clear(this.buildingGroup);
         this.pickables = [];
         this.labels = this.labels.filter(l => { if (!l.world) l.el.remove(); return l.world; });
+        this.cine?.begin();
         for (const building of this.layout.buildings) {
             let visibleTop = 0;
             for (let f = building.baseFloor; f <= topFloor(building); f += 1) {
@@ -580,10 +617,12 @@ export class GuideScene {
                 );
             }
         }
+        this.cine?.flush();
         this._refreshLabelState();
     }
 
     _buildShell(building, floor) {
+        if (this.cine) { this.cine.shell(building, floor); return; }
         const color = buildingColor(building);
         const y0 = (floor - 1) * FH;
         const ghostly = !!this.route && this.view !== 'all';
@@ -726,7 +765,8 @@ export class GuideScene {
         const color = buildingColor(building);
         const floorY = y0 + SLAB;
         // 바닥판(복도)
-        this._box(g, building.x, building.z, building.cols, building.rows, y0, SLAB, this._mat('#f3f4f6'),
+        this._box(g, building.x, building.z, building.cols, building.rows, y0, SLAB,
+            this.cine ? this.cine.corridorFloor(building) : this._mat('#f3f4f6'),
             { cast: false, data: { buildingId: building.id, floor } });
 
         // 외벽: 현관 칸은 비워 둔다.
@@ -745,7 +785,8 @@ export class GuideScene {
                 const solid = i < len && !open(i);
                 if (solid && start === null) start = i;
                 if (!solid && start !== null) {
-                    if (horizontal) this._box(g, building.x + start, building.z + offset, i - start, t, floorY, WALL_H, outer);
+                    if (this.cine) this.cine.outerWall(building, horizontal, start, i - start, offset, floorY, t, shade(color, -0.04));
+                    else if (horizontal) this._box(g, building.x + start, building.z + offset, i - start, t, floorY, WALL_H, outer);
                     else this._box(g, building.x + offset, building.z + start, t, i - start, floorY, WALL_H, outer);
                     start = null;
                 }
@@ -783,7 +824,8 @@ export class GuideScene {
         const gz = building.z + room.z;
         const data = { roomId: room.id, buildingId: building.id, floor: room.floor };
         const inset = 0.04;
-        this._box(g, gx + inset, gz + inset, room.w - inset * 2, room.d - inset * 2, floorY, 0.03, this._mat(type.color),
+        this._box(g, gx + inset, gz + inset, room.w - inset * 2, room.d - inset * 2, floorY, 0.03,
+            this.cine ? this.cine.roomFloor(room, type) : this._mat(type.color),
             { cast: false, data });
 
         if (room.type === 'stairs') {
@@ -797,6 +839,12 @@ export class GuideScene {
             return;
         }
         if (type.walk) {
+            if (this.cine && room.type === 'entrance') this.cine.lobby(building, room, floorY);
+            this._roomLabel(building, room, floorY);
+            return;
+        }
+        if (this.cine) {
+            this.cine.room(building, room, floorY, roomDoor(this.grid, building, room));
             this._roomLabel(building, room, floorY);
             return;
         }
@@ -1005,6 +1053,7 @@ export class GuideScene {
 
         this._pin(simple[0], '#16a34a');
         this._pin(simple[simple.length - 1], '#dc2626');
+        if (this.cine) this.routeGroup.traverse(o => { if (o.material) o.material.toneMapped = false; });
     }
 
     /** 계단 한 층 오르내림: 아래층 계단의 오르는 선(U자면 참에서 되돌아)을 따라 높이를 올린다. */
@@ -1250,6 +1299,7 @@ export class GuideScene {
                 }
             });
         }
+        this.cine?.tick(t, dt);
         this.renderer.render(this.scene, this.camera);
         this._updateLabels();
     }

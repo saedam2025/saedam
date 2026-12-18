@@ -40,12 +40,13 @@ async function copyText(text) {
     }
 }
 
-export function mountViewer(root, { layout, publicLink = '', mode = 'internal' } = {}) {
+export function mountViewer(root, { layout, publicLink = '', mode = 'internal', cinematic = false } = {}) {
     const $ = sel => root.querySelector(sel);
     const $$ = sel => [...root.querySelectorAll(sel)];
     const state = { view: 'all', roomId: null, route: null, publicLink };
 
     const scene = new GuideScene($('[data-cg-stage]'), {
+        cinematic,
         onPickRoom: id => selectRoom(id, { focus: false }),
         onPickBuilding: (_id, floor) => { if (state.view === 'all' && floor) setFloor(floor); },
         onCamera: theta => {
