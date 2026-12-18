@@ -815,8 +815,23 @@
     </style>
     
     {% block extra_css %}{% endblock %}
-<script>/* 메인화면이 메뉴 아이콘으로 연 화면(iframe name=hubFrame)은 상단바·사이트맵·바닥글을 감추고 안쪽에서 스크롤한다 */if (window.name === 'hubFrame') { document.documentElement.classList.add('hub-embedded'); }</script>
+<script>/* 메인화면이 메뉴 아이콘으로 연 화면(iframe name=hubFrame)은 상단바·사이트맵·바닥글을 감추고 안쪽에서 스크롤한다.
+   방과후 플랫폼이 기능 화면을 끼워 넣는 틀(iframe name=platFrame)도 같고, 이때는 화면 자체의 큰 제목·탭·저작권 글귀를 감춘다(플랫폼 틀이 대신 보여 준다) */if (window.name === 'hubFrame' || window.name === 'platFrame') { document.documentElement.classList.add('hub-embedded'); if (window.name === 'platFrame') { document.documentElement.classList.add('plat-embedded'); } }</script>
 <style>
+html.plat-embedded .site-copyright { display: none !important; }
+/* 방과후 플랫폼 틀 안: 통합지원 화면의 자체 큰 제목·탭 줄은 플랫폼 위쪽의 단계 탭이 대신한다 */
+html.plat-embedded .ih-hero, html.plat-embedded .ih-tabs { display: none !important; }
+/* 화면 제목은 플랫폼 위쪽 단계 탭이 이미 보여 주므로 틀 안에서는 제목(알약 아이콘+글씨)을 한 번 더 그리지 않는다 */
+html.plat-embedded body.ui-flat .content-container .ui-title { display: none !important; }
+/* 휴대폰 폭: 플랫폼 틀 안 화면은 겹겹이 쌓인 좌우 여백(바깥 16px + 패널 16px + 카드 …)을 줄여 글이 넓게 보이게 한다 */
+@media (max-width: 760px) {
+  html.plat-embedded .content-container { padding-left: 6px !important; padding-right: 6px !important; }
+  html.plat-embedded .ih-panel { padding: 10px !important; }
+  html.plat-embedded .ih-card { padding-left: 0 !important; padding-right: 0 !important; }
+  html.plat-embedded .ih-card:not(:has(> .ih-panel)) { padding-left: 10px !important; padding-right: 10px !important; }
+  html.plat-embedded .sa-page { padding-left: 4px !important; padding-right: 4px !important; }
+  html.plat-embedded .leaflet-library { padding-left: 4px !important; padding-right: 4px !important; }
+}
 html.hub-embedded .navbar, html.hub-embedded .sitemap-experience, html.hub-embedded .school-page-copyright, html.hub-embedded body > footer { display: none !important; }
 html.hub-embedded .calendar-back-btn, html.hub-embedded .gallery-back-link { display: none !important; }
 html.hub-embedded body, html.hub-embedded .main-content { background: #ffffff !important; padding-top: 0 !important; margin-top: 0 !important; }
@@ -865,8 +880,8 @@ html.cw-embedded .content-container { max-width: none !important; margin: 0 !imp
             document.addEventListener('DOMContentLoaded', function () {
                 try {
                     var p = location.pathname;
-                    // 자체 전체 화면을 쓰는 곳(AI 에이전트·개인화이트보드·e리플렛 소개 화면)은 건드리지 않는다.
-                    if (p.indexOf('/ai-agent') === 0 || p.indexOf('/memo') === 0 || p === '/ebook/' || p === '/ebook') return;
+                    // 자체 전체 화면을 쓰는 곳(AI 에이전트·개인화이트보드)은 건드리지 않는다. e리플렛 서재(/ebook/)는 큰 배너를 없애고 일반 제목 줄이 되었다.
+                    if (p.indexOf('/ai-agent') === 0 || p.indexOf('/memo') === 0) return;
                     var cc = document.querySelector('.content-container');
                     if (!cc) return;
                     // 인트라넷 메인화면(.hub)의 큰 인사 제목은 자체 디자인이라 건드리지 않는다.
@@ -1037,18 +1052,14 @@ html.cw-embedded .content-container { max-width: none !important; margin: 0 !imp
                         <!-- 3-2. 학교지원 메뉴 (학교관리 오른쪽) -->
                         {% if menu_access.get('school_support_group', true) %}
                         <li class="menu-item-wrapper dropdown">
-                            <a href="javascript:void(0);" class="menu-item {% if request.path.startswith('/personality') or request.path.startswith('/support-hub') or request.path.startswith('/lesson-info') or request.path.startswith('/instructor-hub') or request.path.startswith('/parent-hub') or request.path.startswith('/survey') or request.path.startswith('/billing') or request.path.startswith('/student-attendance') or request.path.startswith('/school/guide') or request.path.startswith('/parent-notifications') or (request.path.startswith('/ebook') and not request.path.startswith('/ebook/books')) %}active{% endif %}">
+                            <a href="javascript:void(0);" class="menu-item {% if request.path.startswith('/platform') or request.path.startswith('/personality') or request.path.startswith('/support-hub') or request.path.startswith('/lesson-info') or request.path.startswith('/instructor-hub') or request.path.startswith('/parent-hub') or request.path.startswith('/survey') or request.path.startswith('/billing') or request.path.startswith('/student-attendance') or request.path.startswith('/school/guide') or request.path.startswith('/parent-notifications') or (request.path.startswith('/ebook') and not request.path.startswith('/ebook/books')) %}active{% endif %}">
                                 <i class="fa-solid fa-handshake-angle"></i> 학교지원
                             </a>
                             <div class="dropdown-content">
                                 {% if menu_access.get('school_survey', true) %}<a href="/survey/"><i class="fa-solid fa-square-poll-vertical"></i>설문조사</a>{% endif %}
-                                {% if menu_access.get('school_classroom_guide', true) %}<a href="/school/guide/"><i class="fa-solid fa-map-location-dot"></i>교실안내</a>{% endif %}
-                                {% if menu_access.get('school_student_attendance', false) %}<a href="{{ url_for('student_attendance.admin_page') }}"><i class="fa-solid fa-user-check"></i>학생출석관리</a>{% endif %}
-                                {% if menu_access.get('ebook_library', true) %}<a href="{{ url_for('ebook.library') }}"><i class="fa-solid fa-book-open-reader"></i>e리플렛</a>{% endif %}
-                                {% if menu_access.get('parent_notifications', false) %}<a href="/parent-notifications"><i class="fa-solid fa-bell"></i>학부모알림전송</a>{% endif %}
+                                {# 출석관리·강사프로필안내·e리플렛·교실안내·학부모알림(·통합지원·수업안내)은 [방과후 플랫폼] 한 메뉴로 합쳤다 #}
+                                {% if menu_access.get('school_afterschool_platform', true) %}<a href="/platform/"><i class="fa-solid fa-people-roof"></i>방과후 플랫폼</a>{% endif %}
                                 {% if menu_access.get('school_billing', false) %}<a href="/billing/"><i class="fa-solid fa-file-invoice-dollar"></i>청구업무</a>{% endif %}
-                                {% if menu_access.get('school_support_hub', false) %}<a href="/support-hub/"><i class="fa-solid fa-people-roof"></i>학부모·강사 통합지원</a>{% endif %}
-                                {% if menu_access.get('school_lesson_info', false) %}<a href="/lesson-info/"><i class="fa-solid fa-clipboard-list"></i>수업안내</a>{% endif %}
                                 {% if menu_access.get('school_personality', false) %}<a href="/personality/"><i class="fa-solid fa-clipboard-question"></i>강사 인성·직무적합성 검사</a>{% endif %}
                                 {% if menu_access.get('school_instructor_notify', false) %}<a href="/instructor-notify/"><i class="fa-solid fa-comment-sms"></i>강사알림전송</a>{% endif %}
                             </div>
