@@ -1,6 +1,6 @@
 """방과후 플랫폼 체험(데모) — 제안설명회용 공개 화면.
 
-링크 하나로 누구나 휴대폰에서 출석·강사·리플렛·교실안내·알림을 직접 눌러 보는 샘플이다.
+링크 하나로 누구나 휴대폰에서 출석·강사·리플렛·교실안내·알림을 직접 눌러 보는 샘플이다(체험 시작 화면은 없고 /demo/ 가 곧바로 출석 메뉴다).
 - 로그인·DB·외부 발송이 전혀 없다. 학교·학생·강사는 모두 가상 자료이고, 체험 중 바뀐 상태는 방문자 브라우저(localStorage)에만 남는다.
 - 3D 교실안내만 서버가 가상 학교 배치도를 만들어 실제 3D 안내도(viewer.js)에 넘긴다.
 - 화면 본체는 static/js/platform_demo.js 가 그린다(자료도 그 안에 있다).
@@ -17,7 +17,6 @@ demo_bp = Blueprint('platform_demo', __name__, url_prefix='/demo')
 
 # 아래쪽 메뉴 순서. (키, 이름, 아이콘, 포인트 색, 한 줄 설명)
 TABS = (
-    ('home', '홈', 'fa-house', '#2563eb', '체험 순서와 오늘의 수업을 한눈에 봐요.'),
     ('attendance', '출석', 'fa-clipboard-check', '#16a34a', '교실 QR을 찍으면 학부모에게 바로 알려 줘요.'),
     ('instructors', '강사', 'fa-chalkboard-user', '#2563eb', '우리 아이 강사님을 사진·소개와 함께 만나요.'),
     ('leaflet', '리플렛', 'fa-book-open-reader', '#d97706', '분기마다 올라오는 e리플렛을 넘겨 봐요.'),
@@ -35,8 +34,7 @@ def _origin():
 
 
 def tab_link(key, scan=False):
-    path = '/demo/' if key == 'home' else f'/demo/{key}'
-    return f'{_origin()}{path}{"?scan=1" if scan else ""}'
+    return f'{_origin()}/demo/{key}{"?scan=1" if scan else ""}'
 
 
 def _no_store(response):
@@ -91,12 +89,12 @@ def _wing(prefix, floor, north, south):
 def _classroom_floor(fl, north_names, south_specs):
     """일반 교실 층: 위쪽 줄 교실 6개(계단 사이), 아래쪽 줄은 화장실·교실·엘리베이터·교실·화장실."""
     north = [(f'm{fl}_st1', 'stairs', 4, '계단')]
-    north += [(f'm{fl}_c{i + 1}', 'general', 5, n, f'{fl}0{i + 1}') for i, n in enumerate(north_names)]
+    north += [(f'm{fl}_c{i + 1}', 'general', 5, n) for i, n in enumerate(north_names)]
     north += [(f'm{fl}_st2', 'stairs', 4, '계단')]
     south = [(f'm{fl}_wc1', 'restroom', 3, '화장실')]
-    south += [(f'm{fl}_s{i + 1}', kind, 5, n, f'{fl}{i + 7:02d}') for i, (kind, n) in enumerate(south_specs[:3])]
+    south += [(f'm{fl}_s{i + 1}', kind, 5, n) for i, (kind, n) in enumerate(south_specs[:3])]
     south += [(f'm{fl}_el', 'elevator', 2, '엘리베이터')]
-    south += [(f'm{fl}_s{i + 4}', kind, 5, n, f'{fl}{i + 10:02d}') for i, (kind, n) in enumerate(south_specs[3:])]
+    south += [(f'm{fl}_s{i + 4}', kind, 5, n) for i, (kind, n) in enumerate(south_specs[3:])]
     south += [(f'm{fl}_wc2', 'restroom', 3, '화장실')]
     return _wing('m', fl, north, south)
 
@@ -104,21 +102,21 @@ def _classroom_floor(fl, north_names, south_specs):
 def _main_rooms():
     """본관 4층: 1층 교장실·교무실·행정실·상담실·보건실 + 중앙현관, 2~4층 학년별 교실."""
     rooms = _wing('m', 1, [
-        ('m1_st1', 'stairs', 4, '계단'), ('m1_prin', 'office', 5, '교장실', '101'), ('m1_off', 'office', 10, '교무실', '102'),
-        ('m1_adm', 'office', 5, '행정실', '103'), ('m1_wee', 'general', 5, '상담실(Wee클래스)', '104'),
-        ('m1_nurse', 'general', 5, '보건실', '105'), ('m1_st2', 'stairs', 4, '계단')], [
-        ('m1_wc1', 'restroom', 3, '화장실'), ('m1_res', 'general', 5, '교재연구실', '106'),
+        ('m1_st1', 'stairs', 4, '계단'), ('m1_prin', 'office', 5, '교장실'), ('m1_off', 'office', 10, '교무실'),
+        ('m1_adm', 'office', 5, '행정실'), ('m1_wee', 'general', 5, '상담실(Wee클래스)'),
+        ('m1_nurse', 'general', 5, '보건실'), ('m1_st2', 'stairs', 4, '계단')], [
+        ('m1_wc1', 'restroom', 3, '화장실'), ('m1_res', 'general', 5, '교재연구실'),
         ('m1_ent', 'entrance', 10, '중앙현관'), ('m1_el', 'elevator', 2, '엘리베이터'),
-        ('m1_meet', 'general', 10, '학부모회의실', '107'), ('m1_bro', 'general', 5, '방송실', '108'),
+        ('m1_meet', 'general', 10, '학부모회의실'), ('m1_bro', 'general', 5, '방송실'),
         ('m1_wc2', 'restroom', 3, '화장실')])
-    rooms += _classroom_floor(2, ['1학년 1반', '1학년 2반', '1학년 3반', '2학년 1반', '2학년 2반', '2학년 3반'], [
-        ('general', '1학년 4반'), ('general', '2학년 4반'), ('general', '영어전용실'),
+    rooms += _classroom_floor(2, ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3'], [
+        ('general', '1-4'), ('general', '2-4'), ('general', '영어전용실'),
         ('general', '학년 연구실'), ('general', '학습 지원실'), ('general', '자료실')])
-    rooms += _classroom_floor(3, ['3학년 1반', '3학년 2반', '3학년 3반', '4학년 1반', '4학년 2반', '4학년 3반'], [
-        ('general', '3학년 4반'), ('general', '4학년 4반'), ('general', '학년 연구실'),
+    rooms += _classroom_floor(3, ['3-1', '3-2', '3-3', '4-1', '4-2', '4-3'], [
+        ('general', '3-4'), ('general', '4-4'), ('general', '학년 연구실'),
         ('general', '교과전담실'), ('general', '학습 지원실'), ('general', '자료실')])
-    rooms += _classroom_floor(4, ['5학년 1반', '5학년 2반', '5학년 3반', '6학년 1반', '6학년 2반', '6학년 3반'], [
-        ('general', '5학년 4반'), ('general', '6학년 4반'), ('general', '학년 연구실'),
+    rooms += _classroom_floor(4, ['5-1', '5-2', '5-3', '6-1', '6-2', '6-3'], [
+        ('general', '5-4'), ('general', '6-4'), ('general', '학년 연구실'),
         ('general', '수학전용실'), ('general', '학습 지원실'), ('general', '자료실')])
     return rooms
 
@@ -126,34 +124,34 @@ def _main_rooms():
 def _annex_rooms():
     """후관 3층: 도서실·특별교실·방과후교실·돌봄교실. 체험에 쓰는 강좌 교실 id(r_music·r_abacus·r_cook …)가 여기 있다."""
     rooms = _wing('a', 1, [
-        ('a1_st1', 'stairs', 4, '계단'), ('a1_lib', 'special', 10, '도서실', '101'), ('a1_eng', 'special', 10, '영어체험실', '102'),
-        ('a1_av', 'special', 10, '시청각실', '103'), ('a1_st2', 'stairs', 4, '계단')], [
+        ('a1_st1', 'stairs', 4, '계단'), ('a1_lib', 'special', 10, '도서실'), ('a1_eng', 'special', 10, '영어체험실'),
+        ('a1_av', 'special', 10, '시청각실'), ('a1_st2', 'stairs', 4, '계단')], [
         ('a1_wc1', 'restroom', 3, '화장실'),
-        ('r_abacus', 'afterschool', 5, '방과후교실1', '104', [_course('주산암산 A', '강수연', '월·수 15:00~16:00', '1~4학년')]),
-        ('r_cook', 'afterschool', 5, '방과후교실2', '105', [_course('쿠킹클래스 A', '한유진', '화·금 15:00~16:30', '2~6학년')]),
-        ('r_art2', 'afterschool', 5, '방과후교실3', '106', [_course('독서논술 A', '최은서', '수 14:30~15:30', '2~5학년')]),
+        ('r_abacus', 'afterschool', 5, '방과후교실1', '', [_course('주산암산 A', '강수연', '월·수 15:00~16:00', '1~4학년')]),
+        ('r_cook', 'afterschool', 5, '방과후교실2', '', [_course('쿠킹클래스 A', '한유진', '화·금 15:00~16:30', '2~6학년')]),
+        ('r_art2', 'afterschool', 5, '방과후교실3', '', [_course('독서논술 A', '최은서', '수 14:30~15:30', '2~5학년')]),
         ('a1_el', 'elevator', 2, '엘리베이터'),
-        ('a1_ent', 'entrance', 10, '후관 현관'), ('a1_care', 'care', 5, '돌봄교실', '107'), ('a1_wc2', 'restroom', 3, '화장실')])
+        ('a1_ent', 'entrance', 10, '후관 현관'), ('a1_care', 'care', 5, '돌봄교실'), ('a1_wc2', 'restroom', 3, '화장실')])
     rooms += _wing('a', 2, [
         ('a2_st1', 'stairs', 4, '계단'),
-        ('r_music', 'special', 10, '음악실', '201', [_course('바이올린 초급 A', '정하은', '월·수·목 14:45~15:45', '1~3학년')]),
-        ('s2_art', 'special', 10, '미술실', '202', [_course('창의미술 B', '박서연', '금 14:30~16:00', '1~6학년')]),
-        ('r_robot', 'special', 10, '과학실', '203', [_course('로봇과학 A', '이도윤', '화·목 15:00~16:00', '3~6학년')]),
+        ('r_music', 'special', 10, '음악실', '', [_course('바이올린 초급 A', '정하은', '월·수·목 14:45~15:45', '1~3학년')]),
+        ('s2_art', 'special', 10, '미술실', '', [_course('창의미술 B', '박서연', '금 14:30~16:00', '1~6학년')]),
+        ('r_robot', 'special', 10, '과학실', '', [_course('로봇과학 A', '이도윤', '화·목 15:00~16:00', '3~6학년')]),
         ('a2_st2', 'stairs', 4, '계단')], [
         ('a2_wc1', 'restroom', 3, '화장실'),
-        ('r_dance', 'special', 10, '다목적실', '204', [_course('방송댄스', '오지후', '수 15:00~16:00', '3~6학년')]),
-        ('r_coding', 'afterschool', 5, '방과후교실4', '205', [_course('코딩 입문', '윤서진', '목 15:00~16:00', '3~6학년')]),
+        ('r_dance', 'special', 10, '다목적실', '', [_course('방송댄스', '오지후', '수 15:00~16:00', '3~6학년')]),
+        ('r_coding', 'afterschool', 5, '방과후교실4', '', [_course('코딩 입문', '윤서진', '목 15:00~16:00', '3~6학년')]),
         ('a2_el', 'elevator', 2, '엘리베이터'),
-        ('a2_chess', 'afterschool', 5, '방과후교실5', '206', [_course('보드게임·체스', '임도현', '금 15:00~16:00', '1~6학년')]),
-        ('a2_off', 'office', 5, '방과후 사무실', '207'), ('a2_store', 'etc', 5, '교구실', '208'), ('a2_wc2', 'restroom', 3, '화장실')])
+        ('a2_chess', 'afterschool', 5, '방과후교실5', '', [_course('보드게임·체스', '임도현', '금 15:00~16:00', '1~6학년')]),
+        ('a2_off', 'office', 5, '방과후 사무실'), ('a2_store', 'etc', 5, '교구실'), ('a2_wc2', 'restroom', 3, '화장실')])
     rooms += _wing('a', 3, [
-        ('a3_st1', 'stairs', 4, '계단'), ('s3_com', 'special', 10, '컴퓨터실', '301'), ('s3_home', 'special', 10, '실과실', '302'),
-        ('s3_maker', 'special', 10, '창의융합실', '303'), ('a3_st2', 'stairs', 4, '계단')], [
+        ('a3_st1', 'stairs', 4, '계단'), ('s3_com', 'special', 10, '컴퓨터실'), ('s3_home', 'special', 10, '실과실'),
+        ('s3_maker', 'special', 10, '창의융합실'), ('a3_st2', 'stairs', 4, '계단')], [
         ('a3_wc1', 'restroom', 3, '화장실'),
-        ('a3_c1', 'afterschool', 5, '방과후교실6', '304'), ('a3_c2', 'afterschool', 5, '방과후교실7', '305'),
-        ('a3_c3', 'afterschool', 5, '방과후교실8', '306'), ('a3_el', 'elevator', 2, '엘리베이터'),
-        ('a3_c4', 'afterschool', 5, '방과후교실9', '307'), ('a3_c5', 'etc', 5, '교구실', '308'),
-        ('a3_c6', 'etc', 5, '휴게공간', '309'), ('a3_wc2', 'restroom', 3, '화장실')])
+        ('a3_c1', 'afterschool', 5, '방과후교실6'), ('a3_c2', 'afterschool', 5, '방과후교실7'),
+        ('a3_c3', 'afterschool', 5, '방과후교실8'), ('a3_el', 'elevator', 2, '엘리베이터'),
+        ('a3_c4', 'afterschool', 5, '방과후교실9'), ('a3_c5', 'etc', 5, '교구실'),
+        ('a3_c6', 'etc', 5, '휴게공간'), ('a3_wc2', 'restroom', 3, '화장실')])
     return rooms
 
 
@@ -210,7 +208,8 @@ def _render_app(tab):
 
 @demo_bp.route('/')
 def home():
-    return _render_app('home')
+    """체험 주소(/demo/)는 '체험 시작' 화면 없이 첫 메뉴(출석)로 바로 열린다."""
+    return _render_app(TAB_KEYS[0])
 
 
 @demo_bp.route('/links')
@@ -223,16 +222,17 @@ def links():
 
 @demo_bp.route('/guide-3d')
 def guide_3d():
-    """체험 화면 속 [교실안내]가 끼워 넣는 실제 3D 안내도(가상 학교)."""
+    """체험 화면 속 [교실안내]가 끼워 넣는 실제 3D 안내도(가상 학교). ?full=1 이면 휴대폰 전체화면용(화면을 꽉 채움)."""
     response = Response(render_template(
-        'classroom_guide/public.html', layout=demo_layout(), school_name='새담초등학교', embed=True))
+        'classroom_guide/public.html', layout=demo_layout(), school_name='새담초등학교', embed=True,
+        full=request.args.get('full') == '1'))
     return _no_store(response)
 
 
 @demo_bp.route('/qr.svg')
 def qr():
     """체험 주소 QR. tab=<메뉴 키>, scan=1 이면 교실 QR(출석 체험으로 바로 들어가는 주소)."""
-    tab = request.args.get('tab') or 'home'
+    tab = request.args.get('tab') or TAB_KEYS[0]
     if tab not in TAB_KEYS:
         abort(404)
     buffer = io.BytesIO()
