@@ -146,7 +146,7 @@
     <div class="sa-hero">
         <div>
             <h1><i class="fa-solid fa-user-check"></i> 학생출석관리</h1>
-            <p>학생이 교실의 QR을 자기 휴대폰으로 찍으면 출석이 기록되고, 보호자에게 무료 알림이 전송됩니다. 과목·강사·수강생 등록은 <a href="/support-hub/?tab=roster" id="rosterTop">학부모·강사 통합지원</a>에서 합니다.</p>
+            <p>학생이 교실의 QR을 자기 휴대폰으로 찍으면 출석이 기록되고, 보호자에게 무료 알림이 전송됩니다. 과목·강사·수강생 등록은 <a href="/support-hub/?tab=roster" id="rosterTop">[방과후 플랫폼 &gt; 출석관리] 과목·수강생 관리</a>에서 합니다.</p>
         </div>
         <div class="sa-school">
             <label for="saSchool"><i class="fa-solid fa-school"></i> 학교</label>
@@ -223,11 +223,11 @@
         <div class="sa-card">
             <h3><i class="fa-solid fa-circle-info"></i> 사용 방법</h3>
             <ol class="sa-steps">
-                <li><b>과목·강사·수강생</b>은 [학부모·강사 통합지원] 화면에서 한 번만 입력합니다. 여기서는 출석 운영만 합니다.</li>
+                <li><b>과목·강사·수강생</b>은 [과목·수강생 관리]·[학생 등록] 탭에서 한 번만 입력합니다. 여기서는 출석 운영만 합니다.</li>
                 <li><b>교실 QR 화면</b>을 교실 TV·태블릿에 띄우고 학생이 QR을 찍으면 출석이 기록됩니다. 학생이 화면을 눌러도 출석이 바뀌지 않습니다.</li>
                 <li><b>강사용 실시간 화면</b> 링크는 강사에게만 전달합니다(출석 수정·결석·하원 알림 가능).</li>
                 <li>학생이 QR을 찍으면 <b>처음 한 번만</b> 이름과 보호자 휴대폰 뒷 4자리를 입력하고, 다음부터는 찍기만 하면 출석됩니다.</li>
-                <li>학부모에게는 [학부모·강사 통합지원]의 <b>학부모 안내 링크</b>를 문자로 보냅니다. 학부모의 입구는 그 링크 하나입니다.</li>
+                <li>학부모에게는 [학부모알림] 메뉴의 <b>학부모 안내 링크</b>를 문자로 보냅니다. 학부모의 입구는 그 링크 하나입니다.</li>
             </ol>
         </div>
     </section>
@@ -413,7 +413,7 @@
     function renderLive(){
         const wrap = $('classCards');
         if(!classes.length){
-            wrap.innerHTML = `<div class="sa-empty" style="grid-column:1/-1">이 학교에 만든 과목이 없습니다. [학부모·강사 통합지원]에서 과목을 만들어 주세요.</div>`;
+            wrap.innerHTML = `<div class="sa-empty" style="grid-column:1/-1">이 학교에 만든 과목이 없습니다. [과목·수강생 관리]에서 과목을 만들어 주세요.</div>`;
             $('dayCard').hidden = true; return;
         }
         const ordered = [...classes].sort((a, b) => (b.today_is_class_day - a.today_is_class_day) || a.class_name.localeCompare(b.class_name, 'ko'));
@@ -465,7 +465,7 @@
                     ${(it.status === '출석' || it.status === '지각') && !it.dismissed_time && d.is_today ? `<button data-mark="하원" data-sid="${it.student_id}">하원</button>` : ''}
                     ${it.status ? `<button data-mark="cancel" data-sid="${it.student_id}" title="기록 지우기">✕</button>` : ''}
                 </span></td>
-            </tr>`).join('') : '<tr><td colspan="8" class="sa-empty">수강생이 없습니다. [학부모·강사 통합지원]에서 등록해 주세요.</td></tr>';
+            </tr>`).join('') : '<tr><td colspan="8" class="sa-empty">수강생이 없습니다. [학생 등록]에서 등록해 주세요.</td></tr>';
             flashStudent = null;
         }catch(e){ $('dayBody').innerHTML = `<tr><td colspan="8" class="sa-empty">${esc(e.message)}</td></tr>`; }
     }
@@ -510,7 +510,7 @@
             <td>${c.qr_mode === 'live' ? '<span class="sa-badge teal">30초 변경</span>' : '<span class="sa-badge blue">매일 변경</span>'}</td>
             <td>${c.counts.students}명</td>
             <td style="white-space:nowrap"><button class="sa-btn sm primary" data-links="${c.id}"><i class="fa-solid fa-qrcode"></i> QR·링크</button></td></tr>`).join('')
-            : '<tr><td colspan="6" class="sa-empty">아직 과목이 없습니다. [학부모·강사 통합지원]에서 과목을 만들어 주세요.</td></tr>';
+            : '<tr><td colspan="6" class="sa-empty">아직 과목이 없습니다. [과목·수강생 관리]에서 과목을 만들어 주세요.</td></tr>';
     }
     $('clsBody').addEventListener('click', ev => {
         const links = ev.target.closest('[data-links]');
