@@ -61,6 +61,8 @@ from routes.instructor_attendance import (
 from routes.instructor_hub import instructor_hub_bp, init_instructor_hub_schema
 from routes.parent_hub import parent_hub_bp, init_parent_hub_schema
 from routes.support_hub import support_hub_bp
+from routes.afterschool_platform import afterschool_bp
+from routes.platform_demo import demo_bp
 from routes.student_register import student_register_bp, init_student_register_schema
 from routes.lesson_info import init_lesson_info_schema, lesson_info_bp
 from routes.instructor_notify import init_instructor_notify_schema, instructor_notify_bp
@@ -265,6 +267,8 @@ PUBLIC_PATH_PREFIXES = (
     # 학부모통합지원: 학교 링크와 보호자 개인 화면(자녀 이름·보호자 번호 확인 / 개인 토큰으로 보호)
     '/parent/hub/',
     '/parent/home/',
+    # 방과후 플랫폼 체험(제안설명회용): 가상 학교·가상 학생 자료만 쓰고 DB·발송이 없다.
+    '/demo',
 )
 
 def _is_script_request() -> bool:
@@ -373,6 +377,7 @@ def _classify_menu(path):
         ('/school', '학교업무메뉴'),
         ('/survey', '설문조사'),
         ('/personality', '인성검사'),
+        ('/platform', '방과후 플랫폼'),
         ('/lesson-info', '수업안내'),
         ('/instructor-notify', '강사알림전송'),
         ('/document', '증명발급'),
@@ -1192,6 +1197,8 @@ app.register_blueprint(student_attendance_bp)
 app.register_blueprint(instructor_hub_bp)
 app.register_blueprint(parent_hub_bp)
 app.register_blueprint(support_hub_bp)
+app.register_blueprint(afterschool_bp)   # 방과후 플랫폼(/platform/) — 학교지원 기능 5개를 모은 입구
+app.register_blueprint(demo_bp)          # 방과후 플랫폼 체험(/demo/) — 로그인 없이 여는 제안설명회용 샘플
 app.register_blueprint(student_register_bp)
 app.register_blueprint(lesson_info_bp)
 app.register_blueprint(instructor_notify_bp, url_prefix='/instructor-notify')
