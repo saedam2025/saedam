@@ -5,20 +5,22 @@
 <style>
   body { font-family: 'Pretendard', sans-serif; }
   .content-container > .leaflet-library { padding-top: 0; }
+  /* 제목 줄: 왼쪽 제목(공통 제목 스타일이 자동 적용) · 오른쪽 새 리플렛 버튼 */
+  .leaflet-page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+  .leaflet-page-header h1 { margin: 0; }
+  .leaflet-page-header .leaflet-primary-button { display: inline-flex; align-items: center; gap: 7px; width: auto; margin-left: auto; padding: 10px 18px; border-radius: 999px; background: var(--primary-color, #1b6ec2); color: #fff; font-size: .88rem; font-weight: 600; box-shadow: none; }
+  .leaflet-page-header .leaflet-primary-button:hover { transform: none; filter: brightness(1.08); }
 </style>
 {% endblock %}
 {% block content %}
 <main class="leaflet-library">
-  <section class="leaflet-hero">
-    <div>
-      <span class="leaflet-eyebrow"><i class="fa-solid fa-leaf"></i> SAEDAM DIGITAL LEAFLET</span>
-      <h1>방과후 / 돌봄센터 안내를 위한<br><em>e리플렛 센터</em></h1>
-      <p>PC에서는 두 페이지를 펼쳐 보고, 모바일에서는 한 페이지씩 편안하게 보세요.</p>
-    </div>
+  {# 큰 녹색 소개 배너 대신 다른 서브메뉴와 같은 일반 제목 줄(h1 + 오른쪽 버튼) #}
+  <div class="leaflet-page-header">
+    <h1>e리플렛</h1>
     {% if can_manage %}
     <a class="leaflet-primary-button" href="{{ url_for('ebook.create_book') }}"><i class="fa-solid fa-plus"></i> 새 e리플렛 만들기</a>
     {% endif %}
-  </section>
+  </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}<div class="leaflet-flash {{ category }}">{{ message }}</div>{% endfor %}

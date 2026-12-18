@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#dbe6fc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="방과후 체험">
+<title>새담 방과후 플랫폼 체험</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="새담 방과후 플랫폼 체험">
+<meta property="og:description" content="출석·강사·e리플렛·3D 교실안내·알림을 내 휴대폰에서 직접 눌러 보세요.">
+<link rel="icon" href="/static/favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/platform_demo.css') }}?v=20261218-1">
+</head>
+<body class="dm-body">
+<div class="dm-wrap">
+
+  {# 큰 화면(제안설명회 발표용): 왼쪽에 메뉴·QR·다시 시작. 휴대폰에서는 보이지 않는다. #}
+  <aside class="dm-side" aria-label="체험 안내">
+    <div class="dm-side-brand"><span class="dm-logo">S</span><div><b>새담 방과후 플랫폼</b><span>제안설명회 체험 화면</span></div></div>
+    <p class="dm-side-lead">오른쪽 휴대폰 화면은 <b>실제로 눌러서 움직여요.</b> 아래 QR을 내 휴대폰 카메라로 찍으면 같은 화면이 내 휴대폰에서 열려요.</p>
+    <ul class="dm-side-menu" id="dmSideMenu">
+      {% for key, label, icon, color, desc in tabs %}
+      <li><a href="{{ '/demo/' if key == 'home' else '/demo/' ~ key }}" data-go="{{ key }}" style="--c:{{ color }}"><i class="fa-solid {{ icon }}"></i><span><b>{{ label if key != 'home' else '체험 시작' }}</b><em>{{ desc }}</em></span></a></li>
+      {% endfor %}
+    </ul>
+    <div class="dm-side-qr">
+      <img id="dmSideQr" src="{{ url_for('platform_demo.qr', tab=tab) }}" alt="지금 보는 화면 QR" width="132" height="132">
+      <div><b>휴대폰으로 열기</b><span>카메라로 찍으면 지금 보는 메뉴가 열려요.</span><button type="button" class="dm-link-btn" id="dmSideReset"><i class="fa-solid fa-rotate-left"></i> 체험 처음부터 다시</button></div>
+    </div>
+  </aside>
+
+  <div class="dm-app" id="dmApp">
+    <header class="dm-top">
+      <span class="dm-logo">S</span>
+      <div class="dm-top-text"><b>새담 방과후학교</b><span id="dmSub">학부모 홈</span></div>
+      <span class="dm-who" id="dmWho">김OO 학부모님</span>
+    </header>
+
+    <main class="dm-scroll" id="dmScroll">
+      {% for key, label, icon, color, desc in tabs %}
+      <section class="dm-pane" id="pane-{{ key }}" data-pane="{{ key }}" hidden></section>
+      {% endfor %}
+    </main>
+
+    <nav class="dm-nav" aria-label="메뉴">
+      {% for key, label, icon, color, desc in tabs %}
+      <a href="{{ '/demo/' if key == 'home' else '/demo/' ~ key }}" data-go="{{ key }}" aria-label="{{ label }}">
+        <span class="dm-nav-ico"><i class="fa-solid {{ icon }}"></i>{% if key == 'alerts' %}<em class="dm-badge" id="dmNavBadge" hidden>0</em>{% endif %}</span>
+        <span class="dm-nav-lbl">{{ label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    {# 위로 뜨는 것들: 알림 배너 · QR 스캔 · 리플렛 읽기 · 아래에서 올라오는 창 #}
+    <div class="dm-toast-box" id="dmToasts" aria-live="polite"></div>
+    <div class="dm-over dm-scan" id="dmScan" hidden></div>
+    <div class="dm-over dm-reader" id="dmReader" hidden></div>
+    <div class="dm-sheet-back" id="dmSheet" hidden></div>
+  </div>
+</div>
+<script>window.DM_BOOT = { tab: {{ tab|tojson }}, tabs: {{ tabs|map(attribute=0)|list|tojson }} };</script>
+<script src="{{ url_for('static', filename='js/platform_demo_leaflets.js') }}?v=20261218-1"></script>
+<script src="{{ url_for('static', filename='js/platform_demo_stamps.js') }}?v=20261218-1"></script>
+<script src="{{ url_for('static', filename='js/platform_demo.js') }}?v=20261218-1"></script>
+</body>
+</html>

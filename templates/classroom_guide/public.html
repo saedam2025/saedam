@@ -21,10 +21,24 @@
     .cg-public .cg-stage { height: min(62vh, 620px); }
     .cg-public-foot { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 8px; }
     .cg-public-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    /* 방과후 플랫폼 체험 화면이 끼워 넣는 모습(embed): 위쪽 제목 줄·아래 안내 글을 빼고 3D 안내도를 꽉 채운다 */
+    {% if embed %}
+    body { background: transparent; }
+    .cg-public { padding: 0 0 12px; max-width: none; }
+    .cg-public .cg-header-icon, .cg-public .cg-header-text, .cg-public .cg-public-foot { display: none; }
+    .cg-public .cg-header { padding: 8px 4px; background: transparent; box-shadow: none; border: 0; }
+    .cg-public .cg-header-tools { width: 100%; justify-content: space-between; }
+    /* 틀 높이가 내용에 맞춰 늘어나므로 vh 대신 고정 높이를 쓴다(vh는 틀 높이를 따라 커져 되먹임이 생긴다) */
+    .cg-public .cg-stage { height: 460px; min-height: 0; }
+    /* 맨 아래 [전체 방과후 강좌] 목록은 바깥 화면의 강좌 버튼이 같은 역할을 하므로 뺀다 */
+    .cg-public .cg-side > section:last-child { display: none; }
+    {% endif %}
     @media (max-width: 640px) {
         .cg-public { padding: 10px 10px 28px; }
+        {% if embed %}.cg-public { padding: 0 0 12px; }{% endif %}
         .cg-public .cg-header-text p { display: none; }
         .cg-public .cg-stage { height: 56vh; min-height: 320px; }
+        {% if embed %}.cg-public .cg-stage { height: 420px; min-height: 0; }{% endif %}
         .cg-public .cg-header-tools { width: 100%; justify-content: space-between; }
     }
 </style>
@@ -107,6 +121,7 @@ import { mountViewer } from "{{ url_for('static', filename='js/classroom_guide/v
 mountViewer(document.querySelector('[data-cg-viewer]'), {
     layout: JSON.parse(document.getElementById('cgLayoutData').textContent),
     mode: 'public',
+    cinematic: {{ 'true' if embed else 'false' }},
 });
 </script>
 {% endif %}

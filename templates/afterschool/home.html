@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}방과후 플랫폼{% endblock %}
+{% block extra_css %}{% include 'afterschool/_style.html' %}{% endblock %}
+{% block content %}
+{% set school = selected.name if selected else '' %}
+<div class="ap-page ap-home">
+  <div class="ap-head">
+    <h1>방과후 플랫폼</h1>
+    <div class="ap-pick">
+      <label for="apSchool"><i class="fa-solid fa-school"></i> 학교</label>
+      <select id="apSchool" data-base="{{ url_for('afterschool.home') }}">
+        <option value="">학교를 선택하세요 (전체)</option>
+        {% for item in schools %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }}</option>{% endfor %}
+        {% if legacy %}<optgroup label="학교업무공간에 없는 학교 (예전 등록 자료)">
+          {% for item in legacy %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }}</option>{% endfor %}
+        </optgroup>{% endif %}
+      </select>
+    </div>
+  </div>
+  <p class="ap-lead">하고 싶은 일을 아래 큰 아이콘에서 골라 주세요. 학교를 고르면 그 학교의 준비 현황이 함께 보여요.</p>
+
+  {% if sections %}
+  <ul class="ap-tiles">
+    {% for sec in sections %}
+    <li>
+      <a class="ap-tile" href="{{ url_for('afterschool.section', section=sec.key, school=school) }}" style="--ac:{{ sec.accent }};--ac2:{{ sec.accent2 }}">
+        <span class="ap-ico"><i class="fa-solid {{ sec.icon }}"></i></span>
+        <span class="ap-name"><em>{{ sec.emphasis }}</em>{{ sec.rest }}</span>
+        <span class="ap-sum">{{ sec.summary }}</span>
+        <span class="ap-chips">
+          {% if selected %}{% for text in stats.get(sec.key, []) if text %}<span class="ap-chip">{{ text }}</span>{% endfor %}
+          {% else %}<span class="ap-chip plain">학교를 고르면 현황 표시</span>{% endif %}
+        </span>
+        <span class="ap-go">들어가기 <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="ap-notice" style="margin-top:26px"><i class="fa-solid fa-circle-info"></i> 이 계정으로 쓸 수 있는 방과후 기능이 아직 없습니다. 관리자에게 메뉴 권한을 요청해 주세요.</div>
+  {% endif %}
+
+  {% if selected %}
+  <section class="ap-block" id="apReady">
+    <h2>{{ selected.name }} 준비 현황</h2>
+    <p class="ap-hint">학부모에게 안내를 보내기 전에 필요한 일을 순서대로 점검했어요. 칸을 누르면 바로 그 일을 할 수 있는 화면이 열려요.</p>
+    <div class="ap-readyline">
+      <b>필수 {{ ready_done }}/{{ ready_total }} 완료</b>
+      <div class="ap-meter" aria-hidden="true"><span style="width:{{ (ready_done * 100 / ready_total)|round|int if ready_total else 0 }}%"></span></div>
+      {% if next_step %}
+      <a class="ap-next" href="{{ url_for('afterschool.section', section=next_step.section, task=next_step.task, school=school) }}"><i class="fa-solid fa-flag-checkered"></i> 다음 할 일: {{ next_step.title }} <i class="fa-solid fa-arrow-right"></i></a>
+      {% elif ready_done and ready_done == ready_total %}
+      <span class="ap-alldone"><i class="fa-solid fa-circle-check"></i> 필수 준비가 모두 끝났어요</span>
+      {% endif %}
+    </div>
+    <ul class="ap-checks">
+      {% for item in checks %}
+      {% set target = check_links.get(item.tab) %}
+      <li>
+        {% if target %}<a class="ap-check {{ 'ok' if item.ok }}" href="{{ url_for('afterschool.section', section=target[0], task=target[1], school=school) }}">
+        {% else %}<div class="ap-check {{ 'ok' if item.ok }}">{% endif %}
+          <span class="mark"><i class="fa-solid {{ 'fa-check' if item.ok else 'fa-minus' }}"></i></span>
+          <span><span class="t">{{ item.label }}{% if item.optional %}<span class="opt">선택</span>{% endif %}</span><span class="n">{{ item.note }}</span></span>
+        {% if target %}</a>{% else %}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if portal_url %}
+  <section class="ap-block">
+    <h2>학부모가 들어오는 주소</h2>
+    <p class="ap-hint">학부모는 이 링크 하나로 자녀 출석·강사·리플렛·교실안내·알림을 한곳에서 봐요.</p>
+    <div class="ap-link">
+      <i class="fa-solid fa-link" style="color:#2563eb"></i>
+      <code id="apPortalUrl">{{ portal_url }}</code>
+      <button type="button" class="ap-btn" id="apCopy"><i class="fa-regular fa-copy"></i> 복사</button>
+      <a class="ap-btn primary" style="--ac:#2563eb;--ac-ring:rgba(37,99,235,.24)" href="{{ portal_url }}" target="_blank" rel="noopener"><i class="fa-solid fa-mobile-screen"></i> 학부모 화면 열어보기</a>
+    </div>
+  </section>
+  {% endif %}
+
+  {% else %}
+  <section class="ap-block" id="apSchools">
+    <h2>학교별 준비 현황</h2>
+    <p class="ap-hint">학교 이름을 누르면 그 학교로 모든 화면이 맞춰져요. 진행도는 강사 · 과목 · 학생 · 리플렛 · 학부모 안내 공개 5단계예요.</p>
+    <input class="ap-find" id="apFind" type="search" placeholder="학교 이름 검색…" autocomplete="off">
+    <div style="overflow-x:auto">
+      <table class="ap-schools">
+        <thead><tr><th>학교</th><th>강사</th><th>과목</th><th>학생</th><th>학부모 안내</th><th>준비 진행도</th></tr></thead>
+        <tbody>
+        {% for item in overview %}
+          <tr data-name="{{ item.name }}">
+            <td><a href="{{ url_for('afterschool.home', school=item.name) }}">{{ item.name }}</a></td>
+            <td>{{ item.instructors or '-' }}</td><td>{{ item.classes or '-' }}</td><td>{{ item.students or '-' }}</td>
+            <td>{% if item.portal %}{{ '공개 중' if item.portal.active else '비공개' }}{% else %}-{% endif %}</td>
+            <td><span class="ap-mini"><span style="width:{{ (item.done * 100 / item.total)|round|int }}%"></span></span>{{ item.done }}/{{ item.total }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" style="color:#64748b">[학교업무공간]에 등록된 학교가 없습니다.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="ap-block" id="apDemo">
+    <h2>제안설명회 체험 링크</h2>
+    <p class="ap-hint">출석 · 강사 · 리플렛 · 교실안내 · 알림을 휴대폰에서 직접 눌러 볼 수 있는 체험 화면이에요. 로그인이 필요 없고 가상의 학교 자료만 쓰므로 누구에게나 보내도 안전해요.</p>
+    <div class="ap-link">
+      <i class="fa-solid fa-mobile-screen-button" style="color:#7c3aed"></i>
+      {# 체험 화면은 다른 블루프린트(routes/platform_demo.py)라 url_for 대신 고정 경로를 쓴다(이 화면이 그 블루프린트 없이도 열리게) #}
+      <code id="apDemoUrl" data-path="/demo/">/demo/</code>
+      <button type="button" class="ap-btn" id="apDemoCopy"><i class="fa-regular fa-copy"></i> 복사</button>
+      <a class="ap-btn primary" style="--ac:#7c3aed;--ac-ring:rgba(124,58,237,.24)" href="/demo/" target="_blank" rel="noopener"><i class="fa-solid fa-play"></i> 체험 열어보기</a>
+      <a class="ap-btn" href="/demo/links" target="_blank" rel="noopener"><i class="fa-solid fa-qrcode"></i> 메뉴별 링크·QR 모음</a>
+    </div>
+  </section>
+
+  <section class="ap-block">
+    <h2>처음 시작한다면 이 순서로 해요</h2>
+    <p class="ap-hint">방과후 안내를 학부모에게 보내기까지 보통 이런 순서로 진행해요.</p>
+    <ol class="ap-flow">
+      <li><a href="{{ url_for('afterschool.go', section='instructors', task='register', school=school) }}"><b>강사 등록</b><span>학교에서 일하는 강사와 강의부서를 등록해요.</span></a></li>
+      <li><a href="{{ url_for('afterschool.go', section='attendance', task='roster', school=school) }}"><b>과목·학생 등록</b><span>과목을 만들고 학생 명단을 넣어요.</span></a></li>
+      <li><a href="{{ url_for('afterschool.go', section='leaflet', task='hq', school=school) }}"><b>리플렛·교실안내 준비</b><span>소개 자료와 교실 배치도를 채워요.</span></a></li>
+      <li><a href="{{ url_for('afterschool.go', section='parents', task='portal', school=school) }}"><b>학부모 링크 보내기</b><span>안내 링크를 문자·알림톡으로 보내요.</span></a></li>
+    </ol>
+  </section>
+</div>
+<script>
+(function(){
+  var select = document.getElementById('apSchool');
+  select.addEventListener('change', function(){
+    location.href = select.dataset.base + '?school=' + encodeURIComponent(select.value);
+  });
+  var find = document.getElementById('apFind');
+  if (find) {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.ap-schools tbody tr[data-name]'));
+    find.addEventListener('input', function(){
+      var word = find.value.trim().toLowerCase();
+      rows.forEach(function(row){ row.hidden = !!word && row.dataset.name.toLowerCase().indexOf(word) < 0; });
+    });
+    rows.forEach(function(row){
+      row.addEventListener('click', function(event){
+        if (event.target.closest('a')) return;
+        location.href = row.querySelector('a').href;
+      });
+    });
+  }
+  // 제안설명회 체험 링크: 지금 접속한 주소(운영에서는 https://works.saedam.org) 기준 전체 주소를 채우고 복사한다
+  var demoUrl = document.getElementById('apDemoUrl'), demoCopy = document.getElementById('apDemoCopy');
+  if (demoUrl) {
+    demoUrl.textContent = location.origin + demoUrl.dataset.path;
+    demoCopy.addEventListener('click', function(){
+      var text = demoUrl.textContent.trim();
+      var done = function(){ demoCopy.innerHTML = '<i class="fa-solid fa-check"></i> 복사됨'; setTimeout(function(){ demoCopy.innerHTML = '<i class="fa-regular fa-copy"></i> 복사'; }, 1600); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done); }
+      else { var area = document.createElement('textarea'); area.value = text; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove(); done(); }
+    });
+  }
+  var copy = document.getElementById('apCopy');
+  if (copy) {
+    copy.addEventListener('click', function(){
+      var text = document.getElementById('apPortalUrl').textContent.trim();
+      var done = function(){ copy.innerHTML = '<i class="fa-solid fa-check"></i> 복사됨'; setTimeout(function(){ copy.innerHTML = '<i class="fa-regular fa-copy"></i> 복사'; }, 1600); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done); }
+      else { var area = document.createElement('textarea'); area.value = text; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove(); done(); }
+    });
+  }
+})();
+</script>
+{% endblock %}

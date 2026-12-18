@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}{{ section.label }} · 방과후 플랫폼{% endblock %}
+{% block extra_css %}{% include 'afterschool/_style.html' %}{% endblock %}
+{% block content %}
+{% set school = school_name %}
+<div class="ap-page ap-sec" style="--ac:{{ section.accent }};--ac2:{{ section.accent2 }}" data-section="{{ section.key }}">
+  <nav class="ap-crumb" aria-label="현재 위치">
+    <a href="{{ url_for('afterschool.home', school=school) }}">방과후 플랫폼</a><i class="fa-solid fa-chevron-right"></i><b>{{ section.label }}</b>
+  </nav>
+  <div class="ap-head">
+    <h1>{{ section.label }}</h1>
+    <div class="ap-pick">
+      <label for="apSchool"><i class="fa-solid fa-school"></i> 학교</label>
+      <select id="apSchool" data-base="{{ url_for('afterschool.section', section=section.key) }}">
+        <option value="">학교를 선택하세요 (전체)</option>
+        {% for item in schools %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }}</option>{% endfor %}
+        {% if legacy %}<optgroup label="학교업무공간에 없는 학교 (예전 등록 자료)">
+          {% for item in legacy %}<option value="{{ item.name }}" {{ 'selected' if selected and selected.name == item.name }}>{{ item.name }}</option>{% endfor %}
+        </optgroup>{% endif %}
+      </select>
+    </div>
+  </div>
+
+  <ul class="ap-switch" aria-label="방과후 플랫폼 메뉴">
+    <li><a class="home" href="{{ url_for('afterschool.home', school=school) }}"><span class="mini"><i class="fa-solid fa-table-cells-large"></i></span>전체</a></li>
+    {% for sec in sections %}
+    <li><a class="{{ 'on' if sec.key == section.key }}" style="--c1:{{ sec.accent }};--c2:{{ sec.accent2 }}" href="{{ url_for('afterschool.section', section=sec.key, school=school) }}"><span class="mini"><i class="fa-solid {{ sec.icon }}"></i></span>{{ sec.label }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <nav class="ap-steps" id="apSteps" aria-label="{{ section.label }} 할 일">
+    <a href="{{ url_for('afterschool.section', section=section.key, school=school) }}" data-task="" class="{{ 'on' if not current }}"><span class="no"><i class="fa-solid fa-house" style="font-size:.62rem"></i></span>한눈에 보기</a>
+    {% for step in steps %}
+    <a href="{{ step.page_url }}" data-task="{{ step.key }}" data-url="{{ step.url }}" class="{{ 'on' if current and current.key == step.key }}">
+      <span class="no">{{ step.number }}</span>{{ step.title }}{% if step.badge %}<span class="dot {{ step.badge.state }}" title="{{ step.badge.text }}"></span>{% endif %}
+    </a>
+    {% endfor %}
+  </nav>
+
+  <div class="ap-overview" id="apOverview" {% if current %}hidden{% endif %}>
+    <p class="ap-lead" style="margin:0 0 20px">{{ section.lead }}</p>
+    {% if not selected %}<div class="ap-notice"><i class="fa-solid fa-circle-info"></i> 위에서 학교를 고르면 그 학교로 바로 열리고, 할 일마다 현황이 표시돼요.</div>{% endif %}
+    <ul class="ap-jobs">
+      {% for step in steps %}
+      <li>
+        <a class="ap-job" href="{{ step.page_url }}" data-task="{{ step.key }}">
+          <span class="ap-job-top"><span class="ap-job-ico"><i class="fa-solid {{ step.icon }}"></i></span><span><span class="ap-job-no">STEP {{ step.number }}</span><h3>{{ step.title }}</h3></span></span>
+          <p>{{ step.desc }}</p>
+          <ul class="ap-can">{% for item in step.can %}<li>{{ item }}</li>{% endfor %}</ul>
+          <span class="ap-job-foot">
+            {% if step.badge %}<span class="ap-badge {{ step.badge.state }}">{{ step.badge.text }}</span>{% else %}<span></span>{% endif %}
+            <span class="ap-open">열기 <i class="fa-solid fa-arrow-right"></i></span>
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="ap-stage" id="apStage" {% if not current %}hidden{% endif %}>
+    <p class="ap-loading"><i class="fa-solid fa-spinner fa-spin"></i> 화면을 불러오는 중…</p>
+    <iframe class="ap-frame" id="apFrame" name="{{ frame_name }}" title="{{ section.label }} 작업 화면"
+            {% if current %}src="{{ steps|selectattr('key', 'equalto', current.key)|map(attribute='url')|first }}"{% endif %}></iframe>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SECTION = {{ section.key|tojson }};
+  var SCHOOL = {{ school_name|tojson }};
+  var SCHOOL_ID = {{ school_id|tojson }};
+  var INDEX = {{ task_index|tojson }};
+  var stepBar = document.getElementById('apSteps');
+  var overview = document.getElementById('apOverview');
+  var stage = document.getElementById('apStage');
+  var frame = document.getElementById('apFrame');
+  var OVERVIEW_URL = {{ url_for('afterschool.section', section=section.key, school=school)|tojson }};
+  var current = {{ (current.key if current else '')|tojson }};
+
+  function rememberSchoolForAttendance(){
+    /* 출석 운영 화면은 마지막으로 본 학교(번호)를 기억해 둔 값으로 학교를 고른다 */
+    try { if (SCHOOL_ID) localStorage.setItem('sa_school', String(SCHOOL_ID)); } catch (e) {}
+  }
+  function mark(task){
+    current = task || '';
+    Array.prototype.forEach.call(stepBar.querySelectorAll('a'), function(a){
+      a.classList.toggle('on', a.dataset.task === current);
+    });
+    overview.hidden = !!current;
+    stage.hidden = !current;
+    /* 휴대폰처럼 탭이 한 줄에 다 안 들어가면 고른 탭이 보이게 옆으로 밀어 준다 */
+    var on = stepBar.querySelector('a.on');
+    if (on && stepBar.scrollWidth > stepBar.clientWidth) { stepBar.scrollLeft = on.offsetLeft - (stepBar.clientWidth - on.offsetWidth) / 2; }
+  }
+  function openTask(task, url, pageUrl){
+    if (!task) {
+      mark('');
+      history.replaceState(null, '', OVERVIEW_URL);
+      return;
+    }
+    rememberSchoolForAttendance();
+    mark(task);
+    stage.classList.add('is-loading');
+    frame.src = url;
+    history.replaceState(null, '', pageUrl);
+  }
+
+  function bind(links){
+    Array.prototype.forEach.call(links, function(a){
+      a.addEventListener('click', function(event){
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1) return;
+        event.preventDefault();
+        var task = a.dataset.task;
+        if (!task) { openTask('', '', ''); return; }
+        var tab = stepBar.querySelector('a[data-task="' + task + '"]');
+        openTask(task, tab.dataset.url, tab.getAttribute('href'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+  bind(stepBar.querySelectorAll('a'));
+  bind(overview.querySelectorAll('a.ap-job'));
+
+  /* 틀 안 화면이 다른 탭으로 옮겨 가면(예: 안내 문구의 링크) 위쪽 표시를 맞춘다. 다른 구역의 화면이면 그 구역으로 이동한다. */
+  function locate(path, search){
+    var tab = new URLSearchParams(search).get('tab') || '';
+    path = path.replace(/\/+$/, '');
+    var found = null;
+    INDEX.forEach(function(item){
+      var base = item.path.replace(/\/+$/, '');
+      if (item.kind === 'hub') {
+        if (path === '/support-hub' && item.tab === (tab || 'instructors')) found = item;
+      } else if (path === base || path.indexOf(base + '/') === 0) {
+        found = item;
+      }
+    });
+    return found;
+  }
+  frame.addEventListener('load', function(){
+    stage.classList.remove('is-loading');
+    var location_;
+    try { location_ = frame.contentWindow.location; } catch (e) { return; }
+    if (!location_ || location_.href === 'about:blank') return;
+    var found = locate(location_.pathname, location_.search);
+    if (!found) return;
+    if (found.section !== SECTION) { window.location.replace(found.url); return; }
+    if (found.task !== current) {
+      mark(found.task);
+      history.replaceState(null, '', found.url);
+    }
+  });
+
+  if (current) { rememberSchoolForAttendance(); stage.classList.add('is-loading'); mark(current); }
+
+  document.getElementById('apSchool').addEventListener('change', function(){
+    var select = this;
+    var query = '?school=' + encodeURIComponent(select.value) + (current ? '&task=' + encodeURIComponent(current) : '');
+    location.href = select.dataset.base + query;
+  });
+})();
+</script>
+{% endblock %}

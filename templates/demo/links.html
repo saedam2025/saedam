@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>방과후 플랫폼 체험 링크</title>
+<link rel="icon" href="/static/favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Pretendard,-apple-system,'Segoe UI',sans-serif;color:#16203a;background:#f4f7fd}
+  .lk{max-width:1040px;margin:0 auto;padding:36px 20px 60px}
+  .lk h1{font-size:1.55rem;margin:0 0 6px;font-weight:700}
+  .lk .lead{margin:0 0 26px;color:#5b6a8a;line-height:1.6;font-size:.95rem}
+  .lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .lk-item{background:#fff;border:1px solid #e1e8f4;border-radius:20px;padding:18px;display:flex;gap:16px;align-items:center}
+  .lk-item img{width:112px;height:112px;flex:none;border-radius:12px;border:1px solid #edf1f8}
+  .lk-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1rem;margin-bottom:8px;background:var(--c)}
+  .lk-item b{display:block;font-size:1.02rem;font-weight:700}
+  .lk-item span.d{display:block;color:#64748b;font-size:.8rem;line-height:1.5;margin:3px 0 8px}
+  .lk-url{display:block;font-size:.76rem;color:#2563eb;word-break:break-all;margin-bottom:8px;text-decoration:none}
+  .lk-btns{display:flex;gap:6px;flex-wrap:wrap}
+  .lk-btn{border:1px solid #d5deee;background:#fff;color:#334155;border-radius:999px;padding:6px 12px;font:600 .78rem Pretendard,sans-serif;cursor:pointer;text-decoration:none}
+  .lk-btn.p{background:#2563eb;border-color:#2563eb;color:#fff}
+  .lk-note{margin-top:26px;background:#fff;border:1px solid #e1e8f4;border-radius:18px;padding:18px 20px;color:#475569;font-size:.88rem;line-height:1.75}
+  .lk-note b{color:#16203a}
+  .lk-note ol{margin:8px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="lk">
+  <h1>방과후 플랫폼 체험 링크</h1>
+  <p class="lead">제안서·발표 자료에 붙여 쓰는 링크와 QR입니다. <b>로그인 없이</b> 누구나 휴대폰에서 열어 직접 눌러 볼 수 있고, 모두 가상의 학교·학생·강사 자료라 실제 개인정보나 발송이 없습니다.</p>
+  <div class="lk-grid">
+    {% for it in items %}
+    <div class="lk-item" style="--c:{{ it.color }}">
+      <img src="{{ url_for('platform_demo.qr', tab=it.key) }}" alt="{{ it.label }} QR">
+      <div>
+        <div class="lk-ico"><i class="fa-solid {{ it.icon }}"></i></div>
+        <b>{{ '전체 체험 (처음 화면)' if it.key == 'home' else it.label ~ ' 체험' }}</b>
+        <span class="d">{{ it.desc }}</span>
+        <a class="lk-url" href="{{ it.url }}" target="_blank" rel="noopener">{{ it.url }}</a>
+        <div class="lk-btns">
+          <button type="button" class="lk-btn p" data-copy="{{ it.url }}"><i class="fa-regular fa-copy"></i> 링크 복사</button>
+          <a class="lk-btn" href="{{ it.url }}" target="_blank" rel="noopener">열어 보기</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="lk-note">
+    <b>발표할 때 이렇게 보여 주세요</b>
+    <ol>
+      <li>큰 화면에서 <a href="/demo/">전체 체험</a>을 열면 왼쪽에 QR이 함께 나옵니다. 청중이 카메라로 찍으면 같은 화면이 각자 휴대폰에서 열려요.</li>
+      <li>출석 메뉴 → <b>강사</b> 화면에 교실 QR이 나옵니다. 청중 휴대폰으로 이 QR을 찍으면 <b>학생 출석 → 학부모 알림</b>이 실제처럼 이어집니다.</li>
+      <li>체험 기록은 각자 휴대폰에만 저장되고, 화면 안의 [처음부터 다시]로 언제든 되돌릴 수 있어요.</li>
+    </ol>
+  </div>
+</div>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy]'); if (!b) return;
+  var text = b.getAttribute('data-copy'), label = b.innerHTML;
+  var done = function () { b.innerHTML = '<i class="fa-solid fa-check"></i> 복사됨'; setTimeout(function () { b.innerHTML = label; }, 1500); };
+  if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done); }
+  else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+});
+</script>
+</body>
+</html>
